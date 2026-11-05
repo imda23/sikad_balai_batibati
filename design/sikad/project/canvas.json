@@ -1,0 +1,436 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Audit.dc.html": {
+      "expand": "fill",
+      "h": 1120,
+      "is_interactive": true,
+      "radius": 12,
+      "title": "Audit Log · baca-saja",
+      "w": 1440,
+      "x": 1520,
+      "y": 3000
+    },
+    "DashboardKader.dc.html": {
+      "expand": "fill",
+      "h": 1120,
+      "is_interactive": true,
+      "radius": 12,
+      "title": "Kader · Dashboard pribadi",
+      "w": 1440,
+      "x": 0,
+      "y": 7500
+    },
+    "DashboardKaderMobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 12,
+      "title": "Kader · Dashboard mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 9000
+    },
+    "DashboardMobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 12,
+      "title": "Dashboard Admin · mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 4500
+    },
+    "DetailKader.dc.html": {
+      "expand": "fill",
+      "h": 1120,
+      "is_interactive": true,
+      "radius": 12,
+      "title": "Detail Kader · histori",
+      "w": 1440,
+      "x": 0,
+      "y": 1500
+    },
+    "Kader.dc.html": {
+      "expand": "fill",
+      "h": 1120,
+      "is_interactive": true,
+      "radius": 12,
+      "title": "Data Kader · daftar",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "KaderMobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 12,
+      "title": "Data Kader · mobile",
+      "w": 390,
+      "x": 1990,
+      "y": 4500
+    },
+    "Kelompok.dc.html": {
+      "expand": "fill",
+      "h": 1120,
+      "is_interactive": true,
+      "radius": 12,
+      "title": "Kartu Pendaftaran · BKB",
+      "w": 1440,
+      "x": 0,
+      "y": 10500
+    },
+    "KelompokBKL.dc.html": {
+      "expand": "fill",
+      "h": 1120,
+      "is_interactive": true,
+      "radius": 12,
+      "title": "Kartu Pendaftaran · BKL",
+      "w": 1440,
+      "x": 3040,
+      "y": 10500
+    },
+    "KelompokBKR.dc.html": {
+      "expand": "fill",
+      "h": 1120,
+      "is_interactive": true,
+      "radius": 12,
+      "title": "Kartu Pendaftaran · BKR",
+      "w": 1440,
+      "x": 1520,
+      "y": 10500
+    },
+    "KelompokPIKR.dc.html": {
+      "expand": "fill",
+      "h": 1120,
+      "is_interactive": true,
+      "radius": 12,
+      "title": "Kartu Pendaftaran · PIK-R",
+      "w": 1440,
+      "x": 6080,
+      "y": 10500
+    },
+    "KelompokUPPKA.dc.html": {
+      "expand": "fill",
+      "h": 1120,
+      "is_interactive": true,
+      "radius": 12,
+      "title": "Kartu Pendaftaran · UPPKA",
+      "w": 1440,
+      "x": 4560,
+      "y": 10500
+    },
+    "Login.dc.html": {
+      "expand": "fill",
+      "h": 960,
+      "is_interactive": true,
+      "radius": 12,
+      "title": "Login Admin · username",
+      "w": 1440,
+      "x": 0,
+      "y": 4500
+    },
+    "LoginKader.dc.html": {
+      "expand": "fill",
+      "h": 960,
+      "is_interactive": true,
+      "radius": 12,
+      "title": "Login Kader · username",
+      "w": 1440,
+      "x": 3040,
+      "y": 6000
+    },
+    "Main.dc.html": {
+      "expand": "fill",
+      "h": 1120,
+      "is_interactive": true,
+      "radius": 12,
+      "title": "Dashboard Admin",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "ManajemenAkun.dc.html": {
+      "expand": "fill",
+      "h": 1120,
+      "is_interactive": true,
+      "radius": 12,
+      "title": "Admin · Manajemen Akun Kader",
+      "w": 1440,
+      "x": 0,
+      "y": 6000
+    },
+    "PLKB.dc.html": {
+      "expand": "fill",
+      "h": 1120,
+      "is_interactive": true,
+      "radius": 12,
+      "title": "Petugas Lapangan · PLKB",
+      "w": 1440,
+      "x": 1520,
+      "y": 1500
+    },
+    "PasswordKader.dc.html": {
+      "expand": "fill",
+      "h": 1120,
+      "is_interactive": true,
+      "radius": 12,
+      "title": "Kader · Ubah Password",
+      "w": 1440,
+      "x": 0,
+      "y": 9000
+    },
+    "ProfilAdmin.dc.html": {
+      "expand": "fill",
+      "h": 1120,
+      "is_interactive": true,
+      "radius": 12,
+      "title": "Admin · Profil Saya dan password",
+      "w": 1440,
+      "x": 1520,
+      "y": 6000
+    },
+    "ProfilKader.dc.html": {
+      "expand": "fill",
+      "h": 1120,
+      "is_interactive": true,
+      "radius": 12,
+      "title": "Kader · Profil Saya baca-saja",
+      "w": 1440,
+      "x": 1520,
+      "y": 7500
+    },
+    "Register.dc.html": {
+      "expand": "fill",
+      "h": 1120,
+      "is_interactive": true,
+      "radius": 12,
+      "title": "Register · BKB",
+      "w": 1440,
+      "x": 0,
+      "y": 12000
+    },
+    "RegisterBKL.dc.html": {
+      "expand": "fill",
+      "h": 1120,
+      "is_interactive": true,
+      "radius": 12,
+      "title": "Register · BKL",
+      "w": 1440,
+      "x": 3040,
+      "y": 12000
+    },
+    "RegisterBKR.dc.html": {
+      "expand": "fill",
+      "h": 1120,
+      "is_interactive": true,
+      "radius": 12,
+      "title": "Register · BKR",
+      "w": 1440,
+      "x": 1520,
+      "y": 12000
+    },
+    "RegisterPIKR.dc.html": {
+      "expand": "fill",
+      "h": 1120,
+      "is_interactive": true,
+      "radius": 12,
+      "title": "Register · PIK-R",
+      "w": 1440,
+      "x": 6080,
+      "y": 12000
+    },
+    "RegisterUPPKA.dc.html": {
+      "expand": "fill",
+      "h": 1120,
+      "is_interactive": true,
+      "radius": 12,
+      "title": "Register · UPPKA",
+      "w": 1440,
+      "x": 4560,
+      "y": 12000
+    },
+    "RiwayatKader.dc.html": {
+      "expand": "fill",
+      "h": 1120,
+      "is_interactive": true,
+      "radius": 12,
+      "title": "Kader · Riwayat Penugasan Saya",
+      "w": 1440,
+      "x": 3040,
+      "y": 7500
+    },
+    "TambahKader.dc.html": {
+      "expand": "fill",
+      "h": 1120,
+      "is_interactive": true,
+      "radius": 12,
+      "title": "Tambah Kader · halaman penuh",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "Wilayah.dc.html": {
+      "expand": "fill",
+      "h": 1120,
+      "is_interactive": true,
+      "radius": 12,
+      "title": "Data Wilayah · RW dan RT",
+      "w": 1440,
+      "x": 3040,
+      "y": 3000
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-11-04T00:27:47.456Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "noteOrder": [
+    "intro",
+    "scope",
+    "conditional",
+    "flow",
+    "read",
+    "responsive",
+    "limits",
+    "accounts",
+    "kader",
+    "passwords",
+    "pendaftaran",
+    "register",
+    "submenu"
+  ],
+  "notes": {
+    "accounts": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "Admin · Manajemen Akun & Akun Saya",
+      "w": 240,
+      "x": 0,
+      "y": 5720
+    },
+    "conditional": {
+      "text": "Asumsi visual: Opsi A K-08 aktif untuk manajemen akun Kader dan panel pribadi. Keputusan Balai tetap terbuka. Hanya Admin dan Kader yang login; tidak ada fitur atau role baru.",
+      "w": 760,
+      "x": 1620,
+      "y": -160
+    },
+    "flow": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "Identitas & petugas",
+      "w": 240,
+      "x": 0,
+      "y": 1220
+    },
+    "intro": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "Panel Admin · rancangan MVP",
+      "w": 240,
+      "x": 0,
+      "y": -310
+    },
+    "kader": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "Panel Kader · hanya data sendiri",
+      "w": 240,
+      "x": 0,
+      "y": 7220
+    },
+    "limits": {
+      "text": "Tautan antar layar dan beberapa filter dapat dicoba dalam mode Play. Simpan, login, pembatalan, perubahan akun dan otorisasi hanya simulasi visual. Tidak ada koneksi database. Kode UJI-* bukan kode SIGA resmi. Tampilan bukan bukti tes aplikasi.",
+      "w": 700,
+      "x": 2460,
+      "y": 4500
+    },
+    "passwords": {
+      "kind": "title1",
+      "maxW": 2800,
+      "text": "Keamanan akun & tampilan mobile Kader",
+      "w": 240,
+      "x": 0,
+      "y": 8720
+    },
+    "pendaftaran": {
+      "kind": "title1",
+      "maxW": 7520,
+      "text": "Dallap · Kartu Pendaftaran per kelompok",
+      "w": 240,
+      "x": 0,
+      "y": 10220
+    },
+    "read": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "Audit & referensi",
+      "w": 240,
+      "x": 0,
+      "y": 2720
+    },
+    "register": {
+      "kind": "title1",
+      "maxW": 7520,
+      "text": "Dallap · Register per kelompok",
+      "w": 240,
+      "x": 0,
+      "y": 11720
+    },
+    "responsive": {
+      "kind": "title1",
+      "maxW": 2800,
+      "text": "Akses & tampilan mobile",
+      "w": 240,
+      "x": 0,
+      "y": 4220
+    },
+    "scope": {
+      "text": "Mockup eksplorasi, bukan aplikasi produksi. Sumber: docs/PRD.md dan docs/design_system.md. Seluruh data adalah sintetis. Warna biru-abu merupakan usulan; tidak menggunakan logo instansi.",
+      "w": 720,
+      "x": 0,
+      "y": -160
+    },
+    "submenu": {
+      "text": "Kartu Pendaftaran dan Register masing-masing memiliki submenu BKB, BKR, BKL, UPPKA dan PIK-R. Setiap submenu membuka halaman sendiri. Manajemen akun/panel Kader tetap asumsi visual K-08 aktif; keputusan Balai terbuka.",
+      "w": 760,
+      "x": 800,
+      "y": -160
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Kader.dc.html",
+    "TambahKader.dc.html",
+    "DetailKader.dc.html",
+    "PLKB.dc.html",
+    "Kelompok.dc.html",
+    "Register.dc.html",
+    "Audit.dc.html",
+    "Wilayah.dc.html",
+    "Login.dc.html",
+    "DashboardMobile.dc.html",
+    "KaderMobile.dc.html",
+    "ManajemenAkun.dc.html",
+    "ProfilAdmin.dc.html",
+    "LoginKader.dc.html",
+    "DashboardKader.dc.html",
+    "ProfilKader.dc.html",
+    "RiwayatKader.dc.html",
+    "PasswordKader.dc.html",
+    "DashboardKaderMobile.dc.html",
+    "KelompokBKR.dc.html",
+    "RegisterBKR.dc.html",
+    "KelompokBKL.dc.html",
+    "RegisterBKL.dc.html",
+    "KelompokUPPKA.dc.html",
+    "RegisterUPPKA.dc.html",
+    "KelompokPIKR.dc.html",
+    "RegisterPIKR.dc.html"
+  ],
+  "pages": [],
+  "title": "SIKAD Bati-Bati — Mockup Panel Admin & Kader"
+}

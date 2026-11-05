@@ -1,0 +1,375 @@
+# CHANGELOG dokumen
+
+## 4 November 2026 - F0-01 inventaris lingkungan lokal
+
+- Memverifikasi PHP CLI Laragon 8.5.11 dan php.ini/PHP_BINARY; Composer 2.11.1 memakai PHP tersebut. Node aktif 26.3.0/npm 11.16.0 berasal dari instalasi Windows; Node Laragon alternatif 26.13.0 tersedia. PATH tidak diubah.
+- Memverifikasi klien dan binary server MySQL Laragon 8.0.30. Proses mysqld tidak terdeteksi; koneksi DB belum diuji dan tetap tugas F0-04. Kompatibilitas paket tetap tugas F0-02.
+- Menyimpan perintah/keluaran dan batas bukti pada [evidence/F0-01-environment.md](evidence/F0-01-environment.md), memperbarui README/inventaris tasks.md serta menandai hanya F0-01 selesai. F0 berstatus berjalan; gerbang fase belum lulus. Inventaris 2 November dipertahankan sebagai catatan historis.
+- Pemeriksaan ini tidak memasang paket, mengubah konfigurasi lingkungan atau menjalankan tes aplikasi/build/migration. Tidak ada commit/PR dibuat.
+
+## 3 November 2026 - pemeriksaan akhir konsistensi dokumentasi
+
+- Memperjelas T-28: contoh H/H+1 memakai tanggal historis, dengan H+1 maksimal hari ini zona Balai; tidak memberikan pengecualian penjadwalan masa depan atau mengubah K-04.
+- Memisahkan tanggung jawab pemeriksaan izin/kepemilikan objek pada Policies/Gates dari penyaringan query daftar/detail/agregat melalui scope. Keduanya tetap wajib; Policy tidak otomatis menyaring query.
+- Memperjelas prioritas T-77: kontrol repository/rahasia dan prosedur terkait tetap P0; hasil composer audit tetap dicatat terpisah pada T-42 P1.
+- Menyelaraskan catatan performance.md dengan browser sasaran dan baseline uji K-05; perangkat minimum serta komitmen provider tetap menunggu konfirmasi.
+- Pemeriksaan struktur delapan dokumen sebelum perubahan: 92 ID skenario tes dan 96 ID tugas/gerbang tercakup pada 47 baris keterlacakan; seluruh bukti masih Belum ada dan checkbox implementasi belum dicentang. Pemeriksaan Python terhadap ID, tautan berkas lokal, pasangan code fence dan jumlah kolom tabel berhasil (exit 0). Ini pemeriksaan dokumentasi, bukan hasil tes aplikasi/benchmark/MySQL/UAT.
+- Pemeriksaan status Git ditolak oleh pemeriksaan kepemilikan direktori (dubious ownership); konfigurasi Git tidak diubah. Tidak ada commit dibuat.
+
+## 3 November 2026 - keputusan pengguna: aksesibilitas dasar MVP
+
+- Pengguna memilih A: checklist dasar keyboard, fokus terlihat/tidak terjebak, label/error jelas, status bukan warna saja dan layout responsif; tidak menambahkan target standar/sertifikasi formal pada MVP.
+- PRD NFR-07, design_system, architecture, F7-05, matriks NFR-07 dan AC F-11 diselaraskan. Checklist tetap wajib diuji dan temuan penghalang alur utama diperbaiki; default Filament bukan bukti passed. Perluasan standar formal memerlukan perubahan kebutuhan tersendiri, bukan keputusan terbuka yang memblokir MVP saat ini.
+- Baseline pengguna, bukan persetujuan UAT Balai atau klaim sertifikasi. Hanya dokumentasi; implementasi/tes UI/aplikasi belum dijalankan, checkbox tetap belum selesai.
+
+## 3 November 2026 - keputusan pengguna: melengkapi rencana tes kebutuhan jelas
+
+- Pengguna memilih A: lengkapi rencana tes sekarang tanpa mengubah kebutuhan. Tambahkan T-66–T-79 untuk Kader tanpa tugas aktif, delete/dependensi/histori, pengakhiran PLKB aktual, koreksi kode+audit, race anggota/nonaktif kelompok, password sementara sekali tampil, provisioning Admin, retensi audit, CSRF/XSS/SQLi, N+1/pagination, alert/monitoring, repo/rantai pasok, impor per template dan pemeriksaan privasi/insiden.
+- AC T-24/T-25 (validasi/CRUD PLKB) dan F-11 (keyboard/label/status/responsif) diperinci berdasarkan aturan yang sudah ada. Matriks terpusat dan cara memakai tasks diselaraskan; rencana tes bukan fitur baru atau bukti passed.
+- Detail yang masih perlu keputusan tetap pending: dukungan/keputusan 2FA, kanal password, rotasi/retensi versi kunci, kebijakan privasi/retensi nonaktif dan penelaahan Balai, vendor/kanal monitoring, pemetaan impor yang belum lengkap serta target aksesibilitas formal. Tidak menetapkan standar hukum/SLA/angka query/format SIGA baru atau menganggap konfigurasi yang belum ada sudah teruji.
+- Seluruh skenario tetap planned; bukti matriks tetap Belum ada. Tidak ada kode/migration, tes aplikasi/MySQL, benchmark, restore, UAT atau pesan ke pihak lain dijalankan; checkbox implementasi tetap belum selesai.
+- Verifikasi aktual PowerShell here-string ke Python exit 0: `PASS: 14 new test plans T-66..T-79 with detailed AC; all 81 T cases + 11 Filament cases remain planned.` Matriks 47 baris merujuk seluruh 96 ID tugas/gerbang dan 92 ID tes tanpa ID hilang/tidak dikenal; checkbox dibandingkan snapshot sebelumnya tetap sama, bukti tetap Belum ada, tabel/fence Markdown valid. Ini pemeriksaan dokumentasi, bukan eksekusi rencana tes aplikasi.
+
+## 3 November 2026 - keputusan pengguna: sesi setelah ganti password sukarela
+
+- Pengguna memilih A: pertahankan sesi yang digunakan setelah regenerasi ID sesi dan commit password+audit, cabut seluruh sesi lain akun tersebut; ID lama ditolak dan pengguna lain tidak terdampak.
+- PRD FR-08, security, architecture, desain, F1-07 dan AC T-65 diselaraskan; matriks tetap memakai T-65. Idle 30 menit/tanpa remember-me berlaku. Audit/validasi gagal tidak merevokasi; pembersihan storage pascacommit gagal tetap tidak membuka akses sesi lain/ID lama.
+- Ini khusus perubahan sukarela sesi normal, bukan reset/pemulihan darurat yang tetap login baru/forced change. Rancangan driver/paket direview manusia sebelum implementasi.
+- Baseline pengguna, bukan persetujuan formal Balai. Hanya dokumentasi; implementasi/tes aplikasi belum dijalankan, tidak menambah ID tes atau menandai checkbox selesai.
+
+## 3 November 2026 - keputusan pengguna: verifikasi password lama dua role
+
+- Pengguna memilih A: perubahan password sendiri pada sesi normal oleh Admin maupun Kader mewajibkan password lama benar, password baru minimal 12 karakter dan konfirmasi. Scope akun dari autentikasi; request dimodifikasi/IDOR ditolak tanpa mutasi atau kebocoran rahasia.
+- PRD FR-08, security, architecture, desain, F1-07 dan T-65 diselaraskan; matriks US-13/US-18/NFR-06/K-07 diperbarui. Fitur pribadi Kader tetap K-08, fondasi sintetis tetap diuji; forced change password sementara dibedakan dari perubahan sukarela.
+- Tidak menetapkan perubahan kebijakan sesi pascaganti password dari pilihan ini. Baseline pengguna, bukan persetujuan formal Balai. Hanya dokumentasi; kode/tes aplikasi belum dijalankan, checkbox tetap belum selesai.
+
+## 3 November 2026 - keputusan pengguna: revokasi sesi pemulihan Admin
+
+- Pengguna memilih A: recovery Admin darurat mencabut semua sesi lama akun terkait, mewajibkan login baru dengan password sementara dan forced change sebelum fitur; pengguna lain tidak terdampak. Persetujuan tertulis offline tetap wajib, tanpa endpoint publik/role baru.
+- PRD FR-08, security, architecture, F1-12, backup/recovery dan T-64 diselaraskan; matriks keterlacakan US-18/NFR-06 diperbarui. Audit gagal rollback tanpa revokasi; bila pembersihan storage sesi setelah commit gagal, mekanisme backend tetap menolak sesi lama, termasuk form ganti password. Detail driver/paket direview sebelum implementasi.
+- Celah recovery Admin kini punya rencana tes bernomor, bukan berarti sudah diimplementasikan/diuji atau bukti persetujuan tersedia. Tidak membuat password/kunci nyata. Hanya dokumentasi; tes aplikasi belum dijalankan, checkbox tetap belum selesai.
+
+## 3 November 2026 - keputusan pengguna: matriks keterlacakan terpusat
+
+- Pengguna memilih A: satu matriks kebutuhan/US → tugas → tes → bukti di testing.md, dirujuk PRD §12 dan cara memakai tasks. Meliputi 18 US/10 FR, 13 NFR, 11 keputusan K serta G0/DG-1–DG-4.
+- Pemetaan membedakan rencana tes bernomor, prosedur manual dan cakupan parsial/celah. Seluruh bukti hasil/keputusan masih Belum ada; tidak mengubah status implementasi/tes atau mengesahkan keputusan Balai.
+- Celah eksplisit antara lain penghapusan identitas/histori, pengakhiran PLKB, audit sukses koreksi kode/race nonaktif kelompok, sekali tampil password sementara, Kader tanpa tugas, recovery Admin/2FA, retensi audit, tes CSRF/XSS/SQLi rinci, aksesibilitas, N+1, privasi/insiden dan alert operasional. Rincian/bukti ditutup pada tugas terkait sebelum Done, bukan diasumsikan dari ID umum.
+- Hanya dokumentasi; tidak menambah fitur/ID tes/tugas, tidak menjalankan tes aplikasi/MySQL/benchmark/restore/UAT, checkbox tetap belum selesai.
+- Verifikasi aktual: pemeriksaan Python melalui PowerShell exit 0. `PASS: 47 rows map all 96 task/gate IDs and 76 test IDs (65 T + 11 Filament); no unknown/unmapped IDs.` Seluruh 18 US/10 FR/13 NFR/11 keputusan/5 gerbang terpetakan sebagai rencana, bukti tetap Belum ada dan celah parsial eksplisit. Pemeriksaan tautan anchor, struktur tabel/fence juga berhasil; bukan bukti tes aplikasi lulus.
+
+## 3 November 2026 - keputusan pengguna: perlindungan audit database wajib
+
+- Pengguna memilih A: perlindungan Audit Log pada aplikasi dan database sama-sama wajib, bukan bersyarat dukungan hosting. Runtime hanya INSERT/SELECT pada audit_logs tanpa UPDATE/DELETE/DDL/kemampuan menonaktifkan pengaman, atau trigger setara yang terbukti menolak mutasi runtime.
+- PRD FR-10, skema §4.14, security, architecture, F0-09/F1-10/F7-09, deployment guide dan T-38 diselaraskan. Kredensial migration/restore/pemeliharaan terpisah dari aplikasi; verifikasi awal dan hosting target. Ketidakmampuan hosting menjadi blocker untuk keputusan, bukan fallback model-only diam-diam.
+- Retensi minimal dua tahun dan pemeliharaan terotorisasi tetap berlaku; tidak mengklaim proteksi terhadap DBA berwenang penuh atau membuat fitur hapus audit UI. Baseline pengguna, bukan persetujuan formal Balai/pilihan vendor hosting.
+- Hanya dokumentasi; belum ada konfigurasi akun/trigger/kode atau tes aplikasi/MySQL dijalankan, checkbox tetap belum selesai.
+
+## 3 November 2026 - keputusan pengguna: constraint role dan identitas akun
+
+- Pengguna memilih A: backend dan CHECK database menegakkan Admin tanpa kader_id/Kader wajib kader_id, disertai FK dan UNIQUE satu akun per identitas. Berlaku saat flag Kader aktif maupun mati.
+- PRD FR-08, skema users §4.13, arsitektur, keamanan, F1-03/F1-04 dan T-63 diselaraskan. Constraint tidak menggantikan otorisasi; tidak ada tambah Admin UI atau pemindahan role/ownership melalui request dimodifikasi.
+- Enforcement MySQL wajib dibuktikan; ketidakcocokan dilaporkan untuk keputusan, bukan fallback diam-diam. Baseline pengguna, bukan persetujuan formal Balai. Hanya dokumentasi; migration/kode/tes aplikasi/MySQL belum dijalankan, checkbox tetap belum selesai.
+
+## 3 November 2026 - keputusan pengguna: constraint hierarki lokasi kelompok wajib
+
+- Pengguna memilih A: validasi backend dan constraint database gabungan untuk Desa–RW–RT kelompok. Composite FK RW/Desa dan RT/RW memakai candidate key gabungan, RESTRICT/NO ACTION; CHECK RT NULL atau RW non-NULL diperlukan karena komponen FK nullable.
+- PRD FR-06, skema §6.3/checklist migration, arsitektur, keamanan, F1-01/F1-03/F5-03 dan T-62 diselaraskan. Desa tetap wajib, RW/RT tetap opsional. Status aktif/kecamatan tetap divalidasi service.
+- Keputusan composite FK yang sebelumnya opsional kini wajib; verifikasi tipe/collation/enforcement MySQL sebelum migration final. Ketidakcocokan lingkungan harus dilaporkan untuk keputusan, tidak fallback service-only diam-diam.
+- Baseline pengguna, bukan persetujuan formal Balai. Hanya dokumentasi; belum ada migration/kode atau tes aplikasi/MySQL dijalankan, checkbox tetap belum selesai.
+
+## 3 November 2026 - keputusan pengguna: induk RW/RT terpakai tidak boleh dipindah
+
+- Pengguna memilih A: RW/RT yang sudah digunakan tidak boleh dipindah ke induk lain. RW dengan RT anak juga dilindungi; referensi historis/nonaktif/batal tetap dianggap terpakai, bukan alasan membolehkan perpindahan.
+- PRD FR-01, skema, architecture, security, desain, F2-04 dan T-61 diselaraskan. Data tanpa anak/referensi boleh dipindah jika target/hierarki/status/kecamatan/keunikan valid; tidak memindahkan relasi atau menulis ulang histori otomatis. T-55 perpindahan berlaku hanya untuk entri yang boleh dipindah; teks domisili Kader tidak ikut aturan FK ini.
+- Baseline pengguna, bukan persetujuan formal Balai. Hanya dokumentasi; kode/tes aplikasi/MySQL belum dijalankan, checkbox tetap belum selesai.
+
+## 3 November 2026 - keputusan pengguna: pembatalan dan pengganti boleh sama-sama berhasil
+
+- Pengguna memilih A: bila pembatalan commit lebih dahulu, pembuatan pengganti berikutnya boleh berhasil; keduanya sah selama pengganti lolos aturan domain. Pembuatan yang diperiksa dahulu saat masih konflik boleh ditolak.
+- PRD §9, skema §6.2, architecture, F7-03 dan testing (pendekatan/T-20/AC T-20-T-47-T-52-T-53) diselaraskan: tepat satu berhasil hanya untuk dua pembuatan konflik, operasi berbeda mengikuti urutan serial sah. Uji dua urutan dengan penghalang sinkronisasi MySQL, periksa aktif/overlap/histori/audit, bukan meluluskan deadlock/timeout tak tertangani.
+- Tidak menambah ID tes atau mengubah status. Baseline pengguna, bukan persetujuan formal Balai. Hanya dokumentasi; belum ada kode atau tes aplikasi/konkurensi MySQL dijalankan, checkbox tetap belum selesai.
+
+## 3 November 2026 - keputusan pengguna: format tanggal bahasa Indonesia
+
+- Pengguna memilih A: tanggal tampilan `3 November 2026` (hari tanpa nol depan, nama bulan Indonesia lengkap, tahun empat digit). Berlaku pada tabel/detail/riwayat/Register kedua panel dan bagian tanggal audit; timestamp tetap memuat jam zona Balai, tanggal kosong `—`.
+- PRD §7, design_system, architecture, F7-05 dan AC F-11 diselaraskan. Penyimpanan DATE/aturan K-10 tidak berubah; date picker mengikuti paket terpasang dengan petunjuk jelas tanpa memaksa ketikan nama bulan.
+- Baseline pengguna, bukan persetujuan formal Balai. Hanya dokumentasi; implementasi/tes aplikasi belum dijalankan, tidak menambah ID tes atau menandai checkbox selesai.
+
+## 3 November 2026 - keputusan pengguna: tanpa Ingat saya pada MVP
+
+- Pengguna memilih A: tidak menyediakan remember-me pada login Admin/Kader. UI dan backend dinonaktifkan; request dimodifikasi/cookie/token tidak boleh menerbitkan atau memulihkan autentikasi persisten. Sesi berakhir/idle 30 menit mewajibkan kredensial lagi.
+- PRD FR-08, skema users, arsitektur panel, keamanan, desain login, F1-08 dan AC T-19 diselaraskan. Kolom teknis remember_token bila dipertahankan paket bukan izin mengaktifkan fitur. Logout/reset/nonaktif tetap mengikuti pencabutan akses yang berlaku.
+- Baseline pengguna, bukan persetujuan formal Balai. Hanya dokumentasi; belum ada implementasi atau tes aplikasi dijalankan, checkbox tetap belum selesai. Tidak menambah ID tes.
+
+## 3 November 2026 - keputusan pengguna: kunci HMAC audit khusus
+
+- Pengguna memilih A: HMAC perubahan NIK memakai kunci khusus terpisah dari APP_KEY; tidak menggunakan kunci backup/password. Konfigurasi rahasia di luar repo/DB audit/log, tanpa fallback APP_KEY.
+- PRD FR-10, metadata JSON skema, architecture, security, F1-10, AC T-35 dan backup/recovery diselaraskan. Metadata mencantumkan ID versi non-rahasia; kunci tidak tersedia/tidak valid menggagalkan mutasi terkait, bukan menyimpan NIK lengkap/hash tanpa kunci.
+- Kunci masuk pemulihan dan serah terima Balai; prosedur rotasi/retensi versi lama dirinci sebelum produksi tanpa menulis ulang audit historis. Belum menetapkan jadwal rotasi atau membuat kunci nyata.
+- Baseline pengguna, bukan persetujuan formal Balai atau bukti review implementasi. Hanya dokumentasi; kode/tes aplikasi belum dijalankan, checkbox tetap belum selesai.
+
+## 3 November 2026 - keputusan pengguna: jendela penghitung login tetap
+
+- Pengguna memilih A: jendela hitung 15 menit sejak kegagalan pertama per kunci identitas/IP, tanpa bergeser akibat percobaan berikutnya. Tepat expiry, hitungan lama kedaluwarsa; kegagalan berikutnya memulai jendela baru.
+- PRD K-01, security, architecture, F1-09 dan AC T-21/T-22 diselaraskan. Cooldown terpisah dimulai saat ambang tercapai dan tidak dipotong expiry jendela hitung; percobaan selama blokir tidak membuka/memperpanjang jendela pembatas tersebut. Login sukses hanya mereset identitas, bukan IP.
+- Tidak mengubah ambang, durasi cooldown, ID tes atau status. Baseline pengguna, bukan persetujuan formal Balai. Hanya dokumentasi; implementasi/tes aplikasi belum dijalankan, checkbox tetap belum selesai.
+
+## 3 November 2026 - keputusan pengguna: cooldown login tidak diperpanjang
+
+- Pengguna memilih A: percobaan selama blokir tidak memperpanjang cooldown 15 menit dari awal blokir. Berlaku pada identitas dan IP secara independen di kedua panel; salah satu yang masih aktif tetap menolak akses.
+- PRD K-01, security, architecture, F1-09 dan AC T-21/T-22 diselaraskan. Saat cooldown pembatas selesai, penghitungnya mulai jendela baru agar kegagalan sebelum/selama blokir tidak langsung memblokir ulang; keadaan pembatas lain tidak dihapus.
+- Baseline pengguna, bukan persetujuan formal Balai. Hanya dokumentasi; belum ada implementasi atau tes aplikasi dijalankan, checkbox tetap belum selesai. Tidak menambah ID tes atau mengubah ambang login.
+
+## 3 November 2026 - keputusan pengguna: field opsional kosong menjadi NULL
+
+- Pengguna memilih A: field opsional tak diisi disimpan NULL, bukan string kosong. Whitespace teks opsional menjadi NULL; field wajib/bersyarat tetap wajib, omission pada update parsial tidak menghapus nilai, 0/false dan password/rahasia tidak dianggap teks kosong.
+- PRD §5, kamus data K-02/K-03/K-06, arsitektur, keamanan, desain, F1-03 dan T-60 diselaraskan; jalur UI/Livewire/command/impor memakai aturan domain sama. Kolom yang sebelumnya bertanda —/opsional tanpa NULL kini eksplisit mengikuti baseline yang sudah ada, tanpa perubahan wajib/opsional.
+- Audit membandingkan nilai domain setelah normalisasi sebelum redaksi; NULL dan input kosong bukan keadaan bisnis berbeda. Aturan lama membedakan NULL/kosong/terisi diselaraskan dengan keputusan ini; nilai terisi tetap disamarkan sesuai FR-10.
+- Baseline pengguna, bukan persetujuan formal Balai. Hanya dokumentasi; belum ada migration/kode atau tes aplikasi/MySQL dijalankan, checkbox tetap belum selesai.
+
+## 3 November 2026 - keputusan pengguna: rincian operasi benchmark difinalkan F7
+
+- Pengguna memilih A: rincian halaman/aksi benchmark, pembagian bobot dalam kategori baca/tulis, data sasaran dan urutan aktivitas ditetapkan pada F7 sebelum pengujian berdasarkan fitur yang tersedia.
+- PRD K-05, performance, F7-06 dan AC T-30 diselaraskan. Profil skenario berversi mencatat tanggal/revisi aplikasi/keputusan K-08 serta harus sesuai baseline yang sudah disepakati. Profil belum lengkap/tercatat berarti benchmark belum siap, bukan passed; perubahan baseline perlu keputusan tersendiri.
+- Pilihan ini menetapkan waktu finalisasi, bukan angka pembagian operasi atau pelaksanaan benchmark. Hanya dokumentasi; benchmark/tes aplikasi belum dijalankan, checkbox tetap belum selesai. Bukan SLA/persetujuan formal Balai.
+
+## 3 November 2026 - keputusan pengguna: role benchmark bersyarat K-08
+
+- Pengguna memilih A: 5 Admin + 15 Kader bila panel Kader aktif, atau 20 Admin bila panel ditunda tertulis K-08 dan flag mati. Total tetap 20 pengguna sintetis; keputusan/flag/akun dicatat pada hasil benchmark.
+- PRD K-05, performance, F7-06 dan AC T-30 diselaraskan. Kader baca milik sendiri, seluruh perubahan data oleh Admin. Bobot global aktivitas tetap 80/20, bukan berdasarkan jumlah akun per role; penjadwalan harus konsisten dengan hak akses.
+- K-08 belum diputuskan tidak berarti ditunda; keputusan cakupan tetap kewenangan Balai. Pembagian operasi dalam kategori baca/tulis masih terbuka.
+- Hanya dokumentasi; benchmark/tes aplikasi belum dijalankan, checkbox tetap belum selesai. Ini baseline pengguna, bukan SLA atau persetujuan formal Balai atas K-08.
+
+## 3 November 2026 - keputusan pengguna: jeda benchmark 2–5 detik
+
+- Pengguna memilih A: jeda acak 2–5 detik antaraktivitas per pengguna simulasi. Baseline distribusi seragam, algoritme/seed dicatat; jeda sesudah aktivitas selesai baik sukses maupun gagal pada pemanasan dan pengukuran.
+- PRD K-05, performance, F7-06 dan AC T-30 diselaraskan. Jeda tidak masuk durasi request/p50/p95, tidak memperpanjang fase pengukuran atau menggantikan cooldown K-01. Tidak menetapkan uji utama tanpa jeda.
+- Pembagian operasi dan distribusi role masih terbuka; jeda tidak lagi menunggu keputusan. Baseline pengguna, bukan SLA/persetujuan formal Balai. Hanya dokumentasi, benchmark/tes aplikasi belum dijalankan dan checkbox tetap belum selesai.
+
+## 3 November 2026 - keputusan pengguna: proporsi benchmark 80/20
+
+- Pengguna memilih A: 80% aktivitas baca dan 20% perubahan data, dihitung dari jumlah aktivitas bisnis, bukan pengguna atau request. Total tetap 20 pengguna serentak; aktivitas baca/tulis berjalan dalam fase sama.
+- PRD K-05, performance, F7-06 dan AC T-30 diselaraskan. Jadwal aktivitas berbobot 80/20; jumlah terjadwal/dicoba/berhasil/gagal dilaporkan per kategori, termasuk kegagalan. Sampel latency request tetap terpisah karena satu aktivitas dapat menghasilkan beberapa request.
+- Pembagian operasi dalam kategori, jeda dan distribusi role belum ditentukan. Baseline pengguna, bukan SLA/persetujuan formal Balai. Hanya dokumentasi; benchmark/tes aplikasi belum dijalankan dan checkbox tetap belum selesai.
+
+## 3 November 2026 - keputusan pengguna: aktivitas benchmark campuran
+
+- Pengguna memilih A: profil uji beban gabungan, mayoritas membaca daftar/dashboard dan sebagian mengubah data. Total tetap 20 pengguna serentak; baca/tulis berjalan dalam fase sama, hasil latency dipisahkan per jenis operasi.
+- PRD K-05, performance, F7-06 dan AC T-30 diselaraskan. Tidak menetapkan proporsi numerik, pembagian operasi, jeda antaraksi atau distribusi role dari pilihan ini; rincian tersebut menunggu keputusan sebelum eksekusi. Keamanan role/flag/ownership tetap berlaku.
+- Baseline pengguna, bukan SLA/persetujuan formal Balai. Hanya dokumentasi; benchmark/tes aplikasi belum dijalankan, checkbox tetap belum selesai.
+
+## 3 November 2026 - keputusan pengguna: durasi benchmark awal
+
+- Pengguna memilih A: pemanasan 5 menit lalu pengukuran 15 menit dengan 20 pengguna serentak. Sampel dipisah; p50/p95 dan rasio HTTP 5xx penerimaan hanya memakai fase pengukuran, error pemanasan tetap dilaporkan.
+- PRD K-05, performance, F7-06 dan AC T-30 diselaraskan; catat waktu fase, jumlah sampel per operasi, kondisi cache dan kegagalan masing-masing fase. Tidak mengubah target latency/5xx atau volume fixture; durasi ini baseline, bukan SLA.
+- Hanya dokumentasi; belum ada benchmark/tes aplikasi dijalankan, tidak ada status atau checkbox implementasi ditandai selesai. Keputusan pengguna bukan persetujuan formal Balai.
+
+## 3 November 2026 - keputusan pengguna: batas waktu respons HTTP/Livewire
+
+- Pengguna memilih A: target respons diukur dari klien saat request mulai dikirim sampai seluruh respons selesai diterima, termasuk jaringan/server/transfer. Bukan TTFB atau waktu server saja; request awal/jenis aksi Livewire diukur dengan kelompok sampel terpisah.
+- Rendering browser, aset dan waktu tampilan selesai diperbarui diperiksa terpisah pada UX F7-05 tanpa menetapkan ambang UI baru. APM/log server hanya pendukung diagnosis, bukan pengganti metrik klien.
+- PRD K-05, performance, F7-05/F7-06, AC T-30 dan architecture diselaraskan. Angka target/beban K-05 tidak berubah; tidak menambah ID tes/tugas atau mengubah status.
+- Baseline pengguna, bukan SLA/persetujuan formal Balai. Hanya dokumentasi; benchmark/tes aplikasi belum dijalankan dan checkbox tetap belum selesai.
+
+## 3 November 2026 - keputusan pengguna: konsolidasi struktur dokumen
+
+- Pengguna memilih A: aturan terbaru digabung ke bagian normatifnya, pengulangan dihapus dan riwayat keputusan dipertahankan di CHANGELOG. Tidak mengubah keputusan bisnis, cakupan MVP, ID tugas/tes atau status pelaksanaan.
+- PRD menggabungkan aturan username di FR-08, periode/status di K-04, retensi usulan di K-11; rujukan limiter hanya ke K-01. Label pilihan/tanggal percakapan dikeluarkan dari aturan aktif; rincian historis tetap pada entri di bawah. Bagian §15.4 kini bernama Urutan dan prasyarat lintas fase dengan nomor tetap.
+- Skema menggabungkan lampiran sinkronisasi ke kamus data, §6.1 periode/pembatalan, §6.2 transaksi/locking, §6.3 hierarki, §8 implementasi, §9 dua panel dan §10 checklist migration. Kolom pembatalan PLKB/Poktan yang sudah disepakati kini tercantum langsung pada tabel kamus data; tetap 14 tabel inti.
+- Rujukan skema lama §12/§14 dipindahkan ke §6.1/§6.2, §14.2 ke §6.3, §13 ke §9 dan §15 ke §10; rujukan aktif pada architecture/tasks diperbarui. Rujukan pada entri historis CHANGELOG tetap merekam lokasi saat keputusan dibuat.
+- Architecture memindahkan isi unik lampiran ke stack/modul/integritas, design_system mengganti Catatan v0.8 dengan bagian tematik (login, data sensitif, wilayah, pembatalan). Security menggabungkan aturan username; tasks mengurangi pengulangan urutan Kader. Performance dirapikan format heading/tabel.
+- Testing memiliki satu matriks T-01–T-59 termasuk T-11a/T-11b (61 ID), AC panjang T-53–T-59 terkelompok dengan rincian T-54, serta matriks Filament terpisah. Seluruh skenario tetap planned; checklist implementasi tidak ditandai selesai.
+- Pemeriksaan hanya terhadap struktur/preservasi isi dokumen; bukan tes aplikasi, MySQL, benchmark, restore, review manusia implementasi atau persetujuan Balai.
+- Verifikasi aktual: skrip konsolidasi Python exit 0; pemeriksaan independen PowerShell here-string ke Python exit 0 dengan `PASS: 246 document integrity assertions`. Bukti mencakup 61 definisi tes T dan 11 skenario Filament dengan skenario/expected result terjaga, 96 checkbox tugas berstatus sama, 14 kamus tabel inti, struktur tabel/fence/anchor Markdown dan rujukan skema aktif. K-01/K-05/K-06/K-08/K-09/K-10 dibandingkan dengan snapshot sebelum konsolidasi dan hanya berbeda whitespace. Skrip bantu sementara dihapus setelah pemeriksaan; tidak menjadi fitur atau alat uji aplikasi.
+
+## 3 November 2026 - keputusan pengguna: telepon/alamat audit disamarkan
+
+- Pengguna memilih A: audit telepon/alamat hanya menyimpan representasi tersamar dan penanda perubahan. Baseline masker: telepon maksimal 4 digit terakhir (kurang dari 4 digit disamarkan seluruhnya); alamat terisi `[alamat disamarkan]`, NULL/kosong dibedakan. Boolean berubah dihitung sebelum redaksi.
+- PRD FR-10, skema JSON audit, arsitektur, keamanan, desain, F1-10 dan T-59 diselaraskan. Berlaku pada Kader, PLKB dan kelompok/ketua; jangan bocorkan melalui metadata/alasan/log. Data operasional asli tidak diubah; aturan NIK tersamar + HMAC tetap terpisah.
+- Baseline pengguna, bukan persetujuan formal Balai atau bukti review implementasi. Hanya dokumentasi; belum ada kode/migration atau tes aplikasi dijalankan, checkbox tetap belum selesai.
+
+## 3 November 2026 - keputusan pengguna: NIK pribadi Kader tetap tersamar
+
+- Pengguna memilih A: profil Kader sendiri menampilkan NIK tersamar. Berlaku juga pada dashboard/riwayat panel Kader dan HTML/respons/state Livewire; tidak ada aksi membuka NIK lengkap.
+- NIK lengkap hanya tersedia pada detail/edit Admin berwenang; input baru form tambah Admin tetap diperlukan. Daftar/Register/audit tetap tersamar. Format 6 digit awal + 4 digit akhir, bagian tengah disamarkan.
+- PRD K-07, keamanan, desain, arsitektur, F6-04 dan T-58 diselaraskan. Fitur pribadi tetap bersyarat K-08, pengujian penolakan flag mati tetap wajib.
+- Baseline pengguna, bukan persetujuan formal Balai. Hanya dokumentasi; kode/tes aplikasi belum dijalankan, checkbox implementasi tetap belum selesai.
+
+## 3 November 2026 - keputusan pengguna: rollback jika audit kritis gagal
+
+- Pengguna memilih A: kegagalan audit menggagalkan seluruh perubahan kritis, bukan hanya pembatalan. PRD FR-10, skema, arsitektur, keamanan, F1-10 dan T-57 diselaraskan; berlaku pada penugasan/keanggotaan, koreksi identitas/kode, akun dan command/impor.
+- Audit wajib sinkron satu transaksi/koneksi DB dengan domain; tidak boleh fallback sukses tanpa audit atau antre audit wajib setelah commit. Password sementara hanya ditampilkan setelah commit. Efek eksternal sesi/cache/notifikasi dijalankan setelah commit dengan penanganan gagal tersendiri, tanpa klaim rollback DB; pemeriksaan status/forced change tiap request tetap wajib.
+- Baseline pengguna, bukan persetujuan formal Balai atau bukti review implementasi. Hanya dokumentasi; belum ada kode/migration atau tes aplikasi/MySQL dijalankan, checkbox implementasi tetap belum selesai.
+
+## 3 November 2026 - keputusan pengguna: review manusia dua checkpoint
+
+- Pengguna memilih A: rancangan dan tes negatif direview manusia sebelum implementasi area kritis; kode, tes dan bukti hasil direview manusia sebelum tugas Done. F7-10 menjadi review konsolidasi.
+- PRD §15.2, tasks (aturan lintas tugas/F7-10/templat bukti), testing, architecture, security dan AGENTS.md diselaraskan. Catat reviewer/tanggal/revisi/hasil/temuan dan rujukan bukti aman; review ulang perubahan material. Review AI tidak menggantikan manusia.
+- Area kritis mencakup otorisasi, locking, throttle, audit/redaksi, akun/forced change dan impor. Tanpa checkpoint terkait jangan mulai implementasi kritis atau menyatakan Done; pekerjaan independen tetap dapat berjalan.
+- Hanya dokumentasi; keputusan ini bukan bukti review tugas implementasi telah dilakukan. Tes aplikasi tidak dijalankan, checkbox implementasi tetap belum selesai.
+
+## 3 November 2026 - keputusan pengguna: F0-11 terpisah dari G0
+
+- Pengguna memilih A: F0-11 selesai setelah permintaan persetujuan terbukti disampaikan. G0 baru terpenuhi setelah berita acara lengkap sesuai PRD §16.1 tersedia dan diverifikasi; jawaban lisan/permintaan saja tidak cukup.
+- F0 dan pengembangan sintetis boleh lanjut sambil menunggu. Data nyata dan pelaksanaan F8 tetap mensyaratkan G0. Bukti persetujuan disimpan di lokasi berizin di luar repo, catatan proyek hanya merujuk bukti/status verifikasi yang aman.
+- PRD, tasks (termasuk aturan ringkas), testing, architecture dan pengantar templat persetujuan diselaraskan; checklist G0 terpisah ditambahkan tanpa menandai selesai. Templat kosong bukan bukti G0. Keputusan ini bukan bukti permintaan atau persetujuan Balai telah tersedia.
+- Hanya dokumentasi diubah; pemeriksaan bukti G0 dan tes aplikasi belum dijalankan.
+
+## 3 November 2026 - keputusan pengguna: staging sebelum benchmark F7
+
+- Pengguna memilih A: staging terpisah pada hosting target tersedia sebelum benchmark F7, dengan fixture sintetis. Aplikasi/DB/kredensial/storage dipisahkan dari produksi; runtime/resource dan perbedaan konfigurasi dicatat.
+- Tambahkan F7-11 sebagai prasyarat F7-06 (ID dipertahankan, urutan dependensi menentukan eksekusi). PRD §15.4, arsitektur, performance, deployment guide dan T-30 diselaraskan. Isolasi serta smoke test dibuktikan sebelum benchmark; hosting belum siap berarti blocked, hasil lokal bukan pengganti.
+- F8 tetap memverifikasi produksi/operasional; G0 tidak diperlukan untuk fixture sintetis dan tetap wajib untuk data nyata. Baseline pengguna, bukan bukti pengadaan hosting atau persetujuan formal Balai.
+- Hanya dokumentasi; staging belum disiapkan, smoke test/benchmark belum dijalankan dan checkbox implementasi tetap belum selesai.
+
+## 3 November 2026 - keputusan pengguna: pembagian gerbang P0 F7/F8
+
+- Pengguna memilih A: F7 menutup P0 fitur, integritas dan keamanan; P0 operasional, backup/restore dan UAT ditutup F8 sebelum go-live. Seluruh P0 yang berlaku tetap wajib lulus sebelum rilis.
+- PRD §15.1/tabel fase, tasks F7-04/exit F7/exit F8, testing dan architecture diselaraskan. T-18/T-31/T-32 ditargetkan F8; skenario gabungan seperti T-19 memiliki bukti per bagian/fase. Bagian F8 belum diuji tidak diberi status passed saat F7.
+- Keputusan tidak memindahkan pengamanan fitur ke akhir proyek atau mengubah G0/K-08. Baseline pengguna, bukan persetujuan formal Balai. Hanya dokumentasi; tes aplikasi/restore/UAT belum dijalankan dan checkbox implementasi tetap belum selesai.
+
+## 3 November 2026 - keputusan pengguna: status RT independen dari RW
+
+- Pengguna memilih A: RW nonaktif tidak mengubah status RT anak; kelayakan RT untuk entri operasional baru mensyaratkan RT dan RW induk aktif. Aktifkan RW kembali tidak mengaktifkan RT yang sebelumnya nonaktif.
+- PRD FR-01, skema, arsitektur, keamanan, desain, F2-04 dan T-56 diselaraskan. Histori/relasi lama dipertahankan tanpa pengakhiran penugasan/keanggotaan otomatis; aturan tidak berlaku pada teks domisili Kader.
+- Baseline pengguna, bukan persetujuan formal Balai. Hanya dokumen berubah; belum ada kode/migration atau tes aplikasi dijalankan, checkbox tetap belum selesai.
+
+## 3 November 2026 - keputusan pengguna: kesetaraan nomor RW/RT
+
+- Pengguna memilih A: 1/01/001 dianggap nomor sama pada induk sama (RW per Desa, RT per RW). Format tampilan nol depan tetap boleh dipertahankan; kunci pembanding mengabaikan nol depan setelah trim spasi tepi.
+- PRD FR-01, skema, arsitektur, desain, F2-03 dan T-55 diselaraskan. UNIQUE teks saja harus dilengkapi constraint keunikan ternormalisasi; desain fisik diverifikasi pada F1-01/F1-03. Tidak berlaku pada kode wilayah/SIGA atau RW/RT domisili Kader.
+- Baseline pengguna, bukan persetujuan formal Balai. Hanya dokumentasi; migration/kode dan tes aplikasi/MySQL belum dijalankan, checkbox tetap belum selesai.
+
+## 3 November 2026 - keputusan pengguna: panjang username 3–30
+
+- Pengguna memilih A: panjang username minimal 3 dan maksimal 30 setelah normalisasi. Tolak panjang di luar batas tanpa pemotongan; berlaku pada provisioning/create/update/login. Password tidak mengikuti batas ini.
+- PRD FR-08, skema users.username VARCHAR(30), arsitektur, keamanan, desain, F1-07 dan AC T-54 diselaraskan. Kapasitas username 100 pada rancangan sebelumnya digantikan keputusan ini; actor_username_snapshot tetap kolom historis terpisah.
+- Baseline pengguna, bukan persetujuan formal Balai. Hanya dokumentasi, belum ada migration/kode atau tes aplikasi/MySQL dijalankan, checkbox implementasi tetap belum selesai.
+
+## 3 November 2026 - keputusan pengguna: karakter username terbatas
+
+- Pengguna memilih A: setelah trim spasi tepi dan normalisasi kapitalisasi, username hanya ASCII a-z, angka, titik, garis bawah dan tanda hubung; non-kosong. Spasi tengah/aksen/emoji/karakter lain ditolak tanpa penghapusan atau transliterasi. Tidak menetapkan posisi tanda baca atau mengubah batas panjang yang ada.
+- PRD FR-08, skema, arsitektur, keamanan, desain, F1-07 dan AC T-54 diselaraskan. Pilihan karakter yang sebelumnya terbuka kini ditetapkan; collation/constraint MySQL tetap harus diverifikasi. Password tidak mengikuti aturan karakter username.
+- Baseline pengguna, bukan persetujuan formal Balai. Hanya dokumentasi; belum ada implementasi atau tes aplikasi/MySQL dijalankan, checkbox tetap belum selesai.
+
+## 3 November 2026 - keputusan pengguna: username tanpa pembedaan kapital
+
+- Pengguna memilih A: username mengabaikan kapitalisasi dan spasi tepi. Bentuk normal trim lalu huruf kecil disimpan/ditampilkan; satu fungsi untuk provisioning, create/update, unik, login kedua panel dan kunci limiter identitas. Password tidak ikut dinormalisasi.
+- PRD FR-08/K-01, skema, arsitektur, keamanan, desain, F1-07 dan rencana uji T-54 diselaraskan. Collation/constraint harus diverifikasi pada MySQL; pilihan aksen/karakter lain belum diputuskan oleh pilihan ini.
+- Baseline pengguna, bukan persetujuan formal Balai. Hanya dokumentasi berubah; belum ada implementasi, tes aplikasi atau constraint MySQL dijalankan, checkbox tetap belum selesai.
+
+## 3 November 2026 - keputusan pengguna: K-11 tetap usulan
+
+- Pengguna memilih A: 4 backup mingguan dan 6 bulanan tetap usulan sampai kemampuan hosting, biaya dan keputusan Balai tercatat. Minimum 7 backup harian NFR-04 tetap wajib.
+- PRD membedakan baseline K-01–K-07/K-09/K-10, keputusan cakupan K-08, dan usulan K-11; pernyataan umum yang menjadikan K-11 baseline implementasi diperbaiki. Backup/recovery, F8-05 dan T-18 diselaraskan: retensi tambahan hanya wajib setelah disetujui.
+- Keputusan pengguna bukan persetujuan formal Balai atas K-11. Hanya dokumentasi berubah; tidak ada konfigurasi backup/tes aplikasi atau restore dijalankan, tidak ada status implementasi ditandai selesai.
+
+## 3 November 2026 - keputusan pengguna: pembatalan penugasan PLKB keliru
+
+- Pengguna memilih A: salah petugas/Desa dibatalkan dengan alasan lalu dibuat entri benar; histori Dibatalkan dipertahankan tanpa menimpa relasi/delete/restore.
+- PRD FR-05, skema, arsitektur, keamanan, desain, F3-07 dan T-53 diselaraskan. Tambahkan dua kolom pembatalan pada penugasan_plkb tanpa tabel inti baru. Aktif seluruh penugasan/keanggotaan kini akhir NULL dan batal NULL; konflik mengecualikan batal.
+- Lock PLKB lalu Desa; nonaktif PLKB mengunci induk sebelum memeriksa tugas aktif. Audit pembatalan atomik, gagal audit rollback.
+- Baseline pengguna, bukan persetujuan formal Balai. Hanya dokumentasi; belum ada migration/kode atau tes aplikasi dijalankan, checkbox implementasi tetap belum selesai.
+
+## 3 November 2026 - keputusan pengguna: pembatalan keanggotaan Poktan keliru
+
+- Pengguna memilih A: salah Kader/kelompok ditangani dengan pembatalan beralasan dan pembuatan entri benar; relasi lama tidak ditimpa. Histori Dibatalkan dipertahankan, tanpa delete/restore.
+- PRD FR-04 menjadi acuan: pembatalan Admin, lock Kader lalu kelompok (urut ID kelompok pada transfer), audit satu transaksi; batal dikecualikan dari aktif, agregat, konflik dan seluruh filter Register. Histori batal tetap di Master Data/riwayat pribadi bila panel aktif.
+- Skema tetap 14 tabel: tambahkan dua kolom pembatalan pada keanggotaan_poktan dan sesuaikan generated UNIQUE. Definisi aktif Poktan kini akhir NULL dan batal NULL; PLKB tetap akhir NULL. Pernyataan historis sebelumnya pada CHANGELOG tidak menjadi aturan terkini.
+- Arsitektur, keamanan, desain, F5-09 dan T-52 diselaraskan. Ini baseline pengguna, bukan persetujuan formal Balai. Hanya dokumen berubah; migration/kode belum dibuat, tes belum dijalankan, checkbox tetap belum selesai.
+
+## 3 November 2026 - keputusan pengguna: urutan Register A–Z
+
+- Pengguna memilih opsi A: urutan bawaan Register berdasarkan nama Kader A–Z. ID keanggotaan menaik digunakan sebagai pengurut tambahan untuk nama sama agar pagination stabil.
+- PRD FR-07, design_system, F6-01 dan rencana uji T-11b diselaraskan. Keputusan percakapan ini bukan bukti persetujuan formal Balai.
+- Hanya dokumentasi diubah; T-11b belum dijalankan, tanpa perubahan status implementasi.
+
+## 3 November 2026 - keputusan pengguna: kolom Register dengan periode
+
+- Pengguna memilih opsi B: nama Kader, NIK tersamar, nama/kode kelompok, Desa/Kelurahan, status keanggotaan, tanggal mulai dan tanggal akhir. Desa adalah lokasi kelompok; tanggal adalah periode keanggotaan pada baris terkait, akhir NULL tampil `—`.
+- PRD FR-07, design_system, F6-01 dan rencana uji T-11a diselaraskan. Tidak ada perubahan skema atau fitur ekspor/cetak.
+- Keputusan pengguna dalam percakapan, bukan bukti persetujuan formal Balai. Hanya dokumentasi diubah; tes aplikasi belum dijalankan dan checkbox implementasi tetap belum selesai.
+
+## 3 November 2026 - keputusan pengguna: filter status Register
+
+- Pengguna memilih opsi B: Register menampilkan keanggotaan aktif secara bawaan, dengan filter untuk keanggotaan berakhir. Opsi status Aktif/Berakhir/Semua; reset kembali Aktif, tetap per jenis kelompok dan baca-saja.
+- Satu baris per rekaman keanggotaan; status mengikuti tanggal akhir, bukan status akun/kelompok. Histori kelompok nonaktif tetap dapat diperiksa.
+- PRD FR-07/US-10, design_system, F6-01 dan T-11 diselaraskan; pemisah kosong yang memutus tabel T-50/T-51 dirapikan. Keputusan pengguna bukan bukti persetujuan formal Balai.
+- Hanya dokumentasi; T-11 tetap planned, tidak ada tes aplikasi dijalankan atau checkbox implementasi ditandai selesai.
+
+## 3 November 2026 - keputusan pengguna: tanggal akhir maksimal hari ini
+
+- Pengguna memilih opsi A untuk pengakhiran: tanggal akhir penugasan Wilayah, PLKB–Desa dan keanggotaan Poktan maksimal hari ini di zona Balai, termasuk koreksi dan impor. Tidak ada penjadwalan pengakhiran masa depan pada MVP.
+- Tetap mengikuti tanggal akhir >= mulai, alasan wajib dan audit. Definisi aktif administratif tetap berbasis akhir NULL (dan batal NULL pada Wilayah); histori/overlap tetap memakai tanggal akhir inklusif.
+- PRD, skema, arsitektur, tasks dan testing diselaraskan; T-51 masih rencana, belum dijalankan. Keputusan percakapan ini bukan bukti persetujuan formal Balai. Tidak ada kode/migration atau checkbox implementasi yang diubah.
+
+## 3 November 2026 - keputusan pengguna: tanggal mulai maksimal hari ini
+
+- Pengguna memilih opsi A dalam review bertahap: tidak mengizinkan penugasan/pergantian dengan tanggal mulai di masa depan. Berlaku untuk Kader Wilayah, PLKB–Desa dan keanggotaan Poktan, termasuk perpindahan, koreksi dan impor, memakai zona Balai K-10.
+- PRD K-04, skema, arsitektur, tasks dan testing diselaraskan; T-50 ditambahkan sebagai rencana uji. Backdating tetap diperbolehkan dengan aturan yang sudah berlaku.
+- Keputusan ini adalah baseline dari pengguna dalam percakapan, bukan persetujuan formal Balai. Batas tanggal akhir kemudian diputuskan maksimal hari ini (lihat entri tindak lanjut di atas).
+- Hanya dokumentasi diubah. Tidak ada kode/migration atau tes aplikasi dijalankan; tidak ada status implementasi yang ditandai selesai.
+
+## 2 November 2026 - tindak lanjut dua ketidakkonsistenan instruksi
+
+- `AGENTS.md`: ganti urutan fitur `[K-08]` yang masih berbunyi "paling akhir" menjadi setelah seluruh fitur Admin F6 selesai dan sebelum F7. Tegaskan fondasi/keamanan bersama tetap F0/F1 dengan data sintetis, flag aktif/mati diuji, dan keputusan cakupan tetap di Balai pada DG-1.
+- `README.md`: perbaiki urutan lokal menjadi pemeriksaan dataset/keputusan FK sebelum finalisasi migration inti, migration membuat tabel sebelum impor, lalu impor melalui importer F2 yang tersedia dan diuji. Pengujian memakai Pest dengan perintah aktual hasil F0; urutan masih rencana, bukan bukti eksekusi.
+- Hanya dokumentasi berubah; tidak ada aplikasi/migration atau pengujian aplikasi dijalankan. Status implementasi dan keputusan lapangan tetap seperti sebelumnya.
+
+## 2 November 2026 - penyelarasan dokumentasi atas keputusan pengguna
+
+Keputusan berasal dari instruksi pengguna dalam sesi ini, bukan berita acara atau hasil demo Balai. Tidak ada aplikasi/migration dibuat atau tes aplikasi dijalankan.
+
+- Pest dipilih; pemasangan, versi dan kompatibilitas belum diverifikasi. Inventaris awal F0-01/F0-02 dicatat di tasks.md tanpa menandai selesai.
+- Fondasi dua panel menggunakan data sintetis: F0 membuktikan kerangka /admin dan /kader dengan KADER_PANEL_ENABLED aktif; F1 membuktikan keamanan bersama, flag aktif/mati, akses silang HTTP/Livewire, akun nonaktif, forced password change dan throttle. Fitur [K-08] dikerjakan setelah seluruh fitur Admin F6 selesai dan sebelum F7, di balik flag. K-08 tetap kewenangan Balai pada DG-1; bila ditunda, catat tugas/US terkait sebagai Ditunda berdasarkan keputusan tertulis di CHANGELOG, bukan selesai.
+- Konflik urutan "paling akhir" diselesaikan menjadi setelah Admin F6 dan sebelum F7. ID F1-11/F6-03/04/05 dipertahankan tetapi dipindahkan ke kelompok fitur [K-08]; fondasi/pengamanan bersama tetap F0/F1.
+- Dependensi F4 dikoreksi dari F0-F3 menjadi F0-F2. F3/F4 boleh paralel setelah migration bersama stabil; DG-2 menunggu keduanya selesai.
+- Prasyarat F1-01/F1-02: periksa sumber, versi, lisensi, struktur dan pemetaan kode dataset wilayah. Catat versi dataset dan keputusan tipe/panjang/charset/collation FK induk-anak sebelum migration inti difinalkan. F2 membangun dan menguji importer berdasarkan hasil tersebut, serta mencatat tanggal impor aktual. Semua keputusan dataset/FK masih belum terverifikasi.
+- Pembatalan hanya untuk entri penugasan Kader Wilayah yang keliru, bukan pengakhiran tugas yang benar-benar terjadi. Hanya Admin boleh membatalkan dengan alasan wajib: isi `dibatalkan_at` dan `alasan_pembatalan`, pertahankan tanggal asli, kunci Kader lalu target dalam urutan tetap, dan simpan aktor serta before/after di audit dalam transaksi yang sama. Kegagalan audit menggagalkan seluruh transaksi. Rekaman tetap terlihat pada histori berlabel "Dibatalkan", tetapi tidak dihitung sebagai aktif, pengisi target, agregat aktif, atau konflik periode (termasuk periode historis). Tidak ada penghapusan atau pemulihan entri batal pada MVP; pengganti dibuat melalui alur penugasan biasa. Review manusia atas otorisasi, locking dan audit wajib sebelum implementasi area kritis.
+- Konflik definisi aktif diselesaikan: Wilayah akhir NULL dan batal NULL, PLKB/Poktan tetap akhir NULL. Generated UNIQUE, query aktif dan pemeriksaan konflik mengecualikan entri Wilayah batal.
+- Penerimaan, deployment dan restore: login Kader bila aktif; bila mati wajib bukti penolakan akses. T-44 sampai T-49 ditambahkan; semua belum dijalankan dan seluruh checkbox implementasi tetap kosong.
+
+**Tetap terbuka:** K-08 oleh Balai pada DG-1, G0, K-11, hosting/domain/kecamatan/zona waktu, kode SIGA dan pilihan PLKB, konfirmasi baseline K-02/03/04/06, metrik adopsi, kanal kredensial, UAT/serah terima. Belum ada bukti kesepakatan lapangan baru. Versi dataset/lisensi/pemetaan dan keputusan FK belum terverifikasi. Detail impor RW/RT, pemetaan CSV dan alasan backdating impor ditangani pada kelompok dokumentasi berikutnya.
+
+Entri versi di bawah adalah catatan historis; urutan kerja terbaru mengikuti keputusan di atas.
+
+
+## v0.8 — 27 Oktober 2026 (hasil review PM/IT)
+
+**Tabel versi dokumen (semua v0.8):** PRD, schema_database, architecture, security, testing, tasks, performance, deployment_guide, backup_recovery, admin_user_guide, design_system, README, AGENTS. Baru: CHANGELOG, import_data_awal, persetujuan_balai_template, pertanyaan_balai.
+
+### Perubahan utama
+1. **Persetujuan tertulis dan penanggung jawab:** PRD §13 dan §16.1 diperluas; templat berita acara dibuat; gerbang G0 (tidak ada data nyata sebelum berita acara); F0-11.
+2. **Panel Kader (K-08):** dicatat sebagai **keputusan terbuka**; pekerjaan Kader diberi tanda `[K-08]`, dikerjakan terakhir dan di balik `KADER_PANEL_ENABLED`; ditanyakan pada DG-1. K-07: Kader baca-saja (selain ubah password), menyelesaikan konflik lama PRD vs security.md.
+3. **Impor data awal (K-09):** command teknis dengan dry-run; tugas F3-06, F4-10, F5-08, F8-08; `import_data_awal.md`.
+4. **Hosting dan kecamatan dimajukan ke F0** (F0-09, F0-10); **demo antar fase DG-1..DG-4** (PRD §15.5).
+5. **Rapikan dokumen:** semua dokumen v0.8; catatan tempelan "v0.6/v0.7" digabung ke isi; angka K-01/K-05 hanya di PRD (dokumen lain merujuk ID); pemetaan US pada testing.md diperbaiki (T-02→US-01, T-03→US-02, T-04→US-03, T-05→US-04, T-06→US-05); tabel Troubleshooting admin guide diperbaiki; typo dependensi F0–F0 dan "Livewire upload" dihapus; **K-06** (field wajib Kader) ditambahkan dan skema Kader diperbarui; status K-01 diseragamkan sebagai baseline developer.
+
+### Perubahan lain dari review
+- K-10 zona waktu dan helper tanggal; K-11 usulan retensi backup berlapis (belum disetujui).
+- Pemindahan Kader antar target penugasan (FR-03, F4-08, T-34); kunci baris induk dan kolom generated UNIQUE "aktif" (schema §4.10, §14).
+- Login berbasis username (kustomisasi halaman login Filament); audit NIK tersamar + HMAC; audit tanpa update/delete; Audit Log dasar dimajukan ke F1.
+- Privasi (UU 27/2022), pemeliharaan pasca serah terima, metrik adopsi (PRD §16); NFR-11, NFR-12, NFR-13; 2FA Admin P1.
+- Pendekatan uji konkurensi, test-first area kritis, tes T-33..T-43; AGENTS.md diperluas (konvensi, larangan data nyata, aturan tes).
+- Ekspor/cetak dicatat sebagai calon permintaan perubahan (ditanyakan di DG-4).
+
+### Keputusan terbuka
+| ID | Keputusan | Penentu | Ditanyakan pada |
+|---|---|---|---|
+| K-08 | Panel Kader masuk MVP atau ditunda | Balai | DG-1 |
+| K-11 | Retensi backup mingguan/bulanan | Balai/biaya hosting | DG-4 / F8 |
+| G0 | Berita acara persetujuan | Balai | F0-11 |
+| — | Kecamatan operasional, hosting, kode SIGA, daftar pilihan PLKB | Balai | F0-09/F0-10, DG-3 |
+| K-02/K-03/K-04/K-06 | Konfirmasi baseline developer | Balai | DG-2, DG-3 |
+| — | Kebutuhan ekspor/cetak | Balai | DG-4 |
+
+### Log demo dan keputusan (diisi saat pelaksanaan)
+| Tanggal | Demo/Gerbang | Peserta | Temuan/Keputusan | Dampak pada dokumen |
+|---|---|---|---|---|
+| — | — | — | — | — |
+
+## v0.7 — 21 Oktober 2026
+Penambahan PRD §15 (fase), tasks.md, AGENTS.md; baseline K-01..K-05.
+
+## v0.6
+Pindah ke Filament 5 dua panel; catatan Filament ditambahkan ke dokumen pendukung.

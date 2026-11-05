@@ -1,0 +1,395 @@
+# Testing Strategy — Sistem Informasi Balai Penyuluhan KB
+
+**Versi:** 0.8 | **Status:** test plan baseline; belum ada bukti test otomatis, uji konkurensi, benchmark, restore, impor atau UAT yang dijalankan. Semua status di bawah adalah **planned/not run**, bukan passed.
+
+## Level pengujian
+
+- **Unit:** validator dan aturan periode/format, helper tanggal berzona Balai, masker NIK.
+- **Feature:** route, role, CRUD, transaksi, audit, dashboard, command impor.
+- **Livewire/Filament component:** aksi, tabel, form dan request yang dimodifikasi pada kedua panel.
+- **Integration:** FK MySQL, import wilayah, scheduler backup dan restore.
+- **Concurrency:** dua koneksi/proses paralel ke MySQL nyata.
+- **Demo (DG-1..DG-4) dan UAT:** Admin Balai menggunakan data sintetis untuk menilai alur nyata.
+
+## Alat dan keputusan teknis (ditetapkan di F0)
+
+- **Checkpoint review manusia:** sebelum implementasi area kritis, review rancangan dan tes negatif/expected result serta bukti gagal karena perilaku belum ada; sebelum tugas selesai, review kode/tes dan hasil nyata beserta penyelesaian temuan. Catat reviewer/tanggal/revisi/hasil/bukti aman per tugas, review ulang bila perubahan material. Review AI tidak memenuhi checkpoint manusia; F7-10 mengonsolidasikan bukti, bukan menggantikannya (PRD §15.2).
+- Gunakan Pest sesuai keputusan pengguna; verifikasi versi dan kompatibilitas pemasangan di F0-02/F0-07 dan catat di README; gunakan alat uji Livewire/Filament dari versi terpasang.
+- CI menjalankan MySQL sebagai service (bukan SQLite) untuk tes constraint/konkurensi, serta `composer audit` dan lint.
+- **Pendekatan uji konkurensi:** tes di `tests/Concurrency` memakai dua koneksi/proses terpisah (mis. proses anak/`Symfony Process` yang menjalankan service pada data sama dengan penghalang sinkronisasi), bukan dua pemanggilan berurutan dalam satu transaksi tes. Asersi mengikuti pasangan operasi: dua pembuatan saling konflik tepat satu berhasil; pembatalan vs pembuatan boleh keduanya berhasil bila pembatalan commit lebih dahulu dan pembuatan berikutnya valid. Jika pembuatan diperiksa lebih dahulu saat konflik masih ada, penolakan pembuatan adalah hasil sah. Semua hasil harus setara urutan serial sah, tanpa aktif ganda/overlap sah atau histori/audit parsial. Jangan meluluskan pengujian karena dua request sama-sama gagal oleh deadlock, timeout atau kesalahan setup yang tidak diharapkan. Tanpa transaksi pembungkus per tes; bersihkan data secara eksplisit.
+- **Area kritis dikerjakan test-first:** policy/otorisasi, locking, throttle K-01, forced password change, audit redaction, impor. Tes negatif ditulis dulu dan dipastikan gagal tanpa implementasi. Jangan melemahkan tes agar lulus; review manusia untuk tes yang dihasilkan AI pada area ini.
+
+## Data dan lingkungan
+
+- Gunakan database testing terpisah dan fixture sintetis: 2 Admin (untuk uji recovery), beberapa Kader, PLKB, 2 Desa, beberapa RW/RT dan kelompok semua jenis.
+- Jangan menggunakan NIK/telepon asli pada CI atau screenshot pengujian; data nyata hanya setelah G0.
+- Uji dengan MySQL kompatibel produksi; SQLite tidak cukup untuk memvalidasi locking/constraint MySQL.
+
+### Urutan dan cakupan bersyarat
+
+Fondasi dua panel menggunakan data sintetis: F0 membuktikan kerangka /admin dan /kader dengan KADER_PANEL_ENABLED aktif; F1 membuktikan keamanan bersama, flag aktif/mati, akses silang HTTP/Livewire, akun nonaktif, forced password change dan throttle. Fitur [K-08] dikerjakan setelah seluruh fitur Admin F6 selesai dan sebelum F7, di balik flag. K-08 tetap kewenangan Balai pada DG-1; bila ditunda, catat tugas/US terkait sebagai Ditunda berdasarkan keputusan tertulis di CHANGELOG, bukan selesai.
+
+Pada penerimaan/UAT, deployment dan restore, login Kader wajib hanya bila panel aktif. Bila mati, wajib buktikan /kader tidak tersedia dan role Kader ditolak, termasuk sesi lama dan request Livewire; Admin tetap berfungsi. Tes fitur [K-08] yang ditunda dicatat berdasarkan keputusan tertulis, bukan passed; tes penolakan flag mati tetap wajib.
+
+<a id="keterlacakan"></a>
+
+## Matriks keterlacakan terpusat
+
+Matriks ini adalah indeks tunggal kebutuhan/US → tugas → rencana tes → bukti. PRD tetap menentukan kebutuhan dan skema tetap menentukan integritas; matriks tidak membuat AC baru, mengesahkan keputusan Balai atau menggantikan definisi tes di bawah. Pemetaan menunjukkan rencana cakupan, **bukan bukti kebutuhan sudah terpenuhi**. Seluruh tes masih planned dan seluruh bukti hasil **Belum ada**.
+
+**Cara pemeliharaan:** pada setiap perubahan fitur/AC, perbarui baris terkait beserta ID tes/tugas yang benar-benar ada. Setelah pelaksanaan, isi rujukan bukti aman: tanggal, lingkungan/versi, perintah/pelaksana, hasil aktual, revisi kode/tes, review manusia bila kritis, dan temuan/retest. Jangan menyalin PII/kredensial atau mengubah status menjadi passed dari pemetaan saja. Cakupan parsial harus diperinci dan diuji pada tugas terkait sebelum Done; F7-04 mengonsolidasikannya, bukan menunda tes modul ke F7.
+
+### Kebutuhan fungsional dan user stories
+
+| Kebutuhan/US | Fokus AC | Tugas implementasi/verifikasi | Rencana tes/prosedur | Cakupan rencana dan syarat | Bukti hasil |
+|---|---|---|---|---|---|
+| FR-01 / US-01 | Wilayah read-only, nomor/hierarki/status/induk RW–RT | F0-10, F1-01, F1-02, F1-03, F2-01, F2-02, F2-03, F2-04, F2-05, F2-06 | T-01, T-02, T-55, T-56, T-61, T-67; F-08 | Planned; importer/dataset tetap butuh bukti F2, bukan dianggap lolos oleh tes UI | Belum ada |
+| FR-02 / US-02 | Identitas Kader unik, domisili lintas kecamatan, lokasi tugas dibatasi | F1-03, F4-01, F4-02, F4-07, F4-10 | T-03, T-33, T-35, T-39, T-60; F-03; T-67, T-78 | Planned; delete/dependensi/histori dirinci T-67, bukti implementasi belum ada | Belum ada |
+| FR-03 / US-03 | Satu tugas aktif per Kader dan target, atomik | F1-03, F4-03, F4-04, F4-05, F4-07, F4-08 | T-04, T-20, T-34, T-48; F-10 | Planned; constraint/konkurensi MySQL nyata | Belum ada |
+| FR-03 / US-04 | Ganti/akhiri/koreksi/batalkan tugas, tanggal, alasan, histori | F4-05, F4-06, F4-07, F4-08, F4-09 | T-05, T-28, T-34, T-37, T-44, T-45, T-46, T-47, T-50, T-51, T-57 | Planned; review dua checkpoint dan uji kedua urutan lock | Belum ada |
+| FR-04 / US-05 | Satu Poktan aktif, transfer/histori/pembatalan | F5-05, F5-06, F5-07, F5-08, F5-09 | T-06, T-20, T-29, T-39, T-50, T-51, T-52, T-57, T-78 | Planned; Wilayah + Poktan bersamaan tetap valid | Belum ada |
+| FR-05 / US-06 | PLKB dan penugasan Desa M:N, NIK/NIP, field wajib | F3-01, F3-02, F3-03, F3-05, F3-06, F3-07 | T-07, T-20, T-24, T-25, T-29, T-39, T-53, T-60; T-67, T-68, T-78 | Planned; AC T-24/T-25 merinci validasi/CRUD, T-67/T-68 histori dan pengakhiran | Belum ada |
+| FR-05 / US-07 | Akhiri tugas PLKB, alasan/aktor, nonaktif terkontrol | F3-03, F3-04, F3-05, F3-07 | T-08, T-29, T-50, T-51, T-53, T-57; prosedur F3-05; T-67, T-68 | Planned; pengakhiran aktual dan perlindungan delete dirinci terpisah dari pembatalan | Belum ada |
+| FR-06 / US-08 | Lima jenis kelompok, kode manual unik, hierarki lokasi | F1-03, F5-01, F5-02, F5-03, F5-07 | T-09, T-26, T-27, T-60, T-62, T-78; F-09 | Planned; composite FK/CHECK MySQL dan manipulasi jenis Livewire | Belum ada |
+| FR-06 / US-09 | Histori kelompok, nonaktif/delete, koreksi kode beralasan | F5-04, F5-07 | T-10, T-17, T-26, T-57; T-67, T-69, T-70 | Planned; koreksi kode+audit dan race anggota/nonaktif memiliki AC MySQL rinci | Belum ada |
+| FR-07 / US-10 | Register baca-saja, filter, kolom/periode, urutan | F6-01, F6-06 | T-11, T-11a, T-11b; F-08 | Planned; semua filter mengecualikan batal, bukan status akun | Belum ada |
+| FR-08 / US-11 | Akun dari Kader existing, username unik, password sementara sekali tampil | F1-07, F1-11, F6-05, K08-01 | T-12, T-54, T-57, T-63; F-06; T-71 | Planned bersyarat K-08; sekali tampil/refresh dirinci, kanal penyerahan tetap pending keputusan DG-4 | Belum ada |
+| FR-08 / US-12 | Reset/nonaktif akun, alasan/audit, pencabutan sesi | F1-08, F1-11, F6-05, K08-01 | T-13, T-57; F-05, F-06; T-71 | Planned bersyarat fitur K-08; fondasi status/forced change tetap F1/T-49 | Belum ada |
+| FR-08 / US-13 | Profil/riwayat sendiri, IDOR, tanpa tugas aktif, baca-saja | F6-04, K08-01 | T-14, T-40, T-58, T-65; F-03, F-04; T-66 | Planned bersyarat K-08; akses tanpa tugas aktif dan histori dirinci T-66 | Belum ada |
+| FR-09 / US-14 | Dashboard Admin sesuai fixture dan khusus Admin | F6-02, F6-06 | T-15; F-02, F-03 | Planned P1 agregasi; pengamanan akses tetap P0 lintas panel | Belum ada |
+| FR-09 / US-15 | Dashboard pribadi tanpa data/agregat orang lain | F6-03, K08-01 | T-16, T-58; F-04; T-66 | Planned bersyarat K-08; state tanpa tugas aktif tetap memberi akses pribadi | Belum ada |
+| FR-10 / US-16 | Audit baca-saja, alasan/before-after, redaksi, atomik | F1-10, F1-14, F1-15, F7-01, F7-03, F7-09 | T-17, T-35, T-38, T-43, T-46, T-57, T-59; F-08; T-73 | Planned; retensi audit T-73, runbook rotasi/retensi versi kunci tetap pending sebelum produksi | Belum ada |
+| NFR-04 / US-17 | Backup terenkripsi off-server, retensi minimum, restore | F8-05, F8-06, F8-11 | T-18, T-31; prosedur backup_recovery.md; T-73, T-76 | Planned F8; restore/retensi/alert dirinci, tambahan K-11 hanya bila disetujui | Belum ada |
+| FR-08 / US-18 | Login username, sesi/forced change, throttle, tanpa remember-me | F1-04, F1-05, F1-06, F8-04, F1-07, F1-08, F1-09, F1-12, F1-13, F1-16, F7-02, F7-07 | T-19, T-21, T-22, T-23, T-36, T-41, T-49, T-54, T-63, T-64, T-65; F-01, F-02, F-05, F-06, F-07; T-72, T-74 | Planned; provisioning T-72, keputusan dukungan 2FA tetap F1-16; HTTPS target F8 | Belum ada |
+
+### Kebutuhan nonfungsional
+
+| Kebutuhan | Tugas implementasi/verifikasi | Rencana tes/prosedur | Cakupan rencana dan fase | Bukti hasil |
+|---|---|---|---|---|
+| NFR-01 | F0-01, F0-02, F0-04, F0-05, F0-06, F0-08, F1-02 | T-49; F-01, F-02; smoke/build/versi F0; T-77 | Planned; smoke/build/versi dan pemeriksaan lockfile, kompatibilitas tetap butuh bukti nyata | Belum ada |
+| NFR-02 | F0-03, F0-07, F7-07 | Pemeriksaan repo private, gitignore dan rahasia pada F0-03/F7-07; T-77 | Planned; pemeriksaan repo/rahasia punya prosedur bernomor, bukan disimpulkan dari T-43 | Belum ada |
+| NFR-03 | F0-09, F7-11, F8-02, F8-03, F8-07 | T-19 (HTTPS target), T-30, T-32; checklist deployment_guide.md | Planned operasional; hak DB audit wajib juga T-38 | Belum ada |
+| NFR-04 | F8-05, F8-06, F8-11 | T-18, T-31; backup_recovery.md; T-73, T-76 | Planned F8; backup/restore/retensi serta alert sintetis, integrasi vendor tetap diverifikasi | Belum ada |
+| NFR-05 | F7-03, F8-05, F8-06 | T-17, T-38; prosedur retensi audit F7-03; T-73 | Planned; retensi minimum dan restore audit sintetis dirinci, tidak membuat purge baru | Belum ada |
+| NFR-06 | F1-03, F1-04, F1-05, F1-09, F1-10, F1-13, F3-05, F4-07, F5-07, F7-02, F7-03, F7-07, F7-10 | T-14, T-19, T-20, T-38, T-43, T-44, T-47, T-52, T-53, T-57, T-62, T-63, T-64, T-65; F-02, F-03, F-04, F-09; security.md bagian Security acceptance tests; T-67, T-70, T-71, T-72, T-74 | Planned; skenario keamanan/race/rahasia rinci, dua checkpoint review manusia tetap wajib | Belum ada |
+| NFR-07 | F2-05, F7-05 | F-11 dan AC tanggal; checklist design_system.md | Planned; checklist dasar NFR-07/AC F-11 wajib, tanpa target standar/sertifikasi formal pada MVP | Belum ada |
+| NFR-08 | F1-01, F1-03, F2-05, F7-05, F7-06, F7-11 | T-30; pemeriksaan N+1/query/index F7-05 dan performance.md; T-75 | Planned; query-count/N+1 dan payload dirinci tanpa mengarang angka query baru; latency tetap K-05 | Belum ada |
+| NFR-09 | F0-04, F0-07, F7-11, F8-03 | T-49, T-30; pemeriksaan isolasi DB/fixture F0-04/F7-11; T-77 | Planned; isolasi fixture/repo/CI tetap wajib, tanpa data nyata pada pengujian | Belum ada |
+| NFR-10 | F0-06, F8-09, F8-10 | T-32; checklist serah terima/runbook/manual; T-72, T-77 | Planned F8; bukti penguasaan akun/runbook dan serah terima tetap pemeriksaan instansi | Belum ada |
+| NFR-11 | F0-11, G0, F8-01, F8-08, F8-12 | Pemeriksaan G0/PRD §16 dan inventaris/retensi/prosedur insiden F8-12; T-32 sebagian; T-79 | Planned pemeriksaan manual; kebijakan retensi nonaktif/privasi/hukum dan kontak insiden menunggu Balai | Belum ada |
+| NFR-12 | F1-15, F8-05, F8-11 | T-43, T-59; uji alert/error/uptime F8-11; T-76 | Planned; alert/error/uptime dirinci memakai sink uji, vendor/tujuan target tetap menunggu konfigurasi berizin | Belum ada |
+| NFR-13 | F0-02, F0-07, F7-07, F8-10 | T-42; pemeriksaan lockfile/pembaruan dependensi/CI/runbook; T-77 | Planned; lockfile/CI/pembaruan dependensi/runbook punya prosedur, composer audit tetap T-42 P1 | Belum ada |
+
+### Keputusan dan gerbang
+
+| Keputusan/gerbang | Tugas/penerimaan | Rencana tes/prosedur | Syarat penerapan dan fase | Bukti hasil/keputusan |
+|---|---|---|---|---|
+| K-01 | F1-09, F1-13, F7-02 | T-19, T-21, T-22, T-23, T-54; F-07 | Planned; dua pembatas/jendela/cooldown/kunci dua panel | Belum ada |
+| K-02 | F3-01, F3-05, DG-2 | T-24, T-25, T-60; T-67, T-68 | Baseline teknis; AC CRUD/pengakhiran/histori rinci, pilihan resmi PLKB tetap konfirmasi Balai | Belum ada |
+| K-03 | F5-01, F5-02, F5-03, F5-04, F5-07, DG-3 | T-09, T-26, T-27, T-60, T-62; F-09; T-69, T-70 | Baseline kode manual; tes koreksi dan race rinci, tidak mengarang format SIGA | Belum ada |
+| K-04 | F3-03, F3-07, F4-05, F4-06, F4-08, F4-09, F5-06, F5-09, DG-2 | T-05, T-28, T-29, T-34, T-37, T-45, T-47, T-50, T-51, T-52, T-53 | Planned; periode/pembatalan tetap diuji per relasi | Belum ada |
+| K-05 | F7-05, F7-06, F7-11, F8-06, F8-07, F8-09, F8-10 | T-30, T-31, T-32; profil benchmark berversi dan restore/UAT | Baseline uji, bukan SLA; benchmark F7, operasional/restore/UAT F8 | Belum ada |
+| K-06 | F4-01, F4-07, DG-2 | T-33, T-60 | Baseline wajib/opsional; tidak mengubah daftar field | Belum ada |
+| K-07 | F6-03, F6-04, K08-01 | T-14, T-16, T-40, T-58, T-65; F-04; T-66 | Planned bersyarat K-08; NIK tersamar dan akses tanpa tugas aktif tetap dijaga | Belum ada |
+| K-08 | DG-1, F0-05, F0-08, F1-04, F1-13, F1-11, F6-03, F6-04, F6-05, K08-01, F7-04 | T-41, T-49; T-12, T-13, T-14, T-16, T-40, T-58 bersyarat; T-66, T-71 | Keputusan terbuka Balai; fitur pribadi/akun bersyarat, fondasi F0/F1 dan penolakan flag mati tetap wajib | Belum ada |
+| K-09 | F3-06, F4-10, F5-08, F8-08 | T-39, T-50, T-51, T-57, T-60; import_data_awal.md; T-78 | Planned; parameterisasi tiap template dirinci, keputusan pemetaan/backdating belum lengkap tetap blocker; data nyata setelah G0 | Belum ada |
+| K-10 | F0-12, F4-09 | T-37, T-50, T-51; F-11 tanggal | Planned; konfirmasi zona Balai, DATE tanpa pergeseran jam | Belum ada |
+| K-11 | F8-05, DG-4 | T-18 bersyarat tambahan; backup_recovery.md | Tetap usulan retensi mingguan/bulanan; minimum NFR-04 wajib | Belum ada |
+| G0 | F0-11 (permintaan), checklist G0, F8-08, F8-12 | Pemeriksaan berita acara lengkap PRD §16.1; T-79 | Permintaan bukan G0; pemeriksaan berita acara/privasi sebelum data nyata/F8, bukti berizin di luar repo | Belum ada |
+| DG-1 | F2-06, DG-1 | Demo wilayah/akun sintetis; catatan keputusan | K-08/kecamatan/zona/metrik adopsi; bukan UAT atau bukti pengujian otomatis | Belum ada |
+| DG-2 | F3-05, F4-07, DG-2 | Demo PLKB/Kader/tanggal/koreksi | Menunggu F3 dan F4; konfirmasi K-02/K-04/K-06 | Belum ada |
+| DG-3 | F5-07, DG-3 | Demo kelompok/anggota/kode SIGA | Konfirmasi K-03/opsi PLKB, tanpa mengarang kode resmi | Belum ada |
+| DG-4 | F6-06, K08-01, DG-4 | Demo Register/dashboard/akun jika aktif; T-71 | Kelompok Kader selesai/ditunda tertulis; kanal password dikonfirmasi, ekspor/cetak hanya pertanyaan bukan fitur | Belum ada |
+
+**Gerbang pelaporan:** F7-04/F7-08 memeriksa cakupan dan bukti seluruh baris fitur yang berlaku; F8-07/F8-13 memeriksa seluruh P0 yang berlaku sebelum go-live. Baris berlabel parsial/celah tidak boleh dianggap tercakup penuh hanya karena ID tes tercantum. Prosedur manual harus memiliki langkah/expected result/pelaksana/bukti nyata, tanpa perlu mengarang hasil atau ID tes baru pada pemetaan ini.
+
+
+## Matriks pengujian
+
+Seluruh T-01–T-79, termasuk T-11a/T-11b, masih **planned/belum dijalankan**. Perubahan baseline K-01–K-11 harus diikuti revisi expected result; bukti benchmark/restore/UAT tidak dapat diganti asumsi. Ambang dibaca dari konfigurasi/PRD §11.
+
+| ID | Referensi | Skenario dan hasil yang diharapkan | Prioritas | Status |
+|---|---|---|---|---|
+| T-01 | US-01 | Admin dapat lihat referensi nasional, tidak dapat mengubahnya via UI/endpoint | P0 | Belum dijalankan |
+| T-02 | US-01 | RW unik per Desa, RT unik per RW; penonaktifan data terpakai tidak memutus FK | P0 | Belum dijalankan |
+| T-03 | US-02 | NIK Kader 16 digit unik, domisili luar kecamatan diterima, penugasan luar kecamatan ditolak | P0 | Belum dijalankan |
+| T-04 | US-03 | Dua PPKBD aktif per Desa / dua Sub PPKBD aktif per RW / dua penugasan Wilayah aktif per Kader ditolak | P0 | Belum dijalankan |
+| T-05 | US-04 | Pergantian atomik, alasan dan histori tetap, overlap ditolak | P0 | Belum dijalankan |
+| T-06 | US-05 | Maksimal satu Poktan aktif/Kader; transfer lintas jenis menyimpan histori | P0 | Belum dijalankan |
+| T-07 | US-06 | PLKB M:N Desa; pasangan aktif duplikat ditolak | P0 | Belum dijalankan |
+| T-08 | US-07 | Nonaktif PLKB ditolak jika masih ada tugas aktif | P0 | Belum dijalankan |
+| T-09 | US-08 | Kelompok per jenis: kode SIGA manual unik, Desa wajib, RT mensyaratkan RW | P0 | Belum dijalankan |
+| T-10 | US-09 | Nonaktif kelompok ditolak jika anggota aktif; delete historis ditolak | P0 | Belum dijalankan |
+| T-11 | US-10 | Register mengecualikan entri batal pada semua filter; bawaan hanya akhir NULL; filter Berakhir hanya akhir non-NULL; Semua memuat kedua status sah, reset kembali Aktif. Satu baris per periode keanggotaan; histori kelompok nonaktif tetap ada; status akun tidak menyaring keanggotaan. Semua filter tetap sesuai jenis submenu dan sumber master, termasuk request Livewire dimodifikasi; Kader/non-Admin dan seluruh upaya mutasi ditolak backend | P0 | Belum dijalankan |
+| T-11a | US-10/FR-07 | Kolom Register memuat nama Kader, NIK tersamar (NIK lengkap tidak muncul pada tampilan atau payload Register), nama/kode kelompok, Desa/Kelurahan lokasi kelompok, status, tanggal mulai dan akhir dari periode terkait. Fixture domisili Kader berbeda dengan Desa kelompok dan beberapa periode membuktikan sumber data benar; akhir NULL tampil `—` | P0 | Belum dijalankan |
+| T-11b | US-10/FR-07 | Register secara bawaan diurutkan nama Kader A–Z pada filter Aktif/Berakhir/Semua dan tiap jenis; nama sama diurutkan ID keanggotaan menaik. Fixture berurutan acak, nama sama dan beberapa periode membuktikan urutan benar serta pagination tanpa baris terlewat/berulang pada dataset tetap | P0 | Belum dijalankan |
+| T-12 | US-11 `[K-08]` | Akun Kader hanya dari identitas yang belum punya akun; username unik | P0 | Belum dijalankan |
+| T-13 | US-12 `[K-08]` | Reset password paksa ganti; akun nonaktif mencabut sesi; audit | P0 | Belum dijalankan |
+| T-14 | US-13 `[K-08]` | Kader A tidak bisa mengakses data Kader B termasuk IDOR | P0 | Belum dijalankan |
+| T-15 | US-14 | Dashboard Admin agregat sesuai fixture | P1 | Belum dijalankan |
+| T-16 | US-15 `[K-08]` | Dashboard Kader hanya informasi sendiri | P0 | Belum dijalankan |
+| T-17 | US-16 | Audit baca-saja, mencatat alasan/perubahan, tanpa password | P0 | Belum dijalankan |
+| T-18 | US-17 | Backup terenkripsi off-server, minimum 7 harian NFR-04 tersedia dan restore teruji; tambahan K-11 hanya diuji sebagai kewajiban bila disetujui Balai dengan keputusan tercatat. K-11 belum disetujui dicatat sebagai usulan, bukan kegagalan minimum NFR-04 atau bukti passed tambahan | P0 | Belum dijalankan |
+| T-19 | US-18 | HTTPS, session idle 30 menit, throttle sesuai K-01 | P0 | Belum dijalankan |
+| T-20 | US-03/US-05/US-06 | Dua Admin membuat dua penugasan/keanggotaan yang saling konflik pada Kader/target/pasangan sama: tepat satu berhasil, tidak ada aktif ganda/overlap sah, histori/audit atomik. Aturan ini khusus dua pembuatan konflik; pembatalan vs pengganti mengikuti hasil serial sah T-47/T-52/T-53 | P0 | Belum dijalankan |
+| T-21 | K-01 | Username sama gagal sampai ambang per-identitas dalam jendela waktu → Percobaan berikutnya ditunda selama cooldown; pulih otomatis | P0 | Belum dijalankan |
+| T-22 | K-01 | Gagal lintas username dari IP sama sampai ambang per-IP → IP ditunda, termasuk username tak dikenal | P0 | Belum dijalankan |
+| T-23 | K-01 | Login sukses, IP bersama, dan nama pengguna berbeda → Reset hanya counter identitas sukses; tidak ada enumerasi akun | P0 | Belum dijalankan |
+| T-24 | K-02 | PLKB tanpa NIP dan dua PLKB dengan NIP sama → Tanpa NIP diterima; NIP non-null duplikat ditolak | P0 | Belum dijalankan |
+| T-25 | K-02 | Hilangkan satu per satu field wajib PLKB → Semua input tidak valid ditolak backend | P0 | Belum dijalankan |
+| T-26 | K-03 | Kode SIGA sama, kode berawalan nol, kode >100 karakter → Duplikat ditolak; nol depan dipertahankan; >100 ditolak | P0 | Belum dijalankan |
+| T-27 | K-03 | Nama kelompok sama namun kode berbeda → Boleh simpan dengan peringatan; RT tanpa RW ditolak | P0 | Belum dijalankan |
+| T-28 | K-04 | Fixture historis: penugasan lama mulai H, pengganti mulai H+1 dengan H+1 tidak melewati hari ini zona Balai → berhasil dengan akhir lama H. Pengganti mulai H yang sama ditolak pada alur ganti otomatis; backdating tetap diperiksa dan overlap ditolak. H bukan otomatis hari ini; tanggal masa depan ditolak sesuai T-50 | P0 | Belum dijalankan |
+| T-29 | K-04 | Transfer Poktan dan penugasan PLKB bertabrakan → Riwayat aman; pasangan/periode yang overlap ditolak | P0 | Belum dijalankan |
+| T-30 | K-05/F7-11/F7-06 | Staging terpisah pada hosting target sudah diverifikasi isolasi/smoke test, beban dan fixture sintetis sesuai K-05 → Catat identitas lingkungan, runtime/resource, versi aplikasi, perbedaan konfigurasi, p95 daftar/dashboard/simpan dan 5xx. Bukti F7-11 wajib sebelum benchmark; hosting tidak tersedia = blocked, bukan passed dari hasil lokal | P1 | Belum dijalankan |
+| T-31 | K-05 | Backup harian + pemulihan ke staging → Verifikasi target RPO dan RTO K-05; laporkan hasil nyata | P0 | Belum dijalankan |
+| T-32 | K-05 | UAT dan serah terima operasional → Kecamatan, penanggung jawab, provider/domain, kanal kredensial dan persetujuan tercatat | P0 | Belum dijalankan |
+| T-33 | K-06 | Hilangkan satu per satu field wajib identitas Kader; tanggal lahir di masa depan → Semua ditolak backend; field opsional kosong diterima | P0 | Belum dijalankan |
+| T-34 | FR-03 | Pindahkan Kader dari PPKBD Desa A ke Sub PPKBD RW B; target baru sudah berpetugas → Pemindahan atomik dengan H-1; bila target terisi, ditolak dengan pesan jelas; riwayat utuh | P0 | Belum dijalankan |
+| T-35 | FR-10 | Koreksi NIK Kader → Audit memuat NIK tersamar + hash; NIK lengkap tidak ada di audit/log | P0 | Belum dijalankan |
+| T-36 | FR-08 | Login dengan username; upaya reset via email → Login username berfungsi di kedua panel; tidak ada alur reset email; pesan error generik | P0 | Belum dijalankan |
+| T-37 | K-10 | Pergantian penugasan di sekitar tengah malam pada zona Balai → "Hari ini" dan H-1 mengikuti zona Balai, bukan UTC | P0 | Belum dijalankan |
+| T-38 | FR-10 | UPDATE/DELETE audit ditolak model/service dan raw SQL dengan akun runtime MySQL/hosting target (keduanya wajib). Runtime tidak punya DDL/kemampuan menonaktifkan pengaman; INSERT/SELECT audit tetap berjalan. Akun migration/restore/pemeliharaan terpisah, tidak tersedia bagi aplikasi. Hosting tidak mendukung = blocker, bukan passed model-only; audit gagal tetap rollback mutasi kritis T-57 | P0 | Belum dijalankan |
+| T-39 | K-09 | Impor CSV sintetis: dry-run, commit, ulang, baris invalid, NIK duplikat → Dry-run tidak menulis; commit valid; ulang idempoten; baris invalid dilaporkan tanpa data parsial; aturan domain sama seperti UI | P0 | Belum dijalankan |
+| T-40 | K-07 | Kader mengirim perubahan identitas/kontak via request/Livewire → Ditolak server-side | P0 `[K-08]` | Belum dijalankan |
+| T-41 | K-08 | `KADER_PANEL_ENABLED` mati → `/kader` tidak tersedia; role Kader tidak dapat masuk; `/admin` tidak terpengaruh | P0 | Belum dijalankan |
+| T-42 | NFR-13 | CI menjalankan `composer audit` → Tidak ada kerentanan terbuka tanpa catatan keputusan | P1 | Belum dijalankan |
+| T-43 | NFR-12 | Log/pelacak error saat validasi gagal pada form NIK/password → Tidak ada nilai NIK/password di log | P0 | Belum dijalankan |
+| T-44 | US-04/F4-06 | Non-Admin (termasuk Kader), request HTTP/Livewire dimodifikasi, atau Admin tanpa alasan: pembatalan ditolak backend, data/audit tidak berubah | P0 | Belum dijalankan |
+| T-45 | US-03/04 | Pembatalan Admin mempertahankan ID/tanggal/histori berlabel Dibatalkan, waktu/alasan/aktor/before-after diaudit; tidak aktif/mengisi target/agregat; pengganti boleh memakai tanggal entri batal tanpa konflik palsu, konflik entri sah tetap ditolak; delete/restore batal ditolak | P0 | Belum dijalankan |
+| T-46 | FR-10 | Paksa kegagalan penulisan audit: seluruh pembatalan rollback, posisi tetap sesuai keadaan awal | P0 | Belum dijalankan |
+| T-47 | FR-03 | Dua koneksi/proses MySQL nyata dengan penghalang sinkronisasi: pembatalan dan penugasan pada Kader/target sama serentak; hasil setara urutan serial, tidak ada aktif ganda/overlap sah, histori/audit atomik. Penugasan dapat ditolak bila memperoleh lock sebelum pembatalan; kedua operasi boleh berhasil bila pembatalan lebih dahulu | P0 | Belum dijalankan |
+| T-48 | Schema 4.10 | Constraint MySQL nyata: generated UNIQUE hanya untuk akhir NULL dan batal NULL; alasan wajib saat batal; entri batal tidak menghalangi pengganti, dua baris aktif sah tetap ditolak | P0 | Belum dijalankan |
+| T-49 | F0/F1/K-08 | F0 smoke kerangka flag aktif; F1 fixture sintetis menguji aktif/mati, akses silang HTTP/Livewire, status akun, IDOR, forced change dan throttle dua panel. Flag mati menolak login/sesi Kader, Admin tetap berfungsi | P0 | Belum dijalankan |
+| T-50 | K-04/K-10 | Untuk Wilayah, PLKB–Desa dan Poktan: tanggal mulai besok ditolak backend pada pembuatan, pergantian/perpindahan yang relevan, koreksi dan impor, termasuk request Livewire dimodifikasi; tidak ada data/audit mutasi parsial. Hari ini dan masa lalu diterima bila aturan domain lain terpenuhi. Uji batas tengah malam dengan waktu terkendali di zona Balai | P0 | Belum dijalankan |
+| T-51 | K-04/K-10 | Pada Wilayah, PLKB–Desa dan Poktan, tanggal akhir besok ditolak backend pada pengakhiran, koreksi dan impor, termasuk request dimodifikasi; tidak ada data/audit mutasi parsial. Tanggal akhir hari ini/masa lalu diterima bila tidak sebelum mulai dan aturan domain lain terpenuhi. Akhir hari ini tidak dihitung aktif administratif tetapi tetap inklusif dalam histori/overlap. Uji sekitar tengah malam zona Balai dengan waktu terkendali | P0 | Belum dijalankan |
+| T-52 | FR-04/F5-09 | Non-Admin, alasan kosong dan request HTTP/Livewire dimodifikasi ditolak tanpa mutasi. Pembatalan Admin mempertahankan ID/relasi/tanggal, label histori Dibatalkan dan audit aktor/alasan/before-after; kegagalan audit rollback. Aktif/agregat/konflik/Register semua filter mengecualikan entri batal; pengganti boleh memakai periodenya bila tidak konflik entri sah. Edit relasi/delete/restore batal ditolak. Constraint MySQL membuktikan generated UNIQUE mengecualikan batal dan tetap menolak dua aktif sah; alasan batal wajib. Dua proses MySQL bersinkronisasi menguji pembatalan vs penugasan/transfer pada Kader sama: hasil setara urutan serial sah, histori dan audit utuh. Uji negatif dahulu dan review manusia sebelum implementasi | P0 | Belum dijalankan |
+| T-53 | FR-05/F3-07 | Lihat [AC rinci](#t-53) — Pembatalan penugasan PLKB | P0 | Belum dijalankan |
+| T-54 | FR-08/K-01 | Lihat [AC rinci](#t-54) — Normalisasi, karakter dan panjang username | P0 | Belum dijalankan |
+| T-55 | FR-01/F2-03 | Lihat [AC rinci](#t-55) — Keunikan nomor RW/RT | P0 | Belum dijalankan |
+| T-56 | FR-01/F2-04 | Lihat [AC rinci](#t-56) — Status RT dan RW induk | P0 | Belum dijalankan |
+| T-57 | FR-10/F1-10 | Lihat [AC rinci](#t-57) — Rollback mutasi kritis bila audit gagal | P0 | Belum dijalankan |
+| T-58 | K-07/F6-04 [K-08] | Lihat [AC rinci](#t-58) — NIK pada panel Kader | P0 | Belum dijalankan |
+| T-59 | FR-10/F1-10 | Lihat [AC rinci](#t-59) — Redaksi telepon/alamat pada audit | P0 | Belum dijalankan |
+| T-60 | PRD §5/K-02/K-03/K-06/F1-03 | Field opsional NULL, teks kosong dan whitespace disimpan NULL lewat service/UI/Livewire/command/impor; omission update parsial mempertahankan nilai, pengosongan eksplisit menghapus menjadi NULL. Nilai 0/false tidak dianggap kosong, password/rahasia tidak dinormalisasi oleh aturan ini. Field wajib/wajib bersyarat kosong tetap ditolak. Audit membandingkan nilai ternormalisasi sebelum redaksi: NULL ↔ input kosong bukan perubahan bisnis; terisi ↔ kosong berubah. Verifikasi nullability kamus data dengan MySQL nyata dan tidak ada mutasi parsial saat validasi gagal | P0 | Belum dijalankan |
+| T-61 | FR-01/F2-04 | RW dengan RT anak atau referensi operasional/histori/batal tidak boleh berpindah Desa; RT direferensikan tidak boleh berpindah RW, termasuk kelompok nonaktif. Uji service/HTTP/Livewire dimodifikasi/command impor yang tersedia: ditolak tanpa perubahan parsial atau pemindahan histori. RW tanpa anak/referensi dan RT tanpa referensi boleh dipindah bila target aktif/hierarki/kecamatan/nomor unik valid; konflik ditolak. Edit tanpa perubahan induk tetap mengikuti validasi biasa. Uji akses non-Admin dan pertahankan ID/relasi/lokasi historis; RW/RT teks domisili Kader tidak ikut aturan FK ini | P0 | Belum dijalankan |
+| T-62 | FR-06/F1-03/F5-03 | Lihat AC rinci T-62: composite FK Desa-RW/RT-RW dan CHECK RT memerlukan RW, validasi backend, enforcement MySQL nyata; RW/RT tetap opsional | P0 | Belum dijalankan |
+| T-63 | FR-08/F1-03/F1-04 | MySQL raw INSERT/UPDATE menolak Kader tanpa kader_id, Admin berkader_id, kader_id tak ada, identitas dipakai dua akun dan role di luar admin/kader/NULL. Admin tanpa kader_id dan Kader dengan identitas valid unik diterima jika syarat DB lain terpenuhi. CHECK/FK/UNIQUE terbukti enforced saat flag aktif/mati. Backend menolak kombinasi invalid serta pemalsuan role/kader_id/ownership HTTP/Livewire; tidak ada UI tambah Admin atau data parsial. Tes negatif otorisasi dahulu dan review manusia dua checkpoint | P0 | Belum dijalankan |
+| T-64 | FR-08/US-18/F1-12 | Lihat AC rinci T-64: otorisasi offline recovery Admin, semua sesi lama dicabut, login baru/forced change, audit atomik, kegagalan storage sesi dan isolasi pengguna lain | P0 | Belum dijalankan |
+| T-65 | FR-08/K-07/F1-07/F6-04 | Pada sesi normal, Admin/Kader wajib password lama benar, password baru minimal 12 dan konfirmasi. Kosong/salah/konfirmasi tidak cocok ditolak backend tanpa perubahan password/flag; ID akun/state HTTP/Livewire dipalsukan tidak mengubah akun lain. Jalur valid mengubah hanya password sendiri, nilai rahasia/hash tidak bocor ke audit/log/notifikasi. Forced change tetap terpisah; akses Kader flag mati ditolak, fitur pribadi ditunda hanya atas K-08 tertulis, fondasi sintetis tetap diuji. Tes negatif dahulu dan review manusia dua checkpoint | P0 | Belum dijalankan |
+| T-66 | FR-08/US-13/US-15/K-08/K08-01 | Lihat AC rinci T-66: Kader aktif tanpa tugas aktif tetap mengakses profil/riwayat sendiri | P0 | Belum dijalankan |
+| T-67 | FR-01/FR-02/FR-05/FR-06/F2-06/F3-05/F4-07/F5-07 | Lihat AC rinci T-67: hard-delete data belum terpakai vs dependensi/histori | P0 | Belum dijalankan |
+| T-68 | FR-05/US-07/F3-03/F3-04/F3-05 | Lihat AC rinci T-68: pengakhiran tugas PLKB aktual, alasan/tanggal/aktor dan rollback | P0 | Belum dijalankan |
+| T-69 | FR-06/FR-10/US-09/F5-04/F5-07 | Lihat AC rinci T-69: koreksi kode kelompok sukses/gagal dengan alasan dan audit, ID/histori tetap | P0 | Belum dijalankan |
+| T-70 | FR-04/FR-06/US-09/F5-07 | Lihat AC rinci T-70: tambah anggota vs nonaktif kelompok dengan dua proses MySQL | P0 | Belum dijalankan |
+| T-71 | FR-08/US-11/US-12/F1-11/F6-05 | Lihat AC rinci T-71: password sementara hanya pada hasil sukses sekali, bukan refresh/state/log | P0 | Belum dijalankan |
+| T-72 | FR-08/US-18/F1-06/F8-04 | Lihat AC rinci T-72: provisioning Admin melalui prosedur aman tanpa kredensial default/UI | P0 | Belum dijalankan |
+| T-73 | FR-10/NFR-05/F7-03/F8-06 | Lihat AC rinci T-73: retensi audit minimum dua tahun dan verifikasi pemulihan sintetis | P0 | Belum dijalankan |
+| T-74 | NFR-06/F1-05/F7-02/F7-07 | Lihat AC rinci T-74: CSRF, output XSS, input SQLi serta error tanpa rahasia | P0 | Belum dijalankan |
+| T-75 | NFR-08/F7-05 | Lihat AC rinci T-75: query-count/N+1, pagination dan payload pilihan wilayah | P1 | Belum dijalankan |
+| T-76 | NFR-12/F1-15/F8-05/F8-11 | Lihat AC rinci T-76: kegagalan backup/error/uptime dan bukti alert sintetis | P0 | Belum dijalankan |
+| T-77 | NFR-01/NFR-02/NFR-13/F0-03/F0-07/F7-07/F8-10 | Lihat AC rinci T-77: repo private/rahasia/lockfile/CI/dependency-update dan runbook; hasil composer audit dicatat terpisah sebagai T-42 P1 | P0; composer audit: T-42 P1 | Belum dijalankan |
+| T-78 | K-09/F3-06/F4-10/F5-08/F8-08 | Lihat AC rinci T-78: rencana parameterisasi impor per berkas dari template K-09 | P0 | Belum dijalankan |
+| T-79 | NFR-11/G0/F8-12 | Lihat AC rinci T-79: verifikasi inventaris/otorisasi/retensi/prosedur insiden dengan simulasi | P0 | Belum dijalankan |
+
+## Acceptance criteria rinci
+
+### T-24/T-25 — Validasi dan CRUD PLKB
+
+**Status:** planned. Pada service/UI/Livewire F3-01/F3-05, create/update PLKB dengan data sintetis valid memenuhi field wajib K-02; NIK tepat 16 digit unik, NIP opsional NULL atau unik bila terisi. Hilangkan field wajib satu per satu, kirim NIK salah panjang/non-digit/duplikat, NIP duplikat dan enum/field input terbatas yang tidak sesuai keputusan sebenarnya: tolak backend tanpa perubahan parsial. Update rekaman sendiri tanpa konflik tidak ditolak sebagai duplikat; nilai opsional kosong menjadi NULL. Detail/list sesuai sumber data dan NIK tersamar pada daftar; non-Admin/IDOR/mutasi role ditolak. Tidak mengarang pilihan resmi PLKB atau regex nomor resmi; referensi belum tersedia mengikuti baseline teks tervalidasi. Audit aksi sensitif mengikuti FR-10; hard-delete T-67 dan pengakhiran T-68 diuji terpisah pada MySQL.
+
+### T-66 — Kader tanpa penugasan aktif
+
+**Status/metode:** planned; feature + Filament/Livewire pada fixture sintetis (F6-03/F6-04/K08-01). Saat flag aktif, akun Kader aktif dengan (a) belum pernah bertugas, (b) hanya histori berakhir, (c) hanya entri batal, dan (d) salah satu kategori Wilayah/Poktan masih aktif tetap dapat membuka dashboard/profil/riwayat sendiri. Ringkasan kosong diberi state jelas, histori sah/batal tetap sesuai aturan, tanpa menjadikan ketiadaan tugas sebagai penolakan login. NIK tetap tersamar; URL/state milik Kader lain dan mutasi identitas/kontak ditolak. Akun nonaktif atau flag mati tetap ditolak beserta sesi lama. Fitur pribadi hanya ditunda atas K-08 tertulis; fondasi sintetis flag mati/aktif tetap wajib. Bukti: respons/komponen dan snapshot domain tersamar, bukan data nyata.
+
+### T-67 — Penghapusan dan perlindungan dependensi/histori
+
+**Status/metode:** planned; feature/Livewire dan constraint MySQL pada F2-06/F3-05/F4-07/F5-07. Parameterkan RW, RT, PLKB, Kader dan kelompok. Admin dapat menghapus entri yang benar-benar belum memiliki anak/dependensi/histori; entri yang direferensikan harus ditolak, termasuk RT anak RW, akun Kader, penugasan/keanggotaan aktif, berakhir atau batal serta kelompok nonaktif. Tidak boleh cascade menghilangkan identitas/histori atau menganggap batal sama dengan belum dipakai. Uji request delete/bulk action yang tersedia dan ID dipalsukan; non-Admin ditolak. Untuk operasi yang wajib diaudit, sukses memiliki audit tanpa rahasia dan kegagalan audit rollback. Raw delete parent MySQL ditolak FK sesuai skema. Penolakan tidak menonaktifkan/memindahkan/merusak relasi; audit historis tetap dapat ditelusuri. Tidak menambah fitur bulk/delete/restore yang belum ada.
+
+### T-68 — Pengakhiran tugas PLKB yang benar-benar terjadi
+
+**Status/metode:** planned; service/feature/Livewire dan MySQL F3-03/F3-04/F3-05. Fixture PLKB memiliki dua Desa binaan: akhiri satu pasangan dengan tanggal valid dan alasan non-kosong; tanggal asli/ID/relasi tetap, hanya periode sasaran berakhir, aktor berasal dari Admin autentikasi dan waktu/alasan/before-after ada di audit. Pasangan lain tetap aktif sehingga nonaktif PLKB masih ditolak; setelah seluruh tugas sah aktif selesai, nonaktif boleh sesuai aturan. Tanggal sebelum mulai/masa depan, alasan kosong, ID/pasangan lain dimanipulasi dan non-Admin ditolak tanpa mutasi parsial. Pengakhiran aktual tidak mengisi dibatalkan_at. Paksa audit gagal untuk membuktikan rollback. Hasil bukti meliputi baris domain/audit tersamar, bukan hanya notifikasi UI.
+
+### T-69 — Koreksi kode kelompok dan audit sukses
+
+**Status/metode:** planned; service/feature/Livewire/MySQL F5-04/F5-07. Admin mengoreksi kode sintetis dengan alasan: kode baru tersimpan sebagai teks/nol depan terjaga, ID kelompok/jenis/lokasi serta ID dan riwayat keanggotaan tetap. Audit merekam aktor, alasan dan kode lama/baru. Kode duplikat, kosong, terlalu panjang, alasan kosong, non-Admin atau ID/jenis submenu palsu ditolak tanpa mutasi. Paksa INSERT audit gagal: kode dan seluruh relasi tetap keadaan awal. Jangan membuat kode otomatis atau regex SIGA resmi; fixture memakai kode sintetis yang jelas. Uji jalur tampilan Register tetap membaca entitas/keanggotaan sama sesudah koreksi.
+
+### T-70 — Tambah anggota bersamaan dengan nonaktif kelompok
+
+**Status/metode:** planned; dua koneksi/proses MySQL nyata dengan penghalang sinkronisasi F5-07. Mulai dari kelompok aktif tanpa anggota aktif dan Kader memenuhi syarat. Kendalikan dua urutan: (1) tambah anggota commit dahulu → nonaktif kelompok ditolak; (2) nonaktif kelompok commit dahulu → penambahan anggota ditolak. Tidak ada hasil akhir kelompok nonaktif dengan anggota aktif sah, histori/audit hilang atau data parsial. Validasi harus dibaca ulang setelah lock, bukan hasil form/snapshot lama; urutan lock semua service terkait direview manusia sebelum implementasi. Uji negatif dahulu; deadlock/timeout tak tertangani bukan bukti passed. Tidak mengubah aturan nonaktif menjadi pengakhiran anggota otomatis.
+
+### T-71 — Password sementara sekali tampil setelah commit
+
+**Status/metode:** planned; service/feature/Filament/Livewire pada pembuatan/reset akun Kader F1-11/F6-05. Hasil sukses setelah commit boleh menampilkan password sementara hanya sekali kepada Admin berwenang; database hanya hash, audit tidak memuat password/hash/token. Refresh, navigasi ulang, render ulang komponen atau inspeksi state/properti tersembunyi sesudah hasil pertama tidak mengungkap ulang rahasia. Non-Admin, Kader atau ID akun lain dimanipulasi tidak memperoleh password sementara. Paksa audit/transaksi gagal: tidak ada password ditampilkan/disalurkan, akun/password/flag tidak berubah. Password sementara sukses memicu forced change dan reset mencabut sesi lama sesuai kebijakan; jangan menjadikan tombol tampil/sembunyi password input sebagai izin menyimpan rahasia di state/history. Periksa respons/log/pelacak error memakai rahasia sintetis saja. Kanal penyerahan diuji melalui prosedur yang disetujui DG-4; jika belum ditetapkan, bagian operasional itu pending keputusan, bukan passed atau alasan mengirim pesan nyata saat tes.
+
+### T-72 — Provisioning Admin aman
+
+**Status/metode:** planned; pengujian command/seeder dan pemeriksaan prosedur F1-06, verifikasi target F8-04. Pada DB sintetis, jalankan prosedur resmi yang telah dirancang/review: akun ber-role Admin, kader_id NULL, username ternormalisasi unik dan password hash, tanpa kredensial default yang dibagikan/hard-coded. Jika memakai password sementara, forced change berlaku. Input invalid, duplikat atau kegagalan audit tidak meninggalkan akun parsial atau rahasia di output log/exception/fixture repo. Tidak ada route/UI publik tambah Admin atau role Pimpinan; request manipulasi role tidak dapat memprovisikan Admin. Verifikasi pemilihan DB target dan penguasaan akun oleh instansi melalui rujukan bukti aman pada F8, bukan menulis kredensial asli di repo. Prosedur penambahan Admin teknis/recovery tetap mengikuti otorisasi terpisah; tes ini tidak melarang fixture dua Admin atau menciptakan UI akun Admin baru. Bukti aktual perintah mengikuti implementasi/paket terpasang, belum ada perintah aplikasi yang diklaim berjalan.
+
+### T-73 — Retensi audit minimal dua tahun
+
+**Status/metode:** planned; tes konfigurasi/prosedur retensi, query MySQL dan restore sintetis F7-03/F8-06. Gunakan waktu terkendali dan audit sintetis tepat sebelum/pada/setelah usia dua tahun: data yang belum mencapai minimum tidak boleh hilang karena pemeliharaan aplikasi, pembaruan akun atau pemangkasan backup tujuh harian. Runtime tetap tidak boleh menghapus/mengubah audit T-38. Jika ada mekanisme pemeliharaan terotorisasi, tinjau aturan retensinya dan buktikan tidak menghapus di bawah minimum; tidak perlu membuat fitur purge baru dan tidak mewajibkan penghapusan tepat usia dua tahun. Backup/restore sintetis memuat audit historis beserta metadata versi HMAC, actor snapshot dan relasi yang masih relevan, tanpa menulis ulang audit. Catat bukti hasil restore dan akses kunci sesuai prosedur; rotasi/retensi versi kunci yang belum disepakati tetap dicatat pending, bukan diuji sebagai kebijakan karangan.
+
+### T-74 — CSRF, output XSS, input SQLi dan error
+
+**Status/metode:** planned; HTTP/Livewire dan browser bila perlu pada F1-05/F7-02/F7-07, memakai middleware/proteksi versi paket nyata (jangan mengandalkan middleware yang dinonaktifkan saat feature test). Mutasi tanpa token CSRF sah ditolak tanpa perubahan domain/audit parsial; sesi dan otorisasi tetap wajib meskipun token sah. Teks sintetis menyerupai script pada field teks yang menerima teks ditampilkan escaped pada tabel/detail/audit/notifikasi, tidak dieksekusi; field dengan format terbatas ditolak sesuai validatornya. Input menyerupai SQL pada login/search/filter/ID tidak melewati autentikasi, ownership atau query dan tidak merusak data; jangan mengharuskan semua teks bebas ditolak hanya karena mengandung kata SQL. Error produksi tidak menampilkan stack trace/config/kredensial/NIK lengkap/password. Jalankan kedua panel sesuai flag; catat expected/actual tanpa payload PII/rahasia. Tidak menambah endpoint atau melonggarkan validasi domain untuk tes.
+
+### T-75 — Query count, N+1 dan pagination
+
+**Status/metode:** planned P1; profiling query dan komponen F7-05 dengan MySQL/Filament/Livewire terpasang. Gunakan fixture dan ukuran halaman sama, bandingkan daftar Kader/PLKB/kelompok/Register/Audit Log serta relationship select pada volume data kecil dan profil K-05. Catat SQL count/pola query, ukuran payload dan kondisi cache; deteksi query relasi berulang per baris/N+1, daftar yang memuat semua baris, atau pilihan wilayah nasional dimuat penuh. Pagination/filter/search bekerja server-side tanpa data lintas role/jenis bocor; hasil dashboard tetap cocok fixture. Uji bertambahnya baris per halaman secara terkendali untuk membedakan eager load dari satu query relasi per baris. Jangan mengarang ambang jumlah query baru atau menyatakan kinerja meningkat sebelum bukti; target latency tetap T-30/K-05 dan angka query aktual menjadi baseline implementasi.
+
+### T-76 — Alert backup, pelacakan error dan uptime
+
+**Status/metode:** planned; integration/configuration F1-15/F8-05/F8-11 memakai backup sintetis, fake transport/sink uji dan monitoring sandbox. Simulasikan gagal dump/enkripsi/upload: status gagal dan waktu tercatat tanpa secret/PII, alarm diterima sink/tujuan uji berizin, backup gagal tidak ditandai sukses atau menyebabkan versi baik dipangkas sebelum backup terbaru diverifikasi. Uji jalur backup sukses dan pemeriksaan integritas terpisah T-18/T-31. Picu error aplikasi sintetis untuk memeriksa pelacak error/redaksi; simulasikan endpoint uptime sandbox tersedia/tidak tersedia lalu verifikasi deteksi sesuai konfigurasi. Catat alat, jadwal/tujuan/metode yang benar-benar dipilih dan bukti penerimaan; jika vendor/kanal belum dipilih, bagian integrasi target pending, bukan passed. Tidak mengirim pesan nyata tanpa otorisasi dan tidak menetapkan SLA/durasi alarm baru.
+
+### T-77 — Repository, rahasia dan rantai pasok
+
+**Status/metode:** planned; pemeriksaan repo/CI/konfigurasi/runbook F0-03/F0-07/F7-07/F8-10. Buktikan repo private dari pengaturan berizin, .gitignore dan daftar tracked files tidak memuat .env/kredensial/backup/dump/CSV sumber/PII nyata; .env.example hanya placeholder. Gunakan canary rahasia sintetis di lokasi uji untuk membuktikan mekanisme pemeriksaan yang dipilih, jangan menanam kredensial nyata. Lockfile versi aktual tersedia, setup/CI memakai versi terkunci dan menjalankan pemeriksaan yang benar-benar dikonfigurasi (termasuk composer audit T-42). Konfigurasi pembaruan dependensi otomatis dan runbook patch memiliki penanggung jawab/prosedur yang ditetapkan; bukti job/hasil audit ditinjau, temuan rentan tidak dihapus agar lulus. Bagian privasi/kepemilikan repo adalah syarat wajib; composer audit mengikuti prioritas T-42 P1. Jangan mengarang nama skrip/hasil CI atau menjadikan repo private sebagai pengganti pemeriksaan rahasia.
+
+### T-78 — Parameterisasi impor per template
+
+**Status/metode:** planned; command/service + MySQL F3-06/F4-10/F5-08, data nyata F8-08 hanya setelah G0. Gunakan tujuh template sintetis import_data_awal.md: rw_rt.csv, plkb.csv, penugasan_plkb.csv, kader.csv, penugasan_kader_wilayah.csv, kelompok.csv, keanggotaan_poktan.csv. Per template, uji dry-run tanpa perubahan DB termasuk audit, commit valid melalui service yang sama, pengulangan tidak menggandakan domain, baris invalid menggagalkan seluruh berkas, FK/hierarki/status/tanggal/overlap serta NULL/nomor ternormalisasi sesuai aturan terkait. NIK/NIP/kode/nomor tetap teks dan nol depan terjaga; akun login tidak dibuat. Audit mutasi commit memakai aktor system:import/alasan yang ditetapkan, tanpa NIK/telepon/alamat lengkap/password pada laporan/log. Uji header/format/tanggal/boolean sesuai template, pemetaan CSV ke skema dan dependensi urutan berkas; keputusan pemetaan/backdating yang belum lengkap dicatat blocker sebelum implementasi importer terkait, bukan diisi asumsi atau memperluas schema. Verifikasi penyimpanan terbatas dan penghapusan sumber/laporan sintetis mengikuti SOP; penerimaan sumber nyata memerlukan bukti terpisah Balai.
+
+### T-79 — Inventaris privasi dan simulasi prosedur insiden
+
+**Status/metode:** planned; pemeriksaan administratif/manual F8-12, bukan klaim kepatuhan hukum otomatis. Dengan dokumen kosong/rujukan berizin dan insiden sintetis, cek inventaris field/tujuan/akses/lokasi penyimpanan/retensi/koreksi/penghapusan terhadap PRD §16.2, termasuk konflik retensi dengan histori/audit minimum. Pastikan G0 lengkap diverifikasi sebelum data nyata; F0-11 selesai saja tidak cukup. Lakukan tabletop insiden: peran yang dihubungi, bukti waktu kejadian, langkah penahanan, pemulihan dan pencatatan tindak lanjut harus dapat dijalankan sesuai prosedur yang disetujui. Kebijakan retensi nonaktif, dasar/otorisasi pemrosesan, kontak/kanal dan penelaahan hukum yang belum diputuskan tetap pending konfirmasi Balai; jangan mengarang nama, tenggat hukum, hasil persetujuan atau menyimpan PII/berita acara bertanda tangan di repo/percakapan. Bukti berupa rujukan aman, pelaksana/tanggal/hasil aktual dan persetujuan instansi yang benar-benar tersedia, bukan test passed hanya karena templat ada.
+
+### T-65 — Sesi setelah perubahan password sukarela
+
+**Status:** belum dijalankan. Siapkan beberapa sesi sintetis akun Admin/Kader terkait dan satu sesi akun lain. Setelah perubahan sukarela valid serta password+audit commit, ID sesi pelaku berubah, ID lama ditolak, sesi pelaku tetap dapat mengakses fitur dengan keadaan autentikasi terbaru dan semua sesi lain akun terkait ditolak pada HTTP/Livewire. Akun lain tetap aktif; idle 30 menit/remember-me tidak dilonggarkan. Injeksi kegagalan validasi/audit tidak mengubah password atau merevokasi sesi; injeksi kegagalan penghapusan storage pascacommit tetap menolak sesi lain/ID lama. Sesi pelaku tidak boleh dipulihkan memakai ID lama atau pengecualian pada reset/recovery darurat T-64. Uji dua role pada fondasi sintetis, fitur pribadi Kader bersyarat K-08. Tes negatif dahulu, review manusia dua checkpoint sesuai session driver/paket terpasang.
+
+### T-64 — Pemulihan Admin darurat dan revokasi sesi
+
+**Referensi/status:** P0, FR-08/US-18/F1-12, belum dijalankan. Gunakan 2 Admin sintetis dan beberapa sesi/perangkat untuk Admin yang dipulihkan. Recovery hanya lewat prosedur teknis dengan bukti otorisasi offline yang dipersyaratkan; tanpa otorisasi sesuai prosedur ditolak, tidak ada endpoint publik/role Pimpinan. Sesudah commit akun+audit, semua sesi lama Admin terkait ditolak pada HTTP/Livewire, termasuk form ganti password; password lama ditolak, login baru memakai password sementara wajib mengganti sebelum fitur. Sesi Admin lain tetap berlaku. Injeksi kegagalan audit membuktikan password/status/audit rollback dan sesi lama tidak dicabut; injeksi kegagalan penghapusan storage sesi pascacommit tetap tidak membolehkan sesi lama digunakan. Tidak ada password sementara/token di audit/log/berita acara atau remember-me. Catat uji mekanisme revokasi sesuai session driver terpasang serta bukti prosedural otorisasi yang aman, tanpa nama/PII nyata. Tes negatif dahulu dan review manusia sebelum implementasi serta sebelum Done.
+
+### T-62 — Constraint lokasi kelompok dan validasi backend
+
+**Referensi/status:** P0, FR-06/F1-03/F5-03, belum dijalankan. Pada MySQL nyata, raw INSERT/UPDATE kelompok dengan RW milik Desa lain, RT milik RW lain, RT terisi tetapi RW NULL, atau FK tidak ada ditolak composite FK/CHECK; Desa NULL ditolak. Desa valid saja, Desa+RW valid tanpa RT, dan Desa+RW+RT valid diterima jika aturan DB lain terpenuhi. Verifikasi RESTRICT/NO ACTION dan candidate key/FK tipe/collation identik. Uji HTTP/Livewire/service/command relevan untuk kombinasi sama; backend menolak hierarki/status aktif/kecamatan invalid walau FK ada. Tidak boleh data parsial atau cascade perubahan histori. RW/RT opsional tetap opsional; enforcement CHECK dibuktikan pada versi MySQL terpilih, bukan SQLite. Area otorisasi/locking/audit tetap mengikuti tes negatif dan review manusia.
+
+### T-20/T-47/T-52/T-53 — Hasil konkurensi sesuai jenis operasi
+
+**Status:** belum dijalankan. Pada dua proses/koneksi MySQL nyata dengan penghalang sinkronisasi, uji kedua urutan lock yang dikendalikan untuk pembatalan vs pengganti: pembatalan commit dahulu memungkinkan keduanya berhasil jika entri pengganti valid; pembuatan diperiksa dahulu saat konflik masih ada boleh ditolak, pembatalan tetap berjalan sah. Dua pembuatan yang saling konflik tetap tepat satu berhasil. Verifikasi keadaan akhir, histori, audit dan tidak ada aktif ganda/overlap sah; jangan menganggap deadlock/timeout tak tertangani atau dua kegagalan akibat setup sebagai bukti integritas lulus. Operasi ditolak karena aturan domain tidak meninggalkan mutasi parsial. Terapkan pada Wilayah/PLKB/Poktan sesuai constraint masing-masing.
+
+### T-19 — Tanpa Ingat saya
+
+**Status:** belum dijalankan. Pada kedua panel dengan fixture sintetis/flag sesuai, tidak ada opsi Ingat saya dan tidak diterbitkan cookie/token remember-me. Login HTTP/Livewire dengan parameter remember=true dimodifikasi tidak mengaktifkan persistensi. Dengan waktu terkendali, sesi yang berakhir atau idle 30 menit tidak dipulihkan cookie/token remember-me dan membutuhkan kredensial baru; uji juga logout, reset password dan nonaktif akun. Request biasa/Livewire tetap ditolak ketika sesi tidak sah. Flag mati tetap menolak Kader. Ini pengujian autentikasi kritis: tes negatif dahulu dan review manusia dua checkpoint.
+
+### T-35 — Kunci HMAC audit NIK
+
+**Status:** belum dijalankan. Dengan NIK/kunci sintetis, audit memuat NIK tersamar + HMAC + ID versi kunci non-rahasia tanpa NIK/kunci lengkap. HMAC deterministik untuk nilai/kunci sama dan berubah bila NIK/kunci berubah; perubahan APP_KEY dengan kunci audit tetap tidak mengubah HMAC (uji helper/konfigurasi terisolasi, bukan klaim sesi terenkripsi tetap valid). Tanpa kunci audit atau konfigurasi tidak valid, mutasi yang memerlukan HMAC rollback dan tidak memakai APP_KEY/kunci backup/hash tanpa kunci/NIK lengkap sebagai fallback. Verifikasi DB mentah/respons/log tidak memuat rahasia; metadata versi tidak menimpa histori saat konfigurasi versi berubah. Uji negatif dahulu, review manusia sebelum implementasi dan sebelum Done.
+
+### T-21/T-22 — Cooldown login tetap
+
+**Jendela hitung tetap:** dengan waktu terkendali, kegagalan pertama membuka jendela 15 menit per kunci identitas/IP. Kegagalan selanjutnya tidak menggeser akhir; uji sebelum/tepat/sesudah expiry, termasuk jumlah di bawah ambang: kegagalan lama hilang dan kegagalan baru menjadi hitungan pertama. Picu ambang mendekati akhir jendela: cooldown tetap berlangsung 15 menit dari ambang tercapai, melewati akhir jendela bila perlu. Selama cooldown tidak ada jendela baru untuk pembatas itu; sesudahnya kegagalan baru memulai jendela baru. Uji lintas panel/variasi username dan login sukses yang mereset identitas tetapi tidak IP; pembatas lain tetap independen. Belum dijalankan.
+
+**Status:** belum dijalankan. Dengan waktu terkendali, picu blokir identitas lalu IP dan simpan waktu mulai/akhir masing-masing. Lakukan percobaan selama blokir pada kedua panel: semuanya ditolak tanpa menggeser akhir cooldown. Uji tepat sebelum, tepat pada dan sesudah expiry; pembatas yang selesai menerima percobaan dengan penghitung jendela baru, bukan diblokir ulang oleh kegagalan sebelum/selama blokir. Jika pembatas lain masih aktif dengan expiry berbeda, akses tetap ditolak dan waktu akhirnya tidak diubah. Verifikasi independensi identitas/IP, normalisasi username dan kunci bersama lintas panel. Tes negatif dahulu dan review manusia sebelum implementasi serta sebelum Done.
+
+### T-30 — Batas waktu respons HTTP/Livewire
+
+**Prasyarat profil skenario:** pada F7 sebelum eksekusi, verifikasi profil berversi berisi halaman/aksi tersedia, bobot operasi dalam kategori baca/tulis, data sasaran dan urutan aktivitas, tanggal/revisi aplikasi serta keputusan K-08. Cocokkan dengan K-05 yang disepakati; profil belum lengkap/tercatat tidak boleh menghasilkan klaim siap/passed. Perubahan baseline harus punya keputusan tercatat. Rincian operasi sengaja difinalkan saat F7, bukan dikarang pada tahap dokumentasi. Belum dijalankan.
+
+**Komposisi role:** verifikasi 5 Admin + 15 Kader saat panel aktif, atau 20 Admin hanya saat ditunda tertulis K-08 dan flag mati; catat keputusan/flag/akun sintetis. K-08 belum diputuskan bukan bukti penundaan. Semua perubahan data dilakukan Admin, Kader hanya membaca miliknya; jadwal tetap memenuhi bobot global 80/20 tanpa menganggap proporsi role sebagai proporsi aktivitas atau memberi akses tambahan pada Kader. Belum dijalankan.
+
+**Jeda antaraktivitas:** verifikasi setiap pengguna simulasi menunggu acak seragam 2–5 detik setelah aktivitas sukses/gagal, pada fase pemanasan/pengukuran. Bukti memuat konfigurasi distribusi/algoritme/seed dan timestamp aktivitas; jeda harus di luar timer request p50/p95, tidak memperpanjang fase 15 menit atau menggantikan cooldown K-01. Belum dijalankan.
+
+**Campuran aktivitas:** verifikasi satu profil gabungan berbobot 80% aktivitas baca/20% perubahan data berjalan pada fase pengukuran sama, total 20 pengguna serentak. Persentase memakai jumlah aktivitas bisnis, bukan pengguna/request; satu aktivitas dapat menghasilkan beberapa request. Periksa jadwal berbobot 80/20 dan laporkan jumlah aktivitas terjadwal/dicoba/berhasil/gagal per kategori, tanpa menghapus kegagalan atau menghitung hanya yang sukses. Latency request tetap per jenis operasi. Pembagian operasi dalam kategori difinalkan pada F7 sebelum eksekusi sesuai profil skenario berversi; mutasi hanya Admin, akses Kader bersyarat flag/ownership. Belum dijalankan.
+
+**Durasi dan expected result fase:** pemanasan 5 menit, kemudian pengukuran 15 menit dengan 20 pengguna serentak (K-05). Bukti mencakup waktu mulai/akhir tiap fase, kondisi cache, jumlah sampel per operasi dan error masing-masing fase. p50/p95 dan rasio HTTP 5xx penerimaan hanya dari fase pengukuran; pastikan tag/filter fase tidak memasukkan pemanasan atau membuang error pengukuran. Kegagalan pemanasan tetap dilaporkan, bukan disamarkan sebagai passed. Belum dijalankan.
+
+**Status:** belum dijalankan. Pengukuran dari klien mulai request dikirim sampai seluruh respons diterima, mencakup jaringan/server/transfer; bukan TTFB atau durasi server saja. Simpan definisi metrik, alat dan kondisi jaringan. Hitung p50/p95 request awal dan tiap jenis operasi Livewire terpisah; jangan gabungkan sampelnya. Bandingkan dengan target terkait K-05, tanpa mengubah angka target/beban. Log/APM hanya pendukung diagnosis; rendering/aset/waktu pembaruan UI diperiksa terpisah pada F7-05 tanpa ambang UI numerik yang belum disepakati.
+
+<a id="t-53"></a>
+
+### T-53 — Pembatalan penugasan PLKB
+
+**Referensi/status:** P0, FR-05/F3-07, belum dijalankan.
+
+non-Admin, alasan kosong dan request HTTP/Livewire dimodifikasi ditolak tanpa mutasi. Pembatalan Admin mempertahankan ID/relasi/tanggal/histori Dibatalkan; audit aktor/alasan/before-after atomik, kegagalan audit rollback. Batal tidak dihitung aktif/agregat/konflik atau menghalangi nonaktif PLKB; pengganti tetap tunduk pada status petugas dan konflik entri sah. Edit relasi/delete/restore batal ditolak. Constraint MySQL membuktikan alasan wajib, UNIQUE mengizinkan pengganti dan menolak pasangan aktif sah ganda. Dua proses MySQL bersinkronisasi menguji pembatalan vs penugasan pasangan sama serta penugasan vs nonaktif PLKB: hasil setara urutan serial sah, tanpa tugas aktif pada PLKB nonaktif, histori/audit utuh. Tes negatif dahulu, review manusia sebelum implementasi.
+
+<a id="t-54"></a>
+
+### T-54 — Normalisasi, karakter dan panjang username
+
+**Referensi/status:** P0, FR-08/K-01, belum dijalankan.
+
+provisioning/create/update menyimpan username huruf kecil setelah trim spasi tepi. `KaderAni`, `kaderani` dan ` kaderani ` tidak dapat menjadi akun berbeda (validasi backend dan constraint MySQL nyata). Pada panel sesuai role, variasi tersebut dengan password benar masuk ke akun sama; akses silang tetap ditolak. Variasi tersebut, termasuk username tidak dikenal dan percobaan lintas panel, memakai counter limiter identitas yang sama; tidak dapat menghindari ambang K-01. Password tidak diubah kapitalisasi/spasinya oleh normalisasi username. Uji negatif limiter dahulu, termasuk request Livewire dimodifikasi; review manusia area kritis.
+
+**karakter username:** `kader.ani`, `ani_01`, `kader-02` diterima bila syarat lain terpenuhi; username kosong/setelah trim kosong, spasi tengah, aksen, emoji, `@` dan karakter di luar ASCII a-z/0-9/./_/- ditolak backend tanpa menghapus/transliterasi karakter. Uji provisioning/create/update/login dua panel serta request Livewire dimodifikasi. Constraint karakter dan UNIQUE diuji dengan MySQL nyata. Kegagalan login input invalid tetap generik dan dihitung oleh pembatas IP K-01; password tidak dibatasi oleh whitelist username.
+
+**panjang username:** panjang setelah normalisasi 2 dan 31 ditolak; 3 dan 30 diterima bila syarat lain terpenuhi. Uji spasi tepi agar panjang dihitung setelah trim; provisioning/create/update/login dan request HTTP/Livewire dimodifikasi tidak dapat melewati validasi atau memotong input agar cocok dengan akun lain. Verifikasi VARCHAR(30) dan constraint panjang MySQL nyata; input 31 karakter dengan awalan sama seperti akun 30 karakter tidak boleh login sebagai akun tersebut. Login gagal tetap generik dan tercakup limiter IP; password tidak dibatasi 30 karakter oleh aturan username.
+
+<a id="t-55"></a>
+
+### T-55 — Keunikan nomor RW/RT
+
+**Referensi/status:** P0, FR-01/F2-03, belum dijalankan.
+
+RW 1/01/001 dalam Desa sama dan RT 1/01/001 dalam RW sama ditolak sebagai duplikat, termasuk spasi tepi, create/update dan request Livewire dimodifikasi serta jalur impor yang tersedia. Nomor setara pada induk berbeda diterima bila aturan lain terpenuhi. Format tampilan nol depan tetap tersimpan tanpa mengubah kunci relasi. UPDATE rekaman sendiri tanpa konflik diterima; pemindahan ke induk yang sudah memiliki nomor setara ditolak. Constraint MySQL nyata dan dua proses paralel pada induk/nomor setara membuktikan hanya satu entri tersimpan, tanpa data parsial. Tidak menerapkan normalisasi ini pada kode wilayah/SIGA atau RW/RT domisili Kader.
+
+<a id="t-56"></a>
+
+### T-56 — Status RT dan RW induk
+
+**Referensi/status:** P0, FR-01/F2-04, belum dijalankan.
+
+fixture satu RW dengan RT aktif dan RT nonaktif. Nonaktifkan RW: kedua status RT tidak berubah; RT aktif sekalipun tidak muncul sebagai pilihan operasional baru dan ID yang dipaksakan lewat HTTP/Livewire atau jalur impor yang tersedia ditolak backend tanpa data parsial. Aktifkan RW kembali: hanya RT berstatus aktif layak dipilih; RT nonaktif tetap nonaktif. Histori/relasi lama tetap terlihat sesuai otorisasi dan penugasan/keanggotaan tidak berakhir otomatis. Uji validasi ulang saat RW dinonaktifkan setelah form dibuka. RW/RT teks domisili Kader tidak ikut terkena aturan ini.
+
+<a id="t-57"></a>
+
+### T-57 — Rollback mutasi kritis bila audit gagal
+
+**Referensi/status:** P0, FR-10/F1-10, belum dijalankan.
+
+injeksikan kegagalan INSERT audit untuk tiap service mutasi kritis: pembuatan/pergantian/transfer/pengakhiran/pembatalan/koreksi penugasan atau keanggotaan, koreksi NIK/kode, provisioning/create/update username/reset password/status akun dan impor. Seluruh perubahan domain rollback, termasuk histori/password/status; tidak ada audit/data parsial, password sementara tidak muncul di respons/log, sesi lama tidak dicabut dan notifikasi tidak dikirim sebelum commit. Uji lewat service serta jalur HTTP/Livewire/command yang relevan pada MySQL. Buktikan audit sinkron, tidak diantrekan atau exception-nya ditelan. Uji sukses menulis domain+audit bersama, serta kegagalan efek eksternal setelah commit ditangani terpisah tanpa klaim rollback; akses akun nonaktif/forced change tetap diblokir pada HTTP/Livewire. Tes negatif dahulu, review manusia sebelum implementasi dan sebelum Done.
+
+<a id="t-58"></a>
+
+### T-58 — NIK pada panel Kader
+
+**Referensi/status:** P0, K-07/F6-04, fitur pribadi bersyarat K-08, belum dijalankan.
+
+dengan flag aktif, dashboard/profil/riwayat Kader sendiri menampilkan NIK sintetis tersamar (6 awal + 4 akhir, tengah disamarkan); NIK lengkap tidak muncul pada HTML, respons awal/Livewire, state publik/tersembunyi, pesan validasi atau notifikasi. Aksi/request dimodifikasi untuk membuka NIK penuh atau detail/edit Admin ditolak backend tanpa kebocoran. Admin berwenang dapat melihat NIK lengkap pada detail/edit dan mengisi input baru pada form tambah; daftar/Register/audit tetap tersamar. Flag mati tetap menolak panel/request/sesi Kader tanpa bocor NIK. Bila fitur pribadi ditunda tertulis K-08, catat bagian yang ditunda; pengujian Admin serta penolakan flag mati tetap wajib.
+
+<a id="t-59"></a>
+
+### T-59 — Redaksi telepon/alamat pada audit
+
+**Referensi/status:** P0, FR-10/F1-10, belum dijalankan.
+
+perubahan telepon/alamat sintetis pada Kader, PLKB dan kelompok/ketua melalui service/UI/Livewire/command relevan hanya menyimpan nilai tersamar serta boolean berubah di JSON audit. Verifikasi DB mentah, tampilan/payload audit dan log/pelacak error: tanpa nilai lengkap pada before/after, metadata atau alasan bebas. Telepon maksimal 4 digit terakhir, kurang dari 4 digit disamarkan seluruhnya; alamat terisi menjadi `[alamat disamarkan]`. Uji NULL (termasuk input kosong setelah normalisasi)/terisi, perubahan dengan 4 digit akhir sama dan dua alamat berbeda yang hasil maskernya sama: berubah tetap true; nilai tidak berubah false. Data operasional asli tidak diubah oleh redaksi. Request untuk membuka nilai lengkap dari audit ditolak/tidak tersedia. Tes negatif dahulu, review manusia dua checkpoint.
+
+## Pengujian Filament dua panel (planned, belum dijalankan)
+
+| ID | Skenario | Expected |
+|---|---|---|
+| F-01 | Admin masuk `/admin`, Kader masuk `/kader` bila flag aktif | Akun aktif valid sukses; bila flag mati akses Kader ditolak |
+| F-02 | Admin ke `/kader`, Kader ke `/admin` | Ditolak meski telah login di panel lain |
+| F-03 | Kader membuka URL/resource Admin dan menembakkan aksi Livewire/Admin lewat request modifikasi | Ditolak server-side; tidak bocor data |
+| F-04 | Kader mengubah ID pada URL/query/Livewire state | Hanya profil dan riwayat miliknya sendiri |
+| F-05 | Akun nonaktif saat sesi aktif | Sesi dicabut; permintaan berikutnya ditolak |
+| F-06 | Password sementara baru setelah dibuat/reset | Tidak bisa mengakses resource sebelum ubah password |
+| F-07 | Gagal login berulang pada kedua panel | Throttle K-01 per identitas dan IP berlaku |
+| F-08 | Admin Resource buat/edit penuh, Register dan Audit Log READ-only | CRUD sesuai Policy; mutasi pada view-only ditolak backend |
+| F-09 | Group BKB/BKR/BKL/UPPKA/PIK-R memanipulasi jenis pada request Livewire | Jenis yang tersimpan harus sesuai context tervalidasi |
+| F-10 | Penggantian Kader dengan request serentak dari dua sesi Admin | Tidak terjadi overlap; histori/audit atomik |
+| F-11 | UI mobile dan state validasi/loading Filament | Umpan balik jelas, tanpa submit ganda yang merusak data |
+
+**AC tambahan F-11 — tanggal (belum dijalankan):** tanggal sintetis pada tabel/detail/riwayat/Register kedua panel tampil sebagai `3 November 2026` dengan nama bulan Indonesia lengkap dan hari tanpa nol depan; uji hari/bulan berbeda dan nilai kosong `—`. Timestamp audit tetap memuat jam zona Balai K-10. Format DATE tersimpan tidak berubah; date picker/input tetap valid dan tidak mewajibkan ketikan nama bulan. Uji desktop/mobile serta perbedaan zona untuk timestamp tanpa menggeser DATE yang tidak berjam; panel Kader bersyarat aktif dan flag mati tetap ditolak.
+
+**AC tambahan F-11 — keyboard/label/status/responsif (belum dijalankan):** pada kedua panel sesuai flag, jalankan login, navigasi menu, pencarian/filter/pagination, form create/edit penuh, aksi konfirmasi dan form password dengan keyboard; fokus terlihat, urutannya dapat diikuti dan tidak terjebak. Label field/penanda wajib serta pesan validasi terhubung dengan input dan dapat dipahami tanpa menebak warna; status Aktif/Nonaktif/Dibatalkan memiliki teks. Saat validasi gagal, error terbaca dan dapat dicapai; saat loading/simpan, umpan balik jelas dan submit ganda tidak merusak data. Periksa layout desktop/mobile pada browser sasaran K-05, tabel panjang, teks/error dan date picker agar kontrol utama tetap dapat diakses. Catat perangkat/browser/langkah/expected/actual serta bukti sintetis. Target MVP adalah checklist dasar NFR-07: keyboard, fokus terlihat/tidak terjebak, label/error jelas, status bertulisan dan layout responsif; seluruh langkah wajib diuji dan penghalang alur utama diperbaiki. Kontras/fokus tetap diperiksa sesuai design_system tanpa klaim standar/sertifikasi formal; perubahan ke target formal memerlukan keputusan kebutuhan tersendiri, bukan blocker definisi MVP saat ini.
+
+Jalankan tes komponen yang tersedia pada versi Livewire/Filament terpasang dan feature test HTTP; tes concurrency memakai MySQL asli. Semua status tetap **belum diuji**.
+
+## Exit criteria dan pelaporan
+
+- **Bukti F0-11 dan G0 terpisah:** verifikasi F0-11 memakai bukti permintaan tersampaikan; G0 tetap belum terpenuhi sampai berita acara lengkap PRD §16.1 diverifikasi. Pengujian/pengembangan sintetis boleh lanjut tanpa G0; sebelum data nyata/F8 periksa bukti G0, bukan hanya checkbox F0-11. Catat rujukan bukti di lokasi berizin tanpa data pribadi/kredensial di repo. Ini pemeriksaan gerbang administratif, bukan klaim tes aplikasi passed.
+- **F7:** seluruh P0 fitur/integritas/keamanan untuk F0–F7 yang berlaku harus lulus; uji constraint/konkurensi memakai MySQL. Keamanan fitur tidak boleh dipindahkan menjadi pekerjaan F8.
+- **F8:** tutup seluruh P0 operasional, backup/restore, verifikasi pada hosting target dan UAT sebelum go-live. T-18, T-31 dan T-32 ditargetkan F8. T-19 dipisahkan buktinya: idle session/throttle fitur pada F1/F7, HTTPS target pada F8; uji keamanan di lingkungan target tetap wajib F8.
+- Matriks hasil memuat ID/bagian skenario, fase target, applicability (termasuk keputusan K-08), status, perintah/pelaksana dan bukti. Bagian F8 yang belum dijalankan saat F7 tetap berstatus belum dijalankan; jangan menandai keseluruhan skenario gabungan passed dari bukti sebagian. Penundaan fase tidak menurunkan prioritas P0 atau menghapus kewajibannya sebelum rilis.
+- Semua P0 yang berlaku lulus sebelum go-live (fitur Kader hanya bila aktif; penolakan flag mati tetap wajib), tidak ada bug otorisasi/kebocoran data terbuka.
+- Setiap kegagalan dicatat: ID, langkah reproduksi, expected/actual, tingkat risiko, perbaikan, retest.
+- Demo DG-1..DG-4 dicatat (tanggal, peserta, temuan, keputusan). UAT memerlukan tanggal, pelaksana, bukti, dan persetujuan instansi. Belum boleh menulis 'lulus' sebelum diuji.
+
+## Perintah pengujian
+
+Belum ada aplikasi atau perintah uji yang terverifikasi. Perintah Pest/lint/build aktual dicatat di README setelah F0. Tidak ada tes aplikasi dijalankan pada penyelarasan dokumentasi ini. Backup/restore diuji terpisah pada sandbox.
