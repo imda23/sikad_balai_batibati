@@ -56,3 +56,55 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+# Sistem Informasi Balai Penyuluhan KB Kecamatan
+
+**Versi dokumen:** 0.8 | **Status:** tahap perencanaan/dokumentasi, belum aplikasi siap produksi.
+
+## Ringkasan
+Aplikasi internal satu Balai, dua role (Admin/Kader), mengelola wilayah, PLKB, Kader, penugasan, kelompok BKB/BKR/BKL/UPPKA/PIK-R, Dallap Register read-only, dashboard dan audit. Bukan integrasi SIGA nasional.
+
+## Stack
+Laravel 13 + Filament 5 (Livewire, Tailwind CSS 4) dengan **dua panel** `/admin` dan `/kader`, MySQL, Laragon Windows; produksi managed hosting instansi. Cakupan panel Kader pada MVP adalah keputusan terbuka (K-08).
+
+## Dokumentasi
+- `docs/PRD.md`: kebutuhan, keputusan K-01..K-11, fase, tata kelola dan privasi.
+- `docs/schema_database.md`: ERD, kamus data dan constraint.
+- `docs/architecture.md`: modul, lapisan, transaksi, topologi.
+- `docs/design_system.md`: UI dan komponen.
+- `docs/security.md`: akses, perlindungan data, privasi.
+- `docs/testing.md`: test plan dan UAT.
+- `docs/performance.md`: pengukuran dan optimasi.
+- `docs/deployment_guide.md`: deploy managed hosting.
+- `docs/admin_user_guide.md`: penggunaan Admin.
+- `docs/backup_recovery.md`: backup dan restore.
+- `docs/tasks.md`: backlog implementasi per fase dan bukti progres.
+- `docs/import_data_awal.md`: rencana dan template impor data awal.
+- `docs/persetujuan_balai_template.md`: berita acara persetujuan dan penanggung jawab.
+- `docs/pertanyaan_balai.md`: pertanyaan satu halaman untuk Balai.
+- `docs/CHANGELOG.md`: versi dokumen, keputusan, keputusan terbuka.
+- `AGENTS.md`: instruksi untuk AI coding agent.
+
+## Memulai
+Source Laravel belum dibuat di paket dokumentasi ini. Mulai dari `docs/tasks.md` F0. Setelah scaffolding, lengkapi di bagian ini: perintah install, konfigurasi `.env` dari `.env.example`, migrasi, seeder, **perintah lint/test/build yang aktual** dan versi terkunci (PHP, Laravel, Filament, Livewire, Node). Jangan menjalankan perintah destructive di production.
+
+## Keamanan
+Repository private; jangan commit `.env`, password, data Kader/PLKB asli, backup, atau berkas CSV impor. **Data pribadi nyata baru boleh dimasukkan setelah gerbang G0** (berita acara persetujuan Balai, PRD §16.1). Baseline teknis dipilih oleh pengembang yang menerima delegasi; informasi operasional dan UAT tetap perlu konfirmasi Balai.
+
+## Lingkungan lokal (Laragon Windows)
+
+- Instal Laragon beserta PHP, Composer, Node, dan **MySQL** yang kompatibel; jangan mengganti database ke MariaDB tanpa revisi keputusan arsitektur.
+- Clone repositori privat ke folder proyek Laragon; siapkan `.env` dari `.env.example` dan kredensial DB lokal.
+- Setelah scaffolding tersedia, jalankan `composer install` dan `php artisan key:generate` sesuai hasil verifikasi F0. Sebelum memfinalkan migration inti pada F1-01/F1-02, periksa dataset wilayah dan catat keputusan tipe/collation FK. Jalankan `php artisan migrate` untuk membuat tabel terlebih dahulu; setelah importer F2 tersedia dan diuji, impor referensi wilayah terverifikasi melalui command teknis yang didokumentasikan. Jalankan pengujian Pest sesuai perintah aktual hasil F0. Urutan ini masih rencana, belum bukti eksekusi. Jangan gunakan data pribadi asli untuk development.
+- Set zona waktu aplikasi sesuai zona Balai (K-10) dan kode kecamatan operasional di konfigurasi.
+- Gunakan terminal Laragon atau terminal dengan PATH yang tepat; URL lokal bergantung konfigurasi Laragon.
+- Delegasi pengerjaan tidak memindahkan kepemilikan domain, hosting atau data dari Balai ke developer.
+
+## Arsitektur dua panel Filament
+- `/admin` untuk role Admin: seluruh modul pengelolaan dan laporan baca-saja yang disetujui.
+- `/kader` untuk role Kader: dashboard pribadi, profil, dan riwayat sendiri (baca-saja; hanya ubah password). Dapat dimatikan lewat `KADER_PANEL_ENABLED` bila K-08 memilih Opsi B.
+- Setelah memasang Laravel 13 sesuai environment aktual, instal Filament 5 **sekali** menggunakan petunjuk resmi, kemudian konfigurasi provider panel Admin dan Kader; jangan langsung menggunakan default resource discovery global. Periksa persyaratan PHP, Livewire, Tailwind dan hosting.
+- Tidak ada AdminLTE dan tidak ada pemisahan database untuk kedua panel.
+
+## Urutan vibe coding (baseline v0.8)
+Mulai dari `docs/PRD.md` §15 dan `docs/tasks.md` F0. Kerjakan tugas kecil berurutan, tulis tes negatif lebih dulu untuk area kritis, jalankan tests, dokumentasikan bukti dan tandai checklist sesudah lulus. Jangan memasukkan data pribadi nyata saat prototipe. Demo ke Balai pada DG-1..DG-4 untuk memvalidasi aturan baseline.

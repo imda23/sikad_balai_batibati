@@ -145,3 +145,57 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - Run `vendor/bin/phpunit` to call the test runner directly. It accepts the same file path and `--filter=testName` arguments.
 
 </laravel-boost-guidelines>
+
+# Instruksi AI Coding Agent (v0.8)
+
+## Hierarki sumber kebenaran
+1. `docs/PRD.md` menentukan kebutuhan, role, cakupan MVP, keputusan K-01..K-11 dan batas verifikasi lapangan.
+2. `docs/schema_database.md` menentukan skema/relasi data; cocokkan dengan PRD sebelum migration.
+3. `docs/architecture.md`, `docs/security.md`, `docs/design_system.md`, `docs/testing.md`, `docs/performance.md` mengatur implementasi terkait.
+4. `docs/tasks.md` adalah rencana implementasi dan bukti progres; tidak mengesampingkan PRD atau skema.
+5. `docs/deployment_guide.md`, `docs/backup_recovery.md` dan `docs/import_data_awal.md` mengatur operasi; `docs/admin_user_guide.md` untuk pengguna.
+6. `docs/CHANGELOG.md` mencatat keputusan dan daftar keputusan terbuka.
+
+Jika dokumen bertentangan, jangan memilih diam-diam: laporkan konflik dan minta keputusan.
+
+## Aturan wajib
+- Implementasikan hanya fitur MVP PRD. Jangan membuat modul Yan KB/Laporan Internal Kantor, laporan kegiatan/Dallap, atau ekspor/cetak tanpa permintaan eksplisit.
+- Hanya role Admin dan Kader. PLKB/Pimpinan bukan akun login.
+- **Keputusan terbuka K-08 (panel Kader):** fitur bertanda `[K-08]` di `tasks.md` dikerjakan setelah seluruh fitur Admin F6 selesai dan sebelum F7, di balik feature flag `KADER_PANEL_ENABLED`. Fondasi dua panel dan keamanan bersama tetap dibangun pada F0/F1 menggunakan data sintetis, termasuk pengujian flag aktif/mati. Cakupan Kader tetap menjadi kewenangan Balai pada DG-1; bila ditunda, catat tugas/US terkait sebagai Ditunda berdasarkan keputusan tertulis di `docs/CHANGELOG.md`. Jangan menghapus atau memperluas cakupannya sebelum keputusan dicatat; bila ragu, tanyakan.
+- **Data nyata:** jangan memproses, menyimpan, atau menulis data pribadi nyata (NIK, telepon, alamat) di repo, fixture, log, atau percakapan sebelum gerbang G0 (berita acara persetujuan, PRD §16.1) terpenuhi. Gunakan data sintetis.
+- Lindungi semua endpoint dengan autentikasi/otorisasi backend, validasi server-side dan audit yang relevan.
+- Gunakan transaksi/locking untuk pergantian penugasan dan keanggotaan (kunci baris induk dalam urutan tetap); jangan menghapus histori.
+- Jangan mengarang kode SIGA atau daftar enum resmi. Terapkan rate limiting dan target uji sesuai PRD §11 (K-01, K-05); jangan menyatakan SLA/hasil test tanpa bukti.
+- NIK pada audit/log/daftar harus tersamar; jangan mencatat password, token, atau NIK lengkap di log.
+- Jangan commit `.env`, credential, data pribadi asli, backup, berkas CSV sumber impor, atau password sementara.
+- Setiap perubahan fitur sertakan feature tests (termasuk negative/IDOR) dan update dokumen bila perlu.
+- Sebelum coding, ringkas rencana, file yang akan diubah dan AC terkait. Setelah coding, laporkan test yang benar-benar dijalankan beserta hasilnya (perintah dan output nyata).
+
+## Cara bekerja
+- Satu tugas atau satu kelompok kecil tugas per permintaan (ID di `docs/tasks.md`, mis. `F1-05`). Jangan membuat semua Resource sekaligus.
+- **Perintah baku (lint, test, build):** belum ditetapkan. Tulis perintah aktual di README setelah F0 selesai; jangan menebak perintah atau nama skrip.
+- **Branch dan commit:** branch `fase/F1-05-policies`; pesan commit diawali ID tugas, mis. `F1-05: policies default-deny`. Satu PR kecil per tugas. Jangan menulis ulang riwayat Git bersama.
+- **Migration:** setelah sebuah migration pernah dijalankan di staging/produksi, jangan diubah; buat migration baru. Pada tahap lokal sintetis boleh `migrate:fresh`.
+- **Dokumen:** jangan mengubah `docs/PRD.md` atau `docs/schema_database.md` kecuali diminta; usulkan perubahan dan catat di `docs/CHANGELOG.md`.
+- Review manusia wajib untuk area kritis: policy/otorisasi, penguncian transaksi, throttling, audit, pembuatan/reset akun, impor data.
+- **Checkpoint review manusia (PRD §15.2):** sebelum implementasi area kritis, review rancangan dan tes negatif/expected result dengan bukti gagal karena perilaku belum diimplementasikan; sebelum Done, review kode/tes/hasil aktual dan penyelesaian temuan. Termasuk forced password change dan audit redaction. Catat reviewer/tanggal/revisi/hasil/rujukan bukti aman per tugas; perubahan material direview ulang. Review AI bukan pengganti manusia dan F7-10 hanya konsolidasi. Tanpa checkpoint terkait, jangan mulai implementasi kritis atau menandai tugas selesai; lanjutkan pekerjaan independen yang sudah diizinkan.
+
+## Aturan pengujian
+- Untuk area kritis (policy, locking/konkurensi, throttle K-01, forced password change, audit redaction): **tulis tes negatif lebih dulu**, pastikan gagal tanpa implementasi, lalu implementasikan. Jangan melemahkan atau menghapus tes agar lulus.
+- Uji konkurensi dan constraint harus memakai MySQL nyata (bukan SQLite). Uji konkurensi memakai dua koneksi/proses paralel sesuai pendekatan di `docs/testing.md`.
+- Gunakan alat uji Livewire/Filament untuk aksi komponen; uji juga request yang dimodifikasi (ID/jenis kelompok dipalsukan).
+- Jangan menandai checkbox di `tasks.md` sebelum bukti tes ada.
+
+## Status pekerjaan
+`docs/tasks.md` dan PRD §15 (v0.8) berisi fase F0–F8 dan gerbang demo DG-1..DG-4. Kerjakan backlog per fase, mulai F0. Lingkungan lokal adalah Laragon Windows; jangan memakai instruksi lingkungan lokal yang lama. Kepemilikan sistem/hosting/domain tetap di bawah kendali Balai meskipun pelaksanaan proyek didelegasikan kepada developer.
+
+## Instruksi Filament 5 yang mengikat
+- Laravel 13 + **Filament 5** dengan **dua panel terpisah**: `AdminPanelProvider` di `/admin` dan `KaderPanelProvider` di `/kader` (di balik `KADER_PANEL_ENABLED`), satu tabel `users`, satu database MySQL. Lokal Laragon Windows.
+- **Jangan** membangun UI berbasis AdminLTE 4 atau Bootstrap sebagai layout aplikasi, dan jangan membuat ulang panel kedua dengan controller Blade biasa tanpa kebutuhan. Gunakan Filament Resources/Pages/Tables/Forms/Actions/Widgets; create/edit halaman penuh.
+- Panel Admin hanya memuat resource Admin. Panel Kader hanya dashboard, profil dan riwayat sendiri pada MVP; Kader tidak mengubah identitas/kontak (K-07).
+- Login memakai **username** (bukan email); kustomisasi halaman login Filament dan periksa rate limit bawaannya agar tidak bertabrakan dengan K-01.
+- `FilamentUser::canAccessPanel` harus mengecek role/status (dan feature flag Kader); Policies dan query ownership tetap wajib. Validasi juga pada event/aksi Livewire.
+- Services/Actions bertanggung jawab atas transaksi, locking dan audit; aturan domain tidak disimpan hanya di UI callback.
+- Uji kedua URL login, akses silang, IDOR, perubahan password wajib, nonaktif akun dan throttling K-01 pada dua panel.
+- API Filament/Livewire berbeda antar versi mayor: verifikasi terhadap **versi paket terpasang** (`composer.lock`, dokumentasi 5.x) dan jangan mengarang namespace/method dari ingatan. Bila alat dokumentasi untuk agen tersedia (mis. Laravel Boost; verifikasi ketersediaan), gunakan.
+- Dokumentasi resmi referensi: https://filamentphp.com/docs/5.x/introduction/installation dan https://filamentphp.com/docs/5.x/panel-configuration
