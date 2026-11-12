@@ -1,5 +1,12 @@
 # CHANGELOG dokumen
 
+## 12 November 2026 - F0-07 dipublikasikan; tes CI gagal dan akses log tertahan
+
+- Setelah persetujuan pengguna, membuat tujuh commit per tugas F0-01 sampai F0-07 dan push branch fase/F0-07-ci, tanpa merge main. Head publikasi ddef531; .env/.env.testing tidak dimasukkan. Normalisasi LF/spasi akhir bukti serta staging template diperbaiki sebelum commit, tanpa menulis ulang riwayat.
+- [Run GitHub pertama 43147099320](https://github.com/imda23/sikad_balai_batibati/actions/runs/43147099320): PHP formatting success, Composer audit success, PHPUnit and assets failure pada langkah Run PHPUnit. Hasil lokal tetap 6 passed/29 assertions; tidak dianggap kelulusan hosted CI.
+- Akses API kemudian HTTP 401 dan git fetch gagal Authentication failed/Invalid username or token. Integrasi GitHub tersedia tetapi belum terpasang/terhubung. Detail tes dan diagnosis menunggu autentikasi yang diperbarui atau log pengguna; tidak membuat fix berdasarkan dugaan atau melemahkan tes.
+- [Bukti F0-07](evidence/F0-07-ci.md) memuat hash/run/job dan batas hasil. F0-07 tetap belum dicentang. Catatan hasil dibuat lokal setelah akses remote ditolak; tidak ada merge atau perubahan G0/K-08.
+
 ## 12 November 2026 - F0-07 konfigurasi CI siap lokal, run GitHub pending
 
 - Membuat .github/workflows/ci.yml: job format, PHPUnit/build dengan service MySQL 8.0.30 dan audit independen. Memakai PHP 8.5, Composer 2.11.1, Node 26, lockfile, permissions contents:read, checkout tanpa credential persisten dan action SHA terverifikasi dari API rilis resmi.

@@ -396,7 +396,7 @@ Scaffold Laravel, phpunit.xml dan tes contoh sudah tersedia. F0-04 mengalihkan r
 
 Tes DatabaseConnectionTest membaca metadata koneksi tanpa migration/record pribadi. Kegagalan awal expected mysql/actual sqlite, perbaikan prioritas $_SERVER dan hasil aktual dicatat pada [bukti F0-04](evidence/F0-04-mysql.md). Setelah formatter dan dengan environment proses yang diarahkan ke production/SQLite/development, php artisan test --compact menghasilkan 3 passed (8 assertions), exit 0. Ini hanya suite awal (contoh Unit/HTTP dan tes koneksi), bukan kelulusan matriks T/F. Testing masih nol tabel; constraint/konkurensi harus dibangun dan diuji memakai MySQL pada tugas terkait.
 
-Jalankan cakupan paling sempit dengan `php artisan test --compact tests/Feature/DatabaseConnectionTest.php` atau filter yang relevan. Runner langsung Windows: `php vendor/phpunit/phpunit/phpunit` (vendor/bin/phpunit juga tersedia). Skrip composer test membersihkan cache konfigurasi lalu menjalankan php artisan test; skrip itu belum dijalankan pada F0-04. Untuk checkout baru, siapkan .env.testing dari template dan kredensial lokal sesuai README. Konfigurasi CI F0-07 siap lokal tetapi run GitHub belum tersedia; backup/restore tetap sandbox terpisah F8.
+Jalankan cakupan paling sempit dengan `php artisan test --compact tests/Feature/DatabaseConnectionTest.php` atau filter yang relevan. Runner langsung Windows: `php vendor/phpunit/phpunit/phpunit` (vendor/bin/phpunit juga tersedia). Skrip composer test membersihkan cache konfigurasi lalu menjalankan php artisan test; skrip itu belum dijalankan pada F0-04. Untuk checkout baru, siapkan .env.testing dari template dan kredensial lokal sesuai README. Run CI pertama F0-07 gagal pada PHPUnit dan detail log masih menunggu akses; backup/restore tetap sandbox terpisah F8.
 
 ### Hasil fondasi panel F0-05
 
@@ -413,3 +413,7 @@ npm.cmd run build berhasil exit 0 (Vite 7.3.7, 61 modul). Server Artisan loopbac
 Workflow lokal memisahkan job formatter, tes/build dengan service MySQL 8.0.30 dan audit Composer; Dependabot mingguan untuk Composer/npm/Actions. Pemeriksaan lokal: Pint --repair passed, composer validate valid, audit locked advisories/abandoned kosong dan PHPUnit 6 passed/29 assertions. YAML dan review kode selesai. [Bukti F0-07](evidence/F0-07-ci.md).
 
 Belum ada commit/push/run GitHub, sehingga F0-07 tetap belum selesai dan T-42/T-77 tidak dinyatakan passed dari hasil lokal. Dependabot memerlukan file di default branch; konfigurasi saja bukan bukti PR pembaruan sudah berjalan. Tidak menambah dependency/tes artifisial atau menggunakan data/credential produksi.
+
+### Hasil CI pertama setelah push F0-07
+
+Tujuh commit F0-01 sampai F0-07 sudah di-push ke fase/F0-07-ci. [Run 43147099320](https://github.com/imda23/sikad_balai_batibati/actions/runs/43147099320), commit ddef531: PHP formatting success, Composer audit success, PHPUnit and assets failure pada langkah Run PHPUnit. Hasil lokal 6 tes/29 assertion tidak dipakai untuk meluluskan CI. Detail kesalahan belum terambil karena autentikasi API/Git berikutnya ditolak; menunggu akses diperbarui atau log langkah gagal. T-42 memiliki bukti job audit berhasil pada run ini, tetapi keseluruhan F0-07/T-77 belum lulus. Tidak melemahkan tes atau menebak perbaikan. [Bukti rinci](evidence/F0-07-ci.md).
