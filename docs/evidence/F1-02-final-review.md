@@ -62,3 +62,7 @@ Proteksi model instance **tidak** menjamin bulk builder/raw SQL, redaksi/HMAC, a
 | Belum ada | Menunggu hasil aktual ini direview | Belum disetujui untuk Done | Kode branch, tes dan output di atas; CI ditambahkan setelah run |
 
 AGENTS.md mensyaratkan review kode/tes/hasil aktual dan penutupan temuan sebelum Done. Karena itu checkbox F1-02 tetap terbuka sampai pengguna menyetujui hasil ini. Persetujuan r1 sebelumnya hanya memenuhi tahap pra-implementasi.
+
+## Bukti CI sebelum checkpoint terakhir
+
+Commit b4961853dad7b4742f3708e2f6366443b9baaa3a dan commit draft sebelumnya berhasil di-push ke fase/F1-02-core-schema. [Run 43208662679](https://github.com/imda23/sikad_balai_batibati/actions/runs/43208662679) completed/success melalui API terautentikasi: Composer audit (131150232209), PHP formatting (131150232634), PHPUnit and assets (131150232651), seluruhnya success. Repository private terkonfirmasi, tidak ada merge main. Implementasi dan verifikasi tersedia untuk review manusia; checkbox F1-02 tetap menunggu persetujuan hasil aktual.

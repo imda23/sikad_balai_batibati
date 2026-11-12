@@ -35,7 +35,7 @@ Percobaan red pertama memiliki kesalahan fixture audit UPDATE (kolom updated_at 
 | Checkpoint | Reviewer | Tanggal/revisi | Hasil | Rujukan |
 |---|---|---|---|---|
 | Sebelum implementasi users/audit-instance | Pengguna percakapan proyek | 12 November 2026 / r1 | Disetujui; jawaban "ok, ikuti AGENTS.md" | Rancangan dan bukti red di atas; percakapan proyek |
-| Sebelum Done F1-02 terkait users/audit-instance | Belum ada | Belum ada | Menunggu | Kode/tes/output sesudah implementasi belum tersedia |
+| Sebelum Done F1-02 terkait users/audit-instance | Menunggu pengguna | Implementasi b496185 / 12 November 2026 | Menunggu review hasil aktual | [Hasil kode/tes/CI](F1-02-final-review.md) |
 
 Aturan sumber: AGENTS.md: "Tanpa checkpoint terkait, jangan mulai implementasi kritis atau menandai tugas selesai; lanjutkan pekerjaan independen yang sudah diizinkan." Karena itu bagian independen F1-02 dilanjutkan sambil review ini menunggu; checkbox keseluruhan belum boleh dicentang.
 
