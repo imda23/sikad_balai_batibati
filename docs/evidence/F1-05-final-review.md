@@ -1,7 +1,7 @@
 # F1-05 - Hasil aktual untuk checkpoint akhir manusia
 
 Tanggal: 13 November 2026. Branch: fase/F1-05-policies.
-Status: implementasi tersedia, suite lokal lulus; menunggu review akhir manusia sebelum checkbox F1-05 dicentang.
+Status: checkpoint akhir disetujui pengguna pada 13 November 2026; F1-05 selesai dan checkbox dicentang.
 
 ## Dasar dan persetujuan
 
@@ -61,9 +61,9 @@ Tidak mengimplementasikan provisioning F1-06, forced change/password mutation F1
 
 | Reviewer | Tanggal/revisi | Hasil | Bukti |
 |---|---|---|---|
-| Menunggu pengguna | Implementasi branch F1-05 / 13 November 2026 | Belum disetujui untuk Done | Kode 9a05697, tes, hasil aktual, penutupan temuan dan CI pada dokumen ini |
+| Pengguna percakapan proyek | 13 November 2026 / implementasi 9a05697 | Disetujui: "Saya setujui" | Percakapan proyek; kode, tes, hasil aktual, penutupan temuan dan CI pada dokumen ini |
 
-AGENTS.md mensyaratkan review kode/tes/hasil aktual dan penyelesaian temuan sebelum Done. Checkbox F1-05 tetap terbuka sampai hasil ini disetujui pengguna.
+Persetujuan pengguna "Saya setujui" atas hasil akhir melengkapi checkpoint rancangan r1 dan checkpoint kode/tes/hasil aktual menurut AGENTS.md. F1-05 ditandai selesai pada 13 November 2026. Persetujuan terbatas pada F1-05, tidak menutup tugas keamanan berikutnya atau gerbang G0.
 
 ## Bukti CI
 
