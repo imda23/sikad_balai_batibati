@@ -53,3 +53,7 @@ Assertion mencakup guard database per kasus yang mengakses DB; jumlah assertion 
 Review AI read-only melalui skill requesting-code-review tidak menemukan defect implementasi Critical/Important. Dua temuan minor cakupan (UPDATE kode induk serta metadata nama/engine) ditutup dengan tes tambahan; reviewer memeriksa tambahan dan tidak menemukan temuan tersisa. Reviewer tidak menjalankan tes atau mengubah berkas. Ini bukan checkpoint manusia keamanan.
 
 F1-02 tetap belum dicentang: RW/RT, identitas PLKB/Kader, kelompok, tiga tabel penugasan/keanggotaan, penyesuaian users dan audit belum dibuat pada kelompok ini. Validasi kanonik kode/import, pembatasan operasional, UI read-only/otorisasi, constraint domain, concurrency, timestamp audit dan pengamanan akun tetap menunggu tugas terkait. Hosting, bukti permintaan F0-11 dan G0 tetap terbuka.
+
+## CI setelah push kelompok referensi
+
+Commit 34bc0db3edb10941d5752e863e2a981c8406cc06 berhasil di-push. [Run 43177112770](https://github.com/imda23/sikad_balai_batibati/actions/runs/43177112770) completed/success melalui API terautentikasi: PHP formatting (131043937184), PHPUnit and assets (131043937382), Composer audit (131043937461) seluruhnya success. Pembacaan status sempat timeout helper kredensial 25 detik; pengulangan dengan batas 45 detik berhasil, tanpa mengganti atau mencetak kredensial. Repository private terkonfirmasi; tidak ada merge main.
