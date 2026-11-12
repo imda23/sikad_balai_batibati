@@ -468,3 +468,7 @@ Commit a18748a berhasil di-push; [run 43166518872](https://github.com/imda23/sik
 ### F0-09 - Konfirmasi pengguna: hosting belum dipilih
 
 12 November 2026, melalui percakapan proyek: pengguna menyatakan "Belum memilih hosting". F0-09 tetap tertunda, bukan selesai; matriks kebutuhan tetap menjadi acuan pemilihan. Tidak memilih vendor, membeli paket, atau mengubah stack. Pengembangan sintetis dapat berlanjut; verifikasi staging/produksi menunggu target tersedia.
+
+### F0-10 - Kandidat wilayah menunggu konfirmasi
+
+12 November 2026: referensi publik pemerintah dan dataset PRD menunjukkan kandidat Bati-Bati 63.01.05 dan 14 desa. Cakupan operasional belum dikonfirmasi, konfigurasi belum diubah, F0-10 tetap belum selesai. Perbedaan metadata README/header SQL sumber dicatat untuk pemeriksaan commit sumber pada F1-01; tidak memilih versi dataset final atau menjalankan SQL. Lihat docs/evidence/F0-10-wilayah.md.
