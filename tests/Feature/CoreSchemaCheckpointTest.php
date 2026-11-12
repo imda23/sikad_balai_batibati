@@ -38,7 +38,9 @@ class CoreSchemaCheckpointTest extends TestCase
         DB::statement("CREATE TABLE {$users} (
             id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
             role ENUM('admin', 'kader') NOT NULL,
-            kader_id BIGINT UNSIGNED NULL
+            kader_id BIGINT UNSIGNED NULL UNIQUE,
+            FOREIGN KEY (kader_id) REFERENCES {$kader}(id),
+            CHECK ((role = 'admin' AND kader_id IS NULL) OR (role = 'kader' AND kader_id IS NOT NULL))
         ) ENGINE=InnoDB");
         DB::table($kader)->insert(['id' => 1]);
         DB::table($users)->insert(['role' => 'kader', 'kader_id' => 1]);

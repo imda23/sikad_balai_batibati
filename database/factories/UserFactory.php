@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Kader;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -25,11 +26,16 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => fake()->name(),
-            'email' => fake()->unique()->safeEmail(),
-            'email_verified_at' => now(),
-            'password' => static::$password ??= Hash::make('password'),
-            'remember_token' => Str::random(10),
+            'name' => 'Akun Sintetis '.fake()->word(),
+            'username' => fake()->unique()->numerify('synthetic_##########'),
+            'role' => 'admin',
+            'kader_id' => null,
+            'status_aktif' => false,
+            'wajib_ganti_password' => true,
+            'email' => null,
+            'email_verified_at' => null,
+            'password' => static::$password ??= Hash::make(Str::random(40)),
+            'remember_token' => null,
         ];
     }
 
@@ -41,5 +47,10 @@ class UserFactory extends Factory
         return $this->state(fn (array $attributes) => [
             'email_verified_at' => null,
         ]);
+    }
+
+    public function forKader(?Kader $kader = null): static
+    {
+        return $this->state(fn (): array => ['role' => 'kader', 'kader_id' => $kader?->getKey() ?? Kader::factory()]);
     }
 }

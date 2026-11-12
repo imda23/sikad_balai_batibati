@@ -449,3 +449,7 @@ WilayahReferenceTest memakai LazilyRefreshDatabase dengan guard environment/DB a
 ### F1-02 sisa domain dan checkpoint users/audit
 
 [Progres lokal](evidence/F1-02-core-progress.md): CoreDomainSchemaTest 51 passed/323 assertions; setelah Pint suite penuh 98 passed, 6 failed (618 assertions), exit 1. Enam kegagalan berada di CoreSchemaCheckpointTest, bukti perilaku belum diimplementasikan untuk checkpoint manusia users/audit; bukan diabaikan atau dilaporkan PASS. Model/migration independen berjumlah 12 tabel dengan referensi sebelumnya; penyesuaian users dan audit menunggu review r1. Tidak ada klaim constraint lengkap F1-03, locking/otorisasi/audit-redaction atau kelulusan T-63 dari probe praimplementasi.
+
+### F1-02 seluruh schema: hasil sesudah persetujuan pra-implementasi
+
+Checkpoint r1 disetujui pengguna. UserAuditSchemaTest memverifikasi schema aktual, raw INSERT/UPDATE role/kader invalid, relasi/JSON/nullable aktor, instance audit normal/quiet/counter, no-op default seeder, guard konversi akun lama dan epoch timestamp WITA. Delapan bypass counter direproduksi 8 failed/48 assertions lalu green 8 passed/56 assertions. Setelah Pint suite penuh **132 passed/843 assertions**, exit 0 (56.38s). [Bukti dan checkpoint terakhir yang menunggu](evidence/F1-02-final-review.md). Hasil ini menggantikan status suite red sebelumnya; bukan penutupan service/policy/SQL audit protection atau keseluruhan T-63.

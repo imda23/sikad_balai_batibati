@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[Fillable(['nik', 'nama_lengkap', 'jenis_kelamin', 'tempat_lahir', 'tanggal_lahir', 'no_telepon', 'provinsi_domisili_kode', 'kabupaten_kota_domisili_kode', 'kecamatan_domisili_kode', 'desa_kelurahan_domisili_kode', 'rw_domisili', 'rt_domisili', 'alamat_lengkap_tambahan'])]
 #[Table('kader')]
@@ -59,5 +60,11 @@ class Kader extends Model
     public function keanggotaanPoktan(): HasMany
     {
         return $this->hasMany(KeanggotaanPoktan::class, 'kader_id', 'id');
+    }
+
+    /** @return HasOne<User, $this> */
+    public function user(): HasOne
+    {
+        return $this->hasOne(User::class);
     }
 }

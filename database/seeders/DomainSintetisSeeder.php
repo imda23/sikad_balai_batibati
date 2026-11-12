@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\AuditLog;
 use App\Models\Kader;
 use App\Models\KeanggotaanPoktan;
 use App\Models\KelompokKegiatan;
@@ -30,5 +31,6 @@ class DomainSintetisSeeder extends Seeder
         PenugasanKaderWilayah::factory()->for($kader, 'kader')->for($desa, 'desaKelurahan')->create();
         PenugasanPlkb::factory()->for($plkb, 'plkb')->for($desa, 'desaKelurahan')->create();
         KeanggotaanPoktan::factory()->for($kader, 'kader')->for($group, 'kelompokKegiatan')->create();
+        AuditLog::factory()->create(['nama_entitas' => 'fixture_domain', 'id_entitas' => (string) $kader->id]);
     }
 }

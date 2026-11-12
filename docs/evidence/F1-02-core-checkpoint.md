@@ -1,6 +1,6 @@
 # F1-02 - Checkpoint struktur users dan model audit
 
-Revisi rancangan: r1, 12 November 2026. Status: menunggu review manusia sebelum implementasi kritis. Persetujuan snapshot wilayah sebelumnya bukan persetujuan checkpoint ini.
+Revisi rancangan: r1, 12 November 2026. Status: checkpoint pra-implementasi r1 disetujui pengguna melalui jawaban "ok, ikuti AGENTS.md" pada 12 November 2026, sebagai jawaban atas permintaan persetujuan r1. Review hasil aktual sebelum Done tetap menunggu. Persetujuan snapshot wilayah sebelumnya bukan persetujuan checkpoint ini.
 
 ## Rancangan yang dimintakan review
 
@@ -34,7 +34,11 @@ Percobaan red pertama memiliki kesalahan fixture audit UPDATE (kolom updated_at 
 
 | Checkpoint | Reviewer | Tanggal/revisi | Hasil | Rujukan |
 |---|---|---|---|---|
-| Sebelum implementasi users/audit-instance | Belum ada | r1 | Menunggu | Rancangan dan bukti red di atas |
+| Sebelum implementasi users/audit-instance | Pengguna percakapan proyek | 12 November 2026 / r1 | Disetujui; jawaban "ok, ikuti AGENTS.md" | Rancangan dan bukti red di atas; percakapan proyek |
 | Sebelum Done F1-02 terkait users/audit-instance | Belum ada | Belum ada | Menunggu | Kode/tes/output sesudah implementasi belum tersedia |
 
 Aturan sumber: AGENTS.md: "Tanpa checkpoint terkait, jangan mulai implementasi kritis atau menandai tugas selesai; lanjutkan pekerjaan independen yang sudah diizinkan." Karena itu bagian independen F1-02 dilanjutkan sambil review ini menunggu; checkbox keseluruhan belum boleh dicentang.
+
+## Implementasi sesudah persetujuan r1
+
+Struktur users/audit dan tes schema aktual sudah diimplementasikan; suite terakhir 132 passed/843 assertions setelah Pint. Temuan jalur counter audit telah direproduksi red lalu diperbaiki green dan direview ulang. [Hasil aktual untuk checkpoint terakhir](F1-02-final-review.md). Checkpoint sebelum Done tetap menunggu persetujuan manusia; status menunggu implementasi pada bagian awal merupakan riwayat.
