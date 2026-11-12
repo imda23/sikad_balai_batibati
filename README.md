@@ -168,3 +168,7 @@ CI implementasi F1-03 cd3764e: [run 43222322667](https://github.com/imda23/sikad
 ## F1-04: checkpoint akses dua panel
 
 [Rancangan r1 dan tes negatif](docs/evidence/F1-04-panel-access-checkpoint.md) tersedia. User belum menerapkan kontrak FilamentUser: fallback local membolehkan akses silang/akun nonaktif, sementara testing menolak semua akun. Tes awal 11 failed, 8 passed/89 assertions membuktikan kondisi ini, termasuk request Livewire setelah nonaktif. F1-04 menunggu review rancangan sebelum implementasi otorisasi; belum dicentang.
+
+## F1-04: implementasi tersedia untuk review akhir
+
+User kini memeriksa role/status/identitas akun dari DB terkini melalui canAccessPanel. Akses silang/nonaktif/flag mati ditolak pada HTTP dan Livewire; akun sah tetap diterima. Guard web bersama dan pemeriksaan persistent dipertahankan. Suite setelah Pint **254 passed/1401 assertions**. [Hasil aktual dan batas](docs/evidence/F1-04-final-review.md). Status ini menggantikan catatan red sebelum implementasi; checkbox menunggu review akhir manusia. Policies, forced change dan login username tetap tugas berikutnya.

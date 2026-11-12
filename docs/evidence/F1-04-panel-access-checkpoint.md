@@ -1,7 +1,7 @@
 # F1-04 - Rancangan r1 dan checkpoint akses dua panel
 
 Tanggal: 13 November 2026. Branch: fase/F1-04-panel-access.
-Status: rancangan dan tes negatif tersedia; implementasi otorisasi belum dimulai. Menunggu checkpoint manusia sebelum implementasi. F1-04 belum selesai.
+Status: rancangan r1 disetujui pengguna pada 13 November 2026 melalui jawaban "Ya saya setujui rancangan r1". Implementasi tersedia dan suite lokal lulus; [hasil aktual](F1-04-final-review.md) menunggu checkpoint akhir manusia sebelum Done.
 
 ## Sumber dan kondisi saat ini
 
@@ -70,7 +70,23 @@ Tidak mengimplementasikan policies/ownership resource F1-05, provisioning F1-06,
 
 | Checkpoint | Reviewer/tanggal/revisi | Hasil | Bukti |
 |---|---|---|---|
-| Sebelum implementasi otorisasi panel | Menunggu pengguna / r1 / 13 November 2026 | Belum disetujui | Rancangan dan tes negatif aktual di dokumen ini |
-| Sebelum Done F1-04 | Belum tersedia | Belum direview | Kode/tes/hasil aktual akan disiapkan setelah implementasi |
+| Sebelum implementasi otorisasi panel | Pengguna percakapan proyek / r1 / 13 November 2026 | Disetujui: "Ya saya setujui rancangan r1" | Rancangan dan tes negatif aktual di dokumen ini |
+| Sebelum Done F1-04 | Menunggu pengguna / implementasi 13 November 2026 | Belum disetujui untuk Done | [Kode, tes, hasil aktual dan temuan](F1-04-final-review.md) |
 
 AGENTS.md: "Tanpa checkpoint terkait, jangan mulai implementasi kritis atau menandai tugas selesai; lanjutkan pekerjaan independen yang sudah diizinkan." Persetujuan akhir F1-03 tidak otomatis menjadi persetujuan rancangan F1-04.
+
+## Rencana eksekusi setelah persetujuan r1
+
+Spec: rancangan r1 pada dokumen ini. Kerjakan inline pada branch fase/F1-04-panel-access yang sudah tersedia. Tidak mengubah dependency, migration, PRD/schema atau alur login/password. File implementasi hanya model User dan dua provider panel; tes memakai database testing sintetis.
+
+- [x] Langkah 1: tambah tes record hilang, ID principal berubah, pemalsuan role/identitas di memori, Admin saat flag mati, konfigurasi production, request Livewire Kader setelah flag mati, snapshot lintas akun, dan kontrol Livewire sah. Rekam red sebelum implementasi.
+- [x] Langkah 2: implementasikan FilamentUser::canAccessPanel: default-deny untuk ID panel/akun tidak sah; query keadaan akun tersimpan terbaru dengan role/status/kader_id sesuai panel dan exists Kader; flag harus boolean true. ID principal yang berubah hanya di memori ditolak, agar query tidak memakai akun lain. Konfigurasi dua provider memakai guard web dan middleware autentikasi persisten yang sudah didukung paket.
+- [ ] Langkah 3: tes panel terarah, Pint, suite penuh MySQL, review kode dan perbaikan temuan. Commit/push hasil terverifikasi dan catat CI untuk checkpoint akhir manusia sebelum Done.
+
+Review focus: keadaan DB melawan principal stale, ID asli principal, query/koneksi yang sama, flag mati saat route masih hidup, persistent middleware pada POST Livewire sah, akun tanpa penugasan, validasi tanpa memperluas hak/provisioning/forced change atau mengubah fillable.
+
+Ledger: pengguna menyetujui r1 sebelum implementasi. Baseline setelah Pint bersama PanelFoundationTest 11 failed, 11 passed/110 assertions. Pemeriksaan ID principal merupakan detail pelaksanaan default-deny r1; tidak menambah role/fitur atau hak baru.
+
+Ledger red tambahan sebelum implementasi: PanelAccessCheckpointTest diperluas menjadi 39 kasus; 24 failed, 15 passed/196 assertions, exit 1, 27.78s. Termasuk request Livewire aktual dan ID principal yang dipalsukan. Implementasi dimulai sesudah hasil red ini.
+
+Ledger green/review: tes panel setelah implementasi 42 passed/250 assertions, exit 0. Review AI tidak menemukan Critical/Important; meminta tambahan cakupan role/kader_id DB yang berubah sesudah halaman terbuka. Dua arah role ditambahkan dan lulus 2 passed/26 assertions; tidak memerlukan perubahan implementasi. Pint terakhir exit 0/result passed. Suite penuh setelah formatter: 254 passed/1401 assertions, exit 0, 50.69s. Tidak ada temuan tersisa dari review F1-04. Review AI bukan pengganti manusia; CI dan checkpoint akhir dicatat pada hasil aktual.

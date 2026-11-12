@@ -2,12 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Models\Kader;
 use App\Models\User;
 use Filament\Facades\Filament;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Testing\TestResponse;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -53,7 +55,7 @@ class PanelAccessCheckpointTest extends TestCase
     public static function deniedRequests(): array
     {
         $cases = [];
-        foreach (['local', 'testing'] as $environment) {
+        foreach (['local', 'testing', 'production'] as $environment) {
             $cases[$environment.' kader to admin'] = ['kader', true, '/admin', true, $environment];
             $cases[$environment.' admin to kader'] = ['admin', true, '/kader', true, $environment];
             $cases[$environment.' inactive admin'] = ['admin', false, '/admin', true, $environment];
@@ -81,6 +83,8 @@ class PanelAccessCheckpointTest extends TestCase
             'local kader without assignments' => ['kader', '/kader', 'local'],
             'testing admin' => ['admin', '/admin', 'testing'],
             'testing kader without assignments' => ['kader', '/kader', 'testing'],
+            'production admin' => ['admin', '/admin', 'production'],
+            'production kader without assignments' => ['kader', '/kader', 'production'],
         ];
     }
 
@@ -124,23 +128,162 @@ class PanelAccessCheckpointTest extends TestCase
         $this->assertSame('kader', $user->fresh()->role);
     }
 
-    public function test_livewire_refresh_is_denied_after_account_deactivation(): void
+    #[DataProvider('roles')]
+    public function test_livewire_refresh_is_denied_after_account_deactivation(string $role): void
     {
-        $user = $this->account('admin', true);
+        $user = $this->account($role, true);
         config(['app.env' => 'local']);
-        $response = $this->actingAs($user, 'web')->get('/admin')->assertOk();
+        $this->actingAs($user, 'web');
+        $snapshot = $this->dashboardSnapshot('/'.$role);
+        DB::table('users')->where('id', $user->id)->update(['status_aktif' => false]);
+
+        $this->refreshSnapshot($snapshot)->assertForbidden();
+
+        $this->assertFalse($user->fresh()->status_aktif);
+    }
+
+    #[DataProvider('roles')]
+    public function test_current_database_role_revokes_old_panel_access_on_http_and_livewire(string $role): void
+    {
+        $user = $this->account($role, true);
+        config(['app.env' => 'local']);
+        $this->actingAs($user, 'web');
+        $snapshot = $this->dashboardSnapshot('/'.$role);
+        $newRole = $role === 'admin' ? 'kader' : 'admin';
+        $kaderId = $newRole === 'kader' ? Kader::factory()->create()->id : null;
+        DB::table('users')->where('id', $user->id)->update(['role' => $newRole, 'kader_id' => $kaderId]);
+
+        $this->assertFalse($user->canAccessPanel(Filament::getPanel($role)));
+        $this->assertTrue($user->canAccessPanel(Filament::getPanel($newRole)));
+        $this->get('/'.$role)->assertForbidden();
+        $this->refreshSnapshot($snapshot)->assertForbidden();
+
+        $this->assertSame($role, $user->role);
+        $this->assertSame($newRole, $user->fresh()->role);
+        $this->assertSame($kaderId, $user->fresh()->kader_id);
+    }
+
+    #[DataProvider('roles')]
+    public function test_livewire_refresh_is_allowed_for_an_account_that_still_has_access(string $role): void
+    {
+        $user = $this->account($role, true);
+        config(['app.env' => 'local']);
+        $this->actingAs($user, 'web');
+        $snapshot = $this->dashboardSnapshot('/'.$role);
+
+        $this->refreshSnapshot($snapshot)->assertOk();
+
+        $this->assertTrue($user->fresh()->status_aktif);
+    }
+
+    public function test_livewire_kader_snapshot_is_denied_when_flag_is_switched_off(): void
+    {
+        $user = $this->account('kader', true);
+        config(['app.env' => 'local']);
+        $this->actingAs($user, 'web');
+        $snapshot = $this->dashboardSnapshot('/kader');
+        config(['balai.kader_panel_enabled' => false]);
+
+        $this->refreshSnapshot($snapshot)->assertForbidden();
+
+        $this->assertTrue($user->fresh()->status_aktif);
+    }
+
+    public function test_livewire_admin_snapshot_does_not_grant_access_to_a_kader_account(): void
+    {
+        $admin = $this->account('admin', true);
+        $kader = $this->account('kader', true);
+        config(['app.env' => 'local']);
+        $this->actingAs($admin, 'web');
+        $snapshot = $this->dashboardSnapshot('/admin');
+        $this->actingAs($kader, 'web');
+
+        $this->refreshSnapshot($snapshot)->assertForbidden();
+
+        $this->assertSame('kader', $kader->fresh()->role);
+    }
+
+    #[DataProvider('roles')]
+    public function test_deleted_database_account_is_denied_even_when_instance_still_exists(string $role): void
+    {
+        $user = $this->account($role, true);
+        DB::table('users')->where('id', $user->id)->delete();
+        $this->assertInstanceOf(FilamentUser::class, $user);
+
+        $this->assertFalse($user->canAccessPanel(Filament::getPanel($role)));
+        $this->assertTrue($user->exists);
+    }
+
+    public function test_mutated_principal_id_cannot_impersonate_an_admin_account(): void
+    {
+        $kader = $this->account('kader', true);
+        $admin = $this->account('admin', true);
+        $originalId = $kader->id;
+        $kader->forceFill(['id' => $admin->id]);
+        $this->assertInstanceOf(FilamentUser::class, $kader);
+
+        $this->assertFalse($kader->canAccessPanel(Filament::getPanel('admin')));
+        $this->assertDatabaseHas('users', ['id' => $originalId, 'role' => 'kader']);
+    }
+
+    public function test_in_memory_kader_identity_does_not_grant_kader_access_to_admin(): void
+    {
+        $admin = $this->account('admin', true);
+        $kader = $this->account('kader', true);
+        $admin->forceFill(['role' => 'kader', 'kader_id' => $kader->kader_id]);
+        $this->assertInstanceOf(FilamentUser::class, $admin);
+
+        $this->assertFalse($admin->canAccessPanel(Filament::getPanel('kader')));
+        $this->assertSame('admin', $admin->fresh()->role);
+    }
+
+    public function test_admin_remains_allowed_when_kader_flag_is_off(): void
+    {
+        $admin = $this->account('admin', true);
+        config(['balai.kader_panel_enabled' => false]);
+
+        $this->actingAs($admin, 'web')->get('/admin')->assertOk();
+    }
+
+    #[DataProvider('invalidFlags')]
+    public function test_kader_panel_flag_requires_boolean_true(mixed $flag): void
+    {
+        $kader = $this->account('kader', true);
+        config(['balai.kader_panel_enabled' => $flag]);
+        $this->assertInstanceOf(FilamentUser::class, $kader);
+
+        $this->assertFalse($kader->canAccessPanel(Filament::getPanel('kader')));
+    }
+
+    /** @return array<string, array{mixed}> */
+    public static function invalidFlags(): array
+    {
+        return ['string true' => ['true'], 'integer one' => [1], 'null' => [null]];
+    }
+
+    /** @return array<string, array{string}> */
+    public static function roles(): array
+    {
+        return ['admin' => ['admin'], 'kader' => ['kader']];
+    }
+
+    private function dashboardSnapshot(string $path): string
+    {
+        $response = $this->get($path)->assertOk();
         preg_match_all('/wire:snapshot="([^"]+)"/', $response->getContent(), $matches);
         $this->assertNotEmpty($matches[1]);
         $snapshot = html_entity_decode($matches[1][0], ENT_QUOTES | ENT_HTML5, 'UTF-8');
         $state = json_decode($snapshot, true, flags: JSON_THROW_ON_ERROR);
-        $this->assertSame('admin', trim($state['memo']['path'], '/'));
-        DB::table('users')->where('id', $user->id)->update(['status_aktif' => false]);
+        $this->assertSame(trim($path, '/'), trim($state['memo']['path'], '/'));
 
-        $this->postJson(Livewire::getUpdateUri(), ['components' => [[
+        return $snapshot;
+    }
+
+    private function refreshSnapshot(string $snapshot): TestResponse
+    {
+        return $this->postJson(Livewire::getUpdateUri(), ['components' => [[
             'snapshot' => $snapshot, 'updates' => [], 'calls' => [['method' => '$refresh', 'params' => []]],
-        ]]], ['X-Livewire' => 'true'])->assertForbidden();
-
-        $this->assertFalse($user->fresh()->status_aktif);
+        ]]], ['X-Livewire' => 'true']);
     }
 
     private function account(string $role, bool $active): User

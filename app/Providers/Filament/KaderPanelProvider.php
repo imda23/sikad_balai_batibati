@@ -34,6 +34,7 @@ class KaderPanelProvider extends PanelProvider
         return $panel
             ->id('kader')
             ->path('kader')
+            ->authGuard('web')
             ->login()
             ->colors([
                 'primary' => Color::Amber,
@@ -59,6 +60,6 @@ class KaderPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
-            ]);
+            ], isPersistent: true);
     }
 }
