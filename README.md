@@ -174,3 +174,7 @@ CI implementasi F1-03 cd3764e: [run 43222322667](https://github.com/imda23/sikad
 User kini memeriksa role/status/identitas akun dari DB terkini melalui canAccessPanel. Akses silang/nonaktif/flag mati ditolak pada HTTP dan Livewire; akun sah tetap diterima. Guard web bersama dan pemeriksaan persistent dipertahankan. Suite setelah Pint **254 passed/1401 assertions**. [Hasil aktual dan batas](docs/evidence/F1-04-final-review.md). Status ini menggantikan catatan red sebelum implementasi; checkpoint akhir disetujui pengguna pada 13 November 2026 melalui jawaban "lanjut" atas pertanyaan persetujuan hasil dan checkbox F1-04 dicentang. Policies, forced change dan login username tetap tugas berikutnya.
 
 CI implementasi F1-04 8dce214: [run 43292240727](https://github.com/imda23/sikad_balai_batibati/actions/runs/43292240727) seluruh job success. Hasil disetujui pengguna untuk Done pada 13 November 2026.
+
+## F1-05: checkpoint Policies/Gates
+
+[Rancangan r1 dan bukti negatif](docs/evidence/F1-05-policy-checkpoint.md) tersedia. Tes awal 42 failed, 2 passed/131 assertions membuktikan policy belum terdaftar dan fallback helper Filament dapat mengizinkan operasi tanpa policy. Belum menambah Resource/endpoint bisnis atau mengubah otorisasi; F1-05 menunggu review rancangan sebelum implementasi. F1-04 sudah selesai.

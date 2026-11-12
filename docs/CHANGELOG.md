@@ -536,3 +536,7 @@ Bukti CI F1-04: implementasi 8dce214 di-push; [run 43292240727](https://github.c
 ### F1-04 - Persetujuan akhir dan penyelesaian
 
 13 November 2026: pengguna menjawab "lanjut" langsung atas pertanyaan persetujuan hasil akhir F1-04. Dicatat sebagai persetujuan menutup tugas dan melanjutkan tahap berikutnya, melengkapi persetujuan rancangan r1. [Bukti hasil akhir](evidence/F1-04-final-review.md) merujuk implementasi 8dce214, suite 254 passed/1401 assertions dan CI run 43292240727 seluruh job success. Checkbox F1-04 dicentang; dokumentasi diselaraskan tanpa perubahan kode atau pengujian ulang. Tidak menutup F1-05 dan tugas keamanan berikutnya atau gerbang G0.
+
+### F1-05 - Rancangan r1 dan bukti negatif Policies/Gates
+
+13 November 2026: branch fase/F1-05-policies dibuat sesudah F1-04 disetujui dan dicentang. [Rancangan r1](evidence/F1-05-policy-checkpoint.md) mengusulkan registry 14 model, default-deny Gate/policies, batas read-only dan ownership scopes. Tes awal 42 failed, 2 passed/131 assertions membuktikan registry/izin belum tersedia dan fallback Filament dapat memberi allowed pada operasi terlarang. Belum mengubah kode produk, membuat Resource/endpoint bisnis atau menerapkan otorisasi; checkpoint pra-implementasi manusia masih menunggu. Semua fixture sintetis.
