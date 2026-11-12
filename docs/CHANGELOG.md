@@ -508,3 +508,7 @@ Commit a18748a berhasil di-push; [run 43166518872](https://github.com/imda23/sik
 ### F1-02 - Persetujuan manusia akhir dan penyelesaian
 
 12 November 2026: pengguna percakapan proyek menyatakan "Ya saya setujui" setelah penjelasan hasil dan konsekuensi persetujuan. Dicatat sebagai checkpoint akhir kode/tes/hasil aktual serta penutupan temuan untuk implementasi b496185, melengkapi persetujuan rancangan r1. [Bukti review akhir](evidence/F1-02-final-review.md): suite setelah Pint 132 passed/843 assertions dan CI run 43208662679 seluruh job success. Checkbox F1-02 dicentang; README, testing dan catatan checkpoint diselaraskan. Pembaruan ini hanya dokumentasi, tanpa pengujian ulang aplikasi. Persetujuan terbatas pada F1-02, tidak menutup F1-03 dan tugas keamanan lain atau gerbang G0.
+
+### F1-03 - Rancangan r1 dan bukti negatif identitas
+
+12 November 2026: branch fase/F1-03-constraints-validation dibuat dari F1-02 yang disetujui. Ditambahkan CoreIdentifierConstraintTest: setelah Pint 20 failed, 4 passed/98 assertions pada MySQL testing sintetis. [Rancangan r1](evidence/F1-03-identifier-checkpoint.md) mengusulkan helper normalisasi/validator bersama dan CHECK tambahan, mempertahankan FK/generated aktif yang ada. Checkpoint manusia sebelum implementasi identitas akun masih menunggu; F1-03 tetap terbuka. Tidak mengubah kode produk, PRD/skema, dependency, akun operasional atau data nyata.

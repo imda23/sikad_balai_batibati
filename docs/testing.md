@@ -453,3 +453,7 @@ WilayahReferenceTest memakai LazilyRefreshDatabase dengan guard environment/DB a
 ### F1-02 seluruh schema: hasil sesudah persetujuan pra-implementasi
 
 Checkpoint r1 disetujui pengguna. UserAuditSchemaTest memverifikasi schema aktual, raw INSERT/UPDATE role/kader invalid, relasi/JSON/nullable aktor, instance audit normal/quiet/counter, no-op default seeder, guard konversi akun lama dan epoch timestamp WITA. Delapan bypass counter direproduksi 8 failed/48 assertions lalu green 8 passed/56 assertions. Setelah Pint suite penuh **132 passed/843 assertions**, exit 0 (56.38s). [Bukti dan checkpoint akhir yang disetujui](evidence/F1-02-final-review.md). Hasil ini menggantikan status suite red sebelumnya; bukan penutupan service/policy/SQL audit protection atau keseluruhan T-63.
+
+### F1-03 checkpoint identitas sebelum implementasi
+
+CoreIdentifierConstraintTest menguji raw INSERT/UPDATE username dan UPDATE NIK/NIP/kode SIGA pada MySQL testing sintetis. Setelah Pint 20 failed, 4 passed/98 assertions, exit 1 (15.64s); kegagalan membuktikan constraint format belum tersedia, bukan dianggap PASS. [Rancangan, expected result dan checkpoint](evidence/F1-03-identifier-checkpoint.md). Implementasi helper/constraint tambahan belum dimulai; seluruh T-54/T-63 belum ditutup.

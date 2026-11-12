@@ -154,3 +154,7 @@ Selain empat tabel referensi, delapan model/migration/factory domain dan fixture
 ## F1-02 selesai: checkpoint akhir disetujui
 
 Seluruh 14 struktur inti dan relasi kini tersedia, termasuk penyesuaian users serta model audit append-only pada jalur instance. Seeder default tidak membuat akun; fixture lokal/testing terpisah. Koneksi MySQL memakai DB_TIMEZONE=+08:00 bersama APP_TIMEZONE=Asia/Makassar; ubah keduanya secara konsisten dan bangun ulang cache saat deployment bila konfigurasi berubah. Suite setelah Pint **132 passed/843 assertions**. [Hasil aktual](docs/evidence/F1-02-final-review.md). Pengguna menyetujui hasil aktual pada 12 November 2026 melalui jawaban "Ya saya setujui"; kedua checkpoint manusia terpenuhi dan checkbox F1-02 dicentang. Status ini menggantikan catatan progres parsial sebelumnya. Tidak ada akun/data nyata atau impor nasional; otorisasi/login/SQL audit hardening tetap task berikutnya.
+
+## F1-03: checkpoint rancangan identitas
+
+[Rancangan r1 dan tes negatif](docs/evidence/F1-03-identifier-checkpoint.md) tersedia. Setelah Pint tes terarah: 20 failed, 4 passed/98 assertions pada MySQL testing sintetis; constraint format tambahan belum diimplementasikan. F1-03 menunggu review rancangan sebelum implementasi identitas akun sesuai AGENTS.md. F1-02 tetap selesai.
