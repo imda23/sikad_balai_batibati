@@ -134,3 +134,7 @@ Pengguna mengonfirmasi seluruh 14 desa Kecamatan Bati-Bati, Kabupaten Tanah Laut
 ## Zona waktu F0-12
 
 WITA/Asia/Makassar dikonfirmasi pengguna. APP_TIMEZONE dibaca config/app.php dengan default Asia/Makassar. Gunakan App\BalaiDate dengan DateTimeZone dari config('app.timezone') untuk today() dan dayBefore(tanggal H). [Contoh dan hasil tes](docs/evidence/F0-12-timezone.md). Suite setelah Pint: 18 passed/43 assertions. F0-09 masih menunggu hosting, F0-11 masih menunggu bukti permintaan; fase F0 belum selesai.
+
+## Review pra-migration F1-01
+
+[Peta 14 tabel dan kandidat dataset](docs/evidence/F1-01-schema-review.md) tersedia untuk ditinjau. Perbedaan metadata versi README/SQL sumber dicatat, belum diputuskan; pilihan fisik FK masih rancangan dan belum diuji enforcement. F1-01 belum selesai, F1-02 belum dimulai. Tidak ada migration, impor atau implementasi keamanan pada tahap review.

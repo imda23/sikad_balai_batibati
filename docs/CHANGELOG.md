@@ -484,3 +484,7 @@ Commit a18748a berhasil di-push; [run 43166518872](https://github.com/imda23/sik
 ### F0-12 - WITA dan helper tanggal
 
 12 November 2026: pengguna mengonfirmasi WITA (Asia/Makassar). APP_TIMEZONE/default konfigurasi dan helper App\BalaiDate ditambahkan, memakai DateTimeImmutable dan DateTimeZone tanpa dependency baru. Hari ini dikonversi dari instant ke zona Balai; H-1 dihitung dari tanggal H, menolak input DATE invalid. Red 10 gagal; green terarah 10 passed/12 assertions; setelah Pint suite 18 passed/43 assertions. F0-12 selesai. Tidak mengubah data/timestamp lama, PRD atau skema; F0-09/F0-11 dan exit F0 belum selesai.
+
+### F1-01 - Review skema dan kandidat sumber wilayah
+
+12 November 2026: peta 14 tabel, dependensi migration baru, rancangan FK VARCHAR(20)/ascii/ascii_bin, candidate key composite dan generated aktif disusun tanpa mengubah PRD/schema_database.md. Snapshot komunitas c2eff0881e3c75b8822f8c84ea9d23affc11aadb diperiksa beserta MIT/checksum. README menyebut 2430/2025, header SQL pada SHA sama 2138/2025; belum dipilih sebagai versi resmi/final. Pemeriksaan pola 91.599 tuple: 0 duplikat, 0 format invalid, 0 induk hilang; 14 desa Bati-Bati tersedia. Boost mengonfirmasi scaffold/MySQL 8.0.30/REPEATABLE-READ dan collation yang tersedia, tanpa membaca record akun/PII. Tidak menjalankan migration/SQL sumber/PHPUnit atau implementasi kritis. [Bukti dan rencana](evidence/F1-01-schema-review.md). F1-01 tetap terbuka; pemilihan snapshot dan pembuktian constraint/checkpoint manusia belum lengkap.
