@@ -480,3 +480,7 @@ Commit a18748a berhasil di-push; [run 43166518872](https://github.com/imda23/sik
 ### F0-11 - Draf permintaan berita acara disiapkan
 
 12 November 2026: draf pesan pengantar dan petunjuk pencatatan bukti pengiriman ditambahkan ke persetujuan_balai_template.md. Draf mengacu PRD v0.8 dan cakupan seluruh 14 desa yang sudah dikonfirmasi pengguna; keputusan K-08/K-10/K-11 dan identitas penanggung jawab tidak diisi. Belum ada bukti pengiriman; F0-11 tetap belum selesai dan G0 belum terpenuhi. Tidak mengirim pesan kepada pihak lain atau memproses data pribadi. Perubahan dokumentasi saja; tes aplikasi tidak dijalankan.
+
+### F0-12 - WITA dan helper tanggal
+
+12 November 2026: pengguna mengonfirmasi WITA (Asia/Makassar). APP_TIMEZONE/default konfigurasi dan helper App\BalaiDate ditambahkan, memakai DateTimeImmutable dan DateTimeZone tanpa dependency baru. Hari ini dikonversi dari instant ke zona Balai; H-1 dihitung dari tanggal H, menolak input DATE invalid. Red 10 gagal; green terarah 10 passed/12 assertions; setelah Pint suite 18 passed/43 assertions. F0-12 selesai. Tidak mengubah data/timestamp lama, PRD atau skema; F0-09/F0-11 dan exit F0 belum selesai.

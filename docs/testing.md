@@ -429,3 +429,7 @@ Tes fondasi yang sudah ada dijalankan ulang tanpa duplikasi: `php artisan test -
 ### Konfigurasi wilayah F0-10
 
 BalaiConfigurationTest membuktikan kode operasional string 63.01.05 dan override environment sintetis 00.00.00. Red: 2 failed/2 assertions; green terarah: 2 passed/2 assertions. Setelah Pint, php artisan test --compact: 8 passed/31 assertions, exit 0. [Bukti](evidence/F0-10-wilayah.md). Tidak menggantikan constraint/otorisasi batas wilayah pada tugas domain.
+
+### Fondasi tanggal K-10/F0-12
+
+Unit BalaiDateTest dan feature BalaiTimezoneTest: sebelum implementasi 10 failed/4 assertions (metode helper belum ada, konfigurasi UTC); sesudahnya 10 passed/12 assertions. Setelah Pint, suite penuh 18 passed/43 assertions, exit 0. Zona WITA dikonfirmasi pengguna; kasus tengah malam, pergantian tahun, tahun kabisat dan input DATE invalid diuji dengan instant eksplisit yang deterministik. [Bukti](evidence/F0-12-timezone.md). Ini bukti fondasi helper, bukan kelulusan T-37/T-50/T-51 pada transaksi/API/Livewire/impor.

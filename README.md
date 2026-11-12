@@ -130,3 +130,7 @@ Pada 12 November 2026, `php artisan test --compact tests/Feature/PanelFoundation
 ## Wilayah operasional F0-10
 
 Pengguna mengonfirmasi seluruh 14 desa Kecamatan Bati-Bati, Kabupaten Tanah Laut, Kalimantan Selatan. BALAI_KECAMATAN_KODE=63.01.05 tersedia pada template environment dan default config/balai.php; gunakan config('balai.kecamatan_kode') dalam aplikasi. [Daftar dan bukti](docs/evidence/F0-10-wilayah.md). Suite setelah perubahan: 8 passed/31 assertions. F0-09 tetap menunggu pemilihan hosting; F0-11/F0-12 belum selesai. Daftar wilayah belum diimpor dan versi dataset tetap diperiksa pada F1-01.
+
+## Zona waktu F0-12
+
+WITA/Asia/Makassar dikonfirmasi pengguna. APP_TIMEZONE dibaca config/app.php dengan default Asia/Makassar. Gunakan App\BalaiDate dengan DateTimeZone dari config('app.timezone') untuk today() dan dayBefore(tanggal H). [Contoh dan hasil tes](docs/evidence/F0-12-timezone.md). Suite setelah Pint: 18 passed/43 assertions. F0-09 masih menunggu hosting, F0-11 masih menunggu bukti permintaan; fase F0 belum selesai.
