@@ -28,4 +28,10 @@ class KabupatenKota extends Model
     {
         return $this->hasMany(Kecamatan::class, 'kabupaten_kota_kode', 'kode');
     }
+
+    /** @return HasMany<Kader, $this> */
+    public function kaderDomisili(): HasMany
+    {
+        return $this->hasMany(Kader::class, 'kabupaten_kota_domisili_kode', 'kode');
+    }
 }

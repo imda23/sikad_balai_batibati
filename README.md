@@ -146,3 +146,7 @@ Pengguna menyetujui snapshot wilayah c2eff088 khusus prototipe dengan perbedaan 
 ## F1-02 parsial: empat tabel referensi
 
 Migration, model ber-key string, factory dan relasi provinsi sampai desa/kelurahan tersedia. Semua kode PK/FK VARCHAR(20)/ascii_bin, nama utf8mb4_unicode_ci, InnoDB. Model tidak memfilter referensi nasional ke kecamatan operasional. WilayahSintetisSeeder hanya local/testing dan tidak dipanggil seeder default; bukan importer nasional. Tes terarah 20 passed/168 assertions; suite setelah Pint 47 passed/271 assertions. [Bukti dan batas](docs/evidence/F1-02-wilayah-reference.md). LazilyRefreshDatabase mereset hanya DB testing setelah guard; jangan mengarahkannya ke database lain. Development belum dimigrasikan, dataset belum diimpor, F1-02 keseluruhan belum selesai.
+
+## F1-02: progres menuju seluruh skema inti
+
+Selain empat tabel referensi, delapan model/migration/factory domain dan fixture seeder lokal/testing sudah tersedia. CoreDomainSchemaTest: 51 passed/323 assertions. Suite penuh terakhir: 98 passed, 6 failed/618 assertions (exit 1); enam tes red merupakan [checkpoint users/audit yang menunggu review manusia](docs/evidence/F1-02-core-checkpoint.md). [Bukti lengkap](docs/evidence/F1-02-core-progress.md). F1-02 belum selesai/checkbox belum dicentang. users dan audit belum diimplementasikan; tidak ada akun/data nyata, impor nasional atau deployment.

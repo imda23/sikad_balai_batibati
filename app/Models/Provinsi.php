@@ -21,4 +21,10 @@ class Provinsi extends Model
     {
         return $this->hasMany(KabupatenKota::class, 'provinsi_kode', 'kode');
     }
+
+    /** @return HasMany<Kader, $this> */
+    public function kaderDomisili(): HasMany
+    {
+        return $this->hasMany(Kader::class, 'provinsi_domisili_kode', 'kode');
+    }
 }

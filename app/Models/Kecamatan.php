@@ -28,4 +28,10 @@ class Kecamatan extends Model
     {
         return $this->hasMany(DesaKelurahan::class, 'kecamatan_kode', 'kode');
     }
+
+    /** @return HasMany<Kader, $this> */
+    public function kaderDomisili(): HasMany
+    {
+        return $this->hasMany(Kader::class, 'kecamatan_domisili_kode', 'kode');
+    }
 }

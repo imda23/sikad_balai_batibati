@@ -445,3 +445,7 @@ MySqlSchemaCompatibilityTest memakai probe sintetis InnoDB pada database _testin
 ### F1-02 kelompok referensi wilayah
 
 WilayahReferenceTest memakai LazilyRefreshDatabase dengan guard environment/DB aktual sebelum reset. Red fondasi 15 failed/61 assertions; green awal 15 passed/117 assertions. Setelah perbaikan cakupan review: 20 passed/168 assertions; suite setelah Pint 47 passed/271 assertions, exit 0. [Bukti](evidence/F1-02-wilayah-reference.md). Mencakup chain Eloquent, string key, FK INSERT/UPDATE, parent DELETE/UPDATE, keunikan, metadata nama/kode/engine dan guard seeder sintetis. Bukan uji endpoint/otorisasi atau seluruh F1-02/F1-03.
+
+### F1-02 sisa domain dan checkpoint users/audit
+
+[Progres lokal](evidence/F1-02-core-progress.md): CoreDomainSchemaTest 51 passed/323 assertions; setelah Pint suite penuh 98 passed, 6 failed (618 assertions), exit 1. Enam kegagalan berada di CoreSchemaCheckpointTest, bukti perilaku belum diimplementasikan untuk checkpoint manusia users/audit; bukan diabaikan atau dilaporkan PASS. Model/migration independen berjumlah 12 tabel dengan referensi sebelumnya; penyesuaian users dan audit menunggu review r1. Tidak ada klaim constraint lengkap F1-03, locking/otorisasi/audit-redaction atau kelulusan T-63 dari probe praimplementasi.
