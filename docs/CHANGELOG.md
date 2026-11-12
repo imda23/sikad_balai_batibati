@@ -476,3 +476,7 @@ Commit a18748a berhasil di-push; [run 43166518872](https://github.com/imda23/sik
 ### F0-10 - Cakupan seluruh 14 desa dikonfirmasi
 
 12 November 2026: pengguna mengonfirmasi seluruh 14 desa Kecamatan Bati-Bati. Kode 63.01.05 ditetapkan melalui config/balai.php dan BALAI_KECAMATAN_KODE pada template environment; tidak menimpa environment aktual. PHPUnit red 2 gagal, green 2 passed/2 assertions; setelah Pint suite 8 passed/31 assertions. F0-10 selesai. Pemilihan versi dataset/FK tetap F1-01 dan impor F2; G0 belum terpenuhi. Tidak mengubah PRD/skema, dependency atau data pribadi.
+
+### F0-11 - Draf permintaan berita acara disiapkan
+
+12 November 2026: draf pesan pengantar dan petunjuk pencatatan bukti pengiriman ditambahkan ke persetujuan_balai_template.md. Draf mengacu PRD v0.8 dan cakupan seluruh 14 desa yang sudah dikonfirmasi pengguna; keputusan K-08/K-10/K-11 dan identitas penanggung jawab tidak diisi. Belum ada bukti pengiriman; F0-11 tetap belum selesai dan G0 belum terpenuhi. Tidak mengirim pesan kepada pihak lain atau memproses data pribadi. Perubahan dokumentasi saja; tes aplikasi tidak dijalankan.
