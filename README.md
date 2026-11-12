@@ -1,6 +1,8 @@
 # Sistem Informasi Balai Penyuluhan KB Kecamatan
 
-**Versi dokumen:** 0.8 | **Status:** scaffold Laravel dan Filament tersedia; F0-01 sampai F0-06 selesai pada 12 November 2026; fase F0 belum lulus. Belum siap produksi.
+Status terkini F0-07: selesai; run 43166518872 pada a18748a berhasil untuk seluruh job. Catatan kegagalan/pending di bawah adalah riwayat sebelum perbaikan.
+
+**Versi dokumen:** 0.8 | **Status:** scaffold Laravel dan Filament tersedia; F0-01 sampai F0-07 selesai pada 12 November 2026; fase F0 belum lulus. Belum siap produksi.
 
 ## Ringkasan
 Aplikasi internal satu Balai, dua role (Admin/Kader), mengelola wilayah, PLKB, Kader, penugasan, kelompok BKB/BKR/BKL/UPPKA/PIK-R, Dallap Register read-only, dashboard dan audit. Bukan integrasi SIGA nasional.
@@ -116,3 +118,7 @@ Aturan .gitignore melindungi variasi .env lokal, credential/key, CSV/TSV/spreads
 
 ## Urutan vibe coding (baseline v0.8)
 Mulai dari `docs/PRD.md` §15 dan `docs/tasks.md` F0. Kerjakan tugas kecil berurutan, tulis tes negatif lebih dulu untuk area kritis, jalankan tests, dokumentasikan bukti dan tandai checklist sesudah lulus. Jangan memasukkan data pribadi nyata saat prototipe. Demo ke Balai pada DG-1..DG-4 untuk memvalidasi aturan baseline.
+
+## Pembaruan verifikasi F0-07
+
+[Run terbaru](https://github.com/imda23/sikad_balai_batibati/actions/runs/43166518872) pada a18748a completed/success: PHP formatting, PHPUnit and assets, Composer audit semuanya success. Perbaikan baseline KADER_PANEL_ENABLED di phpunit.xml telah melalui reproduksi red/green dan suite lokal 6 passed/29 assertions. Akses GitHub sudah kembali berfungsi, commit fix berhasil di-push. Ini menggantikan status pending diagnosis/run pada catatan sebelumnya. F0-07 selesai; fase F0 keseluruhan belum selesai. Dependabot menunggu konfigurasi di default branch; tidak ada merge main.

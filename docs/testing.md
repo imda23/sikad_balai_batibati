@@ -417,3 +417,7 @@ Belum ada commit/push/run GitHub, sehingga F0-07 tetap belum selesai dan T-42/T-
 ### Hasil CI pertama setelah push F0-07
 
 Tujuh commit F0-01 sampai F0-07 sudah di-push ke fase/F0-07-ci. [Run 43147099320](https://github.com/imda23/sikad_balai_batibati/actions/runs/43147099320), commit ddef531: PHP formatting success, Composer audit success, PHPUnit and assets failure pada langkah Run PHPUnit. Hasil lokal 6 tes/29 assertion tidak dipakai untuk meluluskan CI. Log pengguna kemudian menunjukkan dua kegagalan panel Kader. Penyebab direproduksi dengan KADER_PANEL_ENABLED=false di file environment: Dotenv memuat ulang nilai file ketika refreshApplication. Baseline server variable PHPUnit mencegah penimpaan override tes. Tes panel 3 passed/21 assertions dan suite 6 passed/29 assertions dengan fixture environment yang sama; run hosted setelah fix masih pending. T-42 memiliki bukti job audit berhasil pada run ini, tetapi keseluruhan F0-07/T-77 belum lulus. Tidak melemahkan tes atau menebak perbaikan. [Bukti rinci](evidence/F0-07-ci.md).
+
+### Hasil CI setelah perbaikan flag PHPUnit
+
+[Run 43166518872](https://github.com/imda23/sikad_balai_batibati/actions/runs/43166518872), commit a18748a4147adda566233195e427837f0e1e3539: completed/success. Job PHP formatting (131009555451), Composer audit (131009555812), PHPUnit and assets (131009555837) seluruhnya success. Hasil ini menggantikan status pending F0-07 sebelumnya. Bukti hosted membuktikan workflow tugas ini, bukan kelulusan seluruh matriks T-77 atau fitur keamanan F1.

@@ -452,3 +452,7 @@ Pindah ke Filament 5 dua panel; catatan Filament ditambahkan ke dokumen pendukun
 ### F0-07 - Perbaikan baseline environment tes panel
 
 Log pengguna memungkinkan reproduksi dua kegagalan hosted. Dotenv memuat ulang flag false dari file environment saat refreshApplication; phpunit.xml kini menetapkan baseline server KADER_PANEL_ENABLED=false force=true sebelum bootstrap awal. Provider/assertion/dependency tetap. Red: dua tes panel gagal; green: 3 tes/21 assertions, suite 6 passed/29 assertions pada file environment yang sama. Environment lokal dipulihkan; CI hosted setelah fix belum terbukti dan F0-07 tetap pending. Lihat docs/evidence/F0-07-ci.md.
+
+### F0-07 - CI hosted lulus setelah perbaikan
+
+Commit a18748a berhasil di-push; [run 43166518872](https://github.com/imda23/sikad_balai_batibati/actions/runs/43166518872) completed/success untuk formatter, PHPUnit/assets dan Composer audit. Autentikasi GitHub pulih. F0-07 ditandai selesai dengan bukti hosted; fase F0 keseluruhan masih berjalan. Dependabot belum diaktifkan di default branch dan tidak ada merge main. Status pending pada catatan sebelumnya dipertahankan sebagai riwayat.
