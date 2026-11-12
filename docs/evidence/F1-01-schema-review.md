@@ -7,7 +7,7 @@
 **Tech Stack:** Laravel 13.39.0, Filament 5.11.1, Livewire 4.4.8, PHP 8.5.11, MySQL 8.0.30, PHPUnit 12.5.43.
 **Spec:** docs/PRD.md, docs/schema_database.md, docs/architecture.md, docs/security.md, docs/testing.md dan AGENTS.md.
 
-Tanggal pemeriksaan: 12 November 2026. Status: review/rancangan tersedia; F1-01 belum selesai. Pemilihan dataset dan pembuktian constraint fisik masih terbuka. Tidak mengubah PRD/skema, migration, model, akun atau database.
+Tanggal pemeriksaan: 12 November 2026. Status terkini: review F1-01 selesai setelah keputusan snapshot prototipe dan tes kompatibilitas MySQL. Bagian pemeriksaan awal/risiko di bawah dipertahankan sebagai riwayat. Belum membuat migration/model/domain atau akun; tabel probe sementara hanya pada database testing.
 
 ## Global constraints
 
@@ -120,7 +120,7 @@ Tes tambahan wajib: ForeignKeyConstraintTest menolak hapus induk bersejarah dan 
 
 ## Langkah eksekusi berikutnya (belum dijalankan)
 
-- [ ] Putuskan snapshot dataset dengan rujukan versi yang jujur; catat keputusan di CHANGELOG. Jangan finalkan importer/migration dari master yang bergerak.
+- [x] Putuskan snapshot dataset dengan rujukan versi yang jujur; catat keputusan di CHANGELOG. Jangan finalkan importer/migration dari master yang bergerak.
 - [ ] Siapkan tes negatif constraint MySQL dalam tests/Feature/ForeignKeyConstraintTest.php, KelompokHierarchyConstraintTest.php, AssignmentActiveConstraintTest.php, IdentifierConstraintTest.php dan UserRoleConstraintTest.php memakai Artisan --phpunit; fixture sintetis dan DB testing terpisah. Simpan kegagalan yang benar-benar berasal dari perilaku belum diimplementasikan.
 - [ ] Untuk bagian kritis, lengkapi review manusia rancangan/tes/red sesuai AGENTS.md sebelum implementasi; jangan menganggap persetujuan snapshot dataset sebagai checkpoint keamanan.
 - [ ] Uji kompatibilitas DDL minimal composite FK/CHECK/generated di MySQL testing 8.0.30; catat SHOW CREATE TABLE, constraint enforcement dan versi/isolation. Sintaks final/restriksi referensial ditentukan dari hasil, tanpa fallback service-only. Tidak memakai SQLite.
@@ -136,9 +136,30 @@ Pengambilan sumber awal di sandbox gagal WinError 10013; diulang melalui akses j
 
 | Checkpoint | Reviewer/tanggal/revisi/hasil/rujukan |
 |---|---|
-| Pemilihan snapshot dataset | Belum diputuskan |
+| Pemilihan snapshot dataset | Pengguna menyetujui usulan snapshot prototipe melalui percakapan 12 November 2026; lihat keputusan terbaru di bawah |
 | Review manusia area kritis sebelum implementasi | Belum tersedia; bukan ditutup oleh review AI |
 | Bukti negatif constraint MySQL dan perbaikan | Belum dijalankan |
 | Review manusia kode/tes/hasil sebelum Done area kritis | Belum tersedia |
 
-F1-01 tetap terbuka sampai keputusan dataset/FK final dan bukti kompatibilitas yang relevan lengkap. F1-02 belum dimulai.
+Status awal sebelum keputusan pengguna dan tes lanjutan: F1-01 masih terbuka, F1-02 belum dimulai. Status terbaru dijelaskan di bawah.
+
+## Keputusan snapshot prototipe dan bukti kompatibilitas lanjutan
+
+Pengguna menjawab "Ya, saya mengikuti usulan mu" atas usulan menggunakan snapshot c2eff088 untuk pengembangan sementara dengan perbedaan metadata dicatat dan kesesuaian resmi diverifikasi sebelum impor final/operasional. Snapshot dipilih khusus prototipe: c2eff0881e3c75b8822f8c84ea9d23affc11aadb, SQL SHA-256 c4c3396d9380d4edee072af1d9dff83573b574d7cd00a6562cf82e200e954031. Tidak mengklaim nomor keputusan resmi tertentu sudah terverifikasi. F2 harus memakai SHA/checksum tersebut, bukan master bergerak; perubahan sumber memerlukan pemeriksaan/pencatatan ulang.
+
+Keputusan fisik prototipe: seluruh PK/FK kode wilayah VARCHAR(20), ascii/ascii_bin; nama VARCHAR(150), utf8mb4_unicode_ci; ID dan FK ID BIGINT UNSIGNED; domain InnoDB. Selaras panjang kamus data, tanpa mengubah schema_database.md. Candidate key RW(id,desa_kelurahan_kode), RT(id,rw_id) mendahului composite FK kelompok. Aksi FK pada probe memakai default NO ACTION/RESTRICT InnoDB, tanpa cascade atau menonaktifkan foreign_key_checks. Sintaks ini terbukti kompatibel dengan CHECK pada fixture MySQL 8.0.30.
+
+Tes tests/Feature/MySqlSchemaCompatibilityTest.php dibuat dengan Artisan --phpunit. Tabel probe f101_<10 karakter acak>_<suffix> berisi hanya ID/kode/tanggal sintetis, bukan tabel bisnis. SetUp memeriksa environment testing, driver mysql, nama DB berakhiran _testing dan bukan MariaDB sebelum DDL. Callback teardown menghapus hanya lima nama probe milik tes dalam urutan anak ke induk, tanpa menyentuh tabel/domain lain. Tidak memakai RefreshDatabase/migrate:fresh atau membaca data development.
+
+Perintah dan hasil aktual:
+- php artisan test --compact tests/Feature/MySqlSchemaCompatibilityTest.php, fixture tanpa FK/CHECK/UNIQUE: exit 1, **8 failed, 1 passed, 47 assertions**, 18.06s; pesan gagal: database accepted an operation that must be rejected. Ini bukti tes menangkap constraint yang belum dipasang, bukan kegagalan koneksi/skema hilang.
+- Setelah memasang constraint hanya pada fixture tes, perintah sama: exit 0, **9 passed, 60 assertions**, 22.37s.
+- php vendor/laravel/pint/builds/pint --dirty --format agent: exit 0, passed.
+- php artisan test --compact setelah Pint: exit 0, **27 passed, 103 assertions**, 9.34s.
+- git diff --check: exit 0.
+
+Enforcement yang dibuktikan: tiga hierarki valid (Desa saja, Desa+RW, Desa+RW+RT) diterima; RT tanpa RW ditolak MySQL 3819; RW dari Desa lain dan RT dari RW lain ditolak 1452, pada INSERT maupun UPDATE. Sesudah UPDATE ditolak, RW/RT lama tetap. Hapus RW yang memiliki RT ditolak 1451. Generated STORED aktif hanya untuk akhir NULL dan batal NULL: dua aktif ditolak 1062 pada INSERT/UPDATE, beberapa histori/entri batal tetap dapat ada, dan penutupan aktif memungkinkan pengganti. Guard database menyumbang empat assertion per kasus; total assertion bukan jumlah aturan domain.
+
+Ini tes kompatibilitas DDL rancangan, bukan constraint pada 14 tabel migration aplikasi. Raw SQL memakai kolom probe desa_kode untuk fixture ringkas; nama kolom produksi tetap desa_kelurahan_kode. SHOW CREATE TABLE dari migration aplikasi, seluruh generated key per jenis relasi, NIP/username/NIK/normalisasi nomor/alasan bersyarat, constraint users, dan semua tes service/API/Livewire tetap dikerjakan F1-02/F1-03/tugas domain. Uji konkurensi dua koneksi belum dilakukan. Tidak memenuhi T-62/T-63 end-to-end atau checkpoint manusia area kritis.
+
+F1-01 selesai untuk review, pemetaan migration, pemilihan sumber prototipe dan keputusan fisik dengan bukti kompatibilitas dasar. F1-02 belum dimulai. Persetujuan snapshot bukan persetujuan rancangan/hasil implementasi kritis; checkpoint manusia AGENTS.md tetap wajib pada area terkait. Hosting/G0/F0-11 tetap terbuka.

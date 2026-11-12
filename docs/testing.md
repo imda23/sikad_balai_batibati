@@ -437,3 +437,7 @@ Unit BalaiDateTest dan feature BalaiTimezoneTest: sebelum implementasi 10 failed
 ### Review pra-migration F1-01
 
 [Peta dan matriks tes negatif](evidence/F1-01-schema-review.md) mencatat snapshot sumber, checksum, pemetaan kode, dependensi 14 tabel, rancangan charset/collation serta kasus composite FK/CHECK/generated UNIQUE. Inspeksi sumber statis 91.599 tuple tidak menemukan format kode invalid, duplikasi atau induk hilang; bukan bukti impor/akurasi referensi resmi. Metadata MySQL/collation dibaca melalui Boost tanpa DDL/DML. Tidak ada PHPUnit/constraint/concurrency dijalankan dan tidak ada kasus domain dinyatakan PASS. Pilihan snapshot dengan metadata berbeda dan bukti enforcement masih terbuka.
+
+### Kompatibilitas rancangan FK/CHECK/generated F1-01
+
+MySqlSchemaCompatibilityTest memakai probe sintetis InnoDB pada database _testing, nama unik dan cleanup anak-ke-induk. Fixture tanpa constraint menghasilkan 8 failed/1 passed (47 assertions); sesudah FK/CHECK/UNIQUE dipasang, 9 passed/60 assertions. INSERT/UPDATE hierarki salah, penghapusan induk terpakai dan duplikat aktif ditolak; kasus opsional/histori/batal sah diterima. Setelah Pint suite 27 passed/103 assertions. [Bukti dan keputusan snapshot prototipe](evidence/F1-01-schema-review.md). Bukan pengujian constraint 14 tabel aplikasi, concurrency atau kelulusan keseluruhan T-62/T-63.

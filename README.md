@@ -138,3 +138,7 @@ WITA/Asia/Makassar dikonfirmasi pengguna. APP_TIMEZONE dibaca config/app.php den
 ## Review pra-migration F1-01
 
 [Peta 14 tabel dan kandidat dataset](docs/evidence/F1-01-schema-review.md) tersedia untuk ditinjau. Perbedaan metadata versi README/SQL sumber dicatat, belum diputuskan; pilihan fisik FK masih rancangan dan belum diuji enforcement. F1-01 belum selesai, F1-02 belum dimulai. Tidak ada migration, impor atau implementasi keamanan pada tahap review.
+
+## Pembaruan F1-01
+
+Pengguna menyetujui snapshot wilayah c2eff088 khusus prototipe dengan perbedaan metadata versi tercatat. Review/peta migration dan keputusan PK/FK VARCHAR(20)/ascii/ascii_bin selesai. Probe kompatibilitas MySQL 8.0.30 lulus 9 tes/60 assertions; suite setelah Pint 27 passed/103 assertions. [Bukti](docs/evidence/F1-01-schema-review.md). Status ini menggantikan status awal F1-01 pending di atas. Migration inti F1-02 belum dimulai; constraint aplikasi/keamanan tetap membutuhkan tes dan checkpoint terkait.
