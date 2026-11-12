@@ -1,7 +1,7 @@
 # F1-05 - Rancangan r1 dan checkpoint Policies/Gates default-deny
 
 Tanggal: 13 November 2026. Branch: fase/F1-05-policies.
-Status: rancangan dan tes negatif tersedia, belum ada implementasi policies/gates/scopes baru. Menunggu checkpoint manusia sebelum implementasi otorisasi. F1-04 sudah disetujui dan selesai; F1-05 belum selesai.
+Status: rancangan r1 disetujui melalui jawaban "lanjut" pada 13 November 2026. Implementasi dan suite lokal tersedia; [hasil aktual](F1-05-final-review.md) menunggu checkpoint akhir manusia sebelum Done.
 
 ## Sumber dan masalah yang dibuktikan
 
@@ -76,7 +76,25 @@ Tes izin hanya membaca hasil allowed/denied; tidak mengeksekusi update/delete pa
 
 | Checkpoint | Reviewer/tanggal/revisi | Hasil | Bukti |
 |---|---|---|---|
-| Sebelum implementasi Policies/Gates/ownership | Menunggu pengguna / 13 November 2026 / r1 | Belum disetujui | Rancangan dan bukti red pada dokumen ini |
-| Sebelum Done F1-05 | Belum tersedia | Belum direview | Kode/tes/hasil actual akan disiapkan sesudah implementasi |
+| Sebelum implementasi Policies/Gates/ownership | Pengguna percakapan proyek / 13 November 2026 / r1 | Disetujui melalui jawaban "lanjut" atas pertanyaan persetujuan rancangan | Rancangan dan bukti red pada dokumen ini |
+| Sebelum Done F1-05 | Menunggu pengguna / implementasi 13 November 2026 | Belum disetujui untuk Done | [Kode, tes, hasil aktual dan penutupan temuan](F1-05-final-review.md) |
 
 AGENTS.md: "Tanpa checkpoint terkait, jangan mulai implementasi kritis atau menandai tugas selesai; lanjutkan pekerjaan independen yang sudah diizinkan." Persetujuan hasil F1-04 tidak otomatis menyetujui rancangan F1-05. Semua data tetap sintetis; G0 belum ditutup.
+
+## Rencana eksekusi r1 setelah persetujuan
+
+Spec: rancangan dan matriks pada dokumen ini. Implementasi inline pada fase/F1-05-policies. Tidak mengubah dependency, schema, Resource atau endpoint bisnis.
+
+- [x] Langkah 1: PolicyOwnershipTest untuk matriks role/ownership/scopes/record stale dan dependensi delete; jalankan red sebelum isi perilaku baru.
+- [x] Langkah 2: AccountAuthorization membaca konteks DB terkini tanpa cache positif. Enam policy memakai default deny dan berbagi kelas hanya untuk hak yang sama: DenyPolicy, ReadOnlyAdminPolicy, AdminMaintenancePolicy, KaderPolicy, HistoryPolicy, UserPolicy. AppServiceProvider mendaftarkan 14 model dan Gate before penolakan missing policy/method/unknown ability, tanpa wildcard Admin. Tiga named scope visibleTo diterapkan sesuai matriks.
+- [ ] Langkah 3: tes sempit, Pint, suite penuh, review kode/temuan, commit/push dan bukti CI; persiapkan hasil aktual untuk checkpoint akhir manusia sebelum Done.
+
+Review focus: nullable guest pada Gate before, callable method saja, actor/target dengan ID/ownership berubah di memori, original key dan query DB terkini, tidak ada cache izin positif, query ownership tidak membuka semua data untuk akun invalid, dependensi riwayat batal/nonaktif, batas Admin terhadap audit/referensi/akun Admin lain. Tidak ada perubahan material pada rancangan r1.
+
+Ledger awal: persetujuan pengguna "lanjut" dicatat sebelum isi implementasi. Red sebelumnya bersama panel 42 failed, 46 passed/407 assertions. Skeleton helper/policies/test dibuat melalui Artisan.
+
+Ledger implementasi awal: PolicyOwnershipTest sebelum isi helper/policies/scopes 38 failed/145 assertions, exit 2, 20.35s (scope belum tersedia, policy stub belum memberi perilaku). Sesudah implementasi bersama PolicyFoundationCheckpointTest: 82 passed/365 assertions, exit 0, 35.32s. Fixture RW dengan kelompok diperbaiki agar tanpa RT, supaya kasus tersebut menguji dependensi kelompok secara mandiri. canAccessPanel F1-04 tidak diubah. Semua callback query diberi tipe Builder.
+
+Ledger temuan review: suite awal 336 passed/1766 assertions (98.29s) belum mencakup named Gate fallback. Reviewer menemukan helper Filament tidak menjalankan callback Gate ketika before mengembalikan NULL. Direproduksi dengan tes baru: 8 failed, 2 passed/52 assertions, exit 1, 16.53s. Perbaikan mempertahankan prioritas policy yang callable; jika hanya named Gate terdaftar, callback publik dari Gate::abilities dijalankan dan hasil bool/Response dikembalikan eksplisit, NULL/non-true ditolak. Tidak memanggil Gate::inspect secara rekursif dari before. API/urutan callback diverifikasi pada source Laravel terpasang.
+
+Ledger penutupan review: named Gate fallback diperbaiki; tes reproduksi 10 passed/52 assertions, exit 0, 13.98s. Pint terakhir result passed, exit 0. Suite penuh sesudah perbaikan dan formatter 346 passed/1818 assertions, exit 0, 82.39s. Tidak ada temuan F1-05 yang ditunda; review AI bukan pengganti checkpoint manusia. CI dicatat setelah run implementasi.

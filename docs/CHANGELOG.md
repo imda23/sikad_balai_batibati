@@ -540,3 +540,7 @@ Bukti CI F1-04: implementasi 8dce214 di-push; [run 43292240727](https://github.c
 ### F1-05 - Rancangan r1 dan bukti negatif Policies/Gates
 
 13 November 2026: branch fase/F1-05-policies dibuat sesudah F1-04 disetujui dan dicentang. [Rancangan r1](evidence/F1-05-policy-checkpoint.md) mengusulkan registry 14 model, default-deny Gate/policies, batas read-only dan ownership scopes. Tes awal 42 failed, 2 passed/131 assertions membuktikan registry/izin belum tersedia dan fallback Filament dapat memberi allowed pada operasi terlarang. Belum mengubah kode produk, membuat Resource/endpoint bisnis atau menerapkan otorisasi; checkpoint pra-implementasi manusia masih menunggu. Semua fixture sintetis.
+
+### F1-05 - Implementasi sesudah persetujuan rancangan r1
+
+13 November 2026: jawaban "lanjut" atas pertanyaan persetujuan r1 dicatat sebagai checkpoint sebelum implementasi. Registry 14 model, enam policy, Gate default-deny, helper konteks akun terkini dan tiga named ownership scopes ditambahkan. Temuan review Important named Gate fallback direproduksi 8 failed/2 passed lalu diperbaiki menjadi 10 passed/52 assertions; policy tetap mendapat prioritas. Sesudah Pint suite penuh 346 passed/1818 assertions. [Hasil aktual untuk review akhir](evidence/F1-05-final-review.md); F1-05 belum dicentang. Tidak mengubah PRD/skema/dependency, menambah Resource/endpoint bisnis atau memproses data nyata.

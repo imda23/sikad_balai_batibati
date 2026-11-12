@@ -178,3 +178,7 @@ CI implementasi F1-04 8dce214: [run 43292240727](https://github.com/imda23/sikad
 ## F1-05: checkpoint Policies/Gates
 
 [Rancangan r1 dan bukti negatif](docs/evidence/F1-05-policy-checkpoint.md) tersedia. Tes awal 42 failed, 2 passed/131 assertions membuktikan policy belum terdaftar dan fallback helper Filament dapat mengizinkan operasi tanpa policy. Belum menambah Resource/endpoint bisnis atau mengubah otorisasi; F1-05 menunggu review rancangan sebelum implementasi. F1-04 sudah selesai.
+
+## F1-05: implementasi tersedia untuk review akhir
+
+Registry 14 model, policies/Gates default-deny dan tiga ownership scopes tersedia. Admin tidak mendapat wildcard mutasi audit/referensi; Kader hanya membaca identitas/riwayat sendiri. Temuan named Gate fallback direproduksi lalu diperbaiki. Suite setelah Pint **346 passed/1818 assertions**. [Hasil aktual dan batas](docs/evidence/F1-05-final-review.md). Status ini menggantikan catatan red sebelum implementasi; checkbox menunggu checkpoint akhir manusia. Resource/aksi domain berikutnya tetap wajib menghubungkan policy dan scope.

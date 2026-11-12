@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\AccountAuthorization;
 use Database\Factories\PenugasanKaderWilayahFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -17,6 +20,13 @@ class PenugasanKaderWilayah extends Model
 {
     /** @use HasFactory<PenugasanKaderWilayahFactory> */
     use HasFactory;
+
+    /** @param Builder<static> $query */
+    #[Scope]
+    protected function visibleTo(Builder $query, ?User $actor): void
+    {
+        AccountAuthorization::visibleTo($query, $actor, $this->qualifyColumn('kader_id'));
+    }
 
     /** @return array<string, string> */
     protected function casts(): array
