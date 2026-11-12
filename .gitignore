@@ -25,3 +25,35 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Local environments and credentials; examples must contain placeholders only.
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+client_secret*.json
+secrets*.json
+passwords*.txt
+temporary-password*.txt
+password-sementara*.txt
+/.aws/
+/.credentials/
+
+# Import sources, database dumps and backups must stay outside Git.
+*.csv
+*.tsv
+*.xls
+*.xlsx
+*.sql
+*.dump
+*.bak
+*.backup
+*.gz
+*.zip
+*.7z
+*.tar
+/backups/
