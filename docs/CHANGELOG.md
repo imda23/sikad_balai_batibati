@@ -516,3 +516,5 @@ Commit a18748a berhasil di-push; [run 43166518872](https://github.com/imda23/sik
 ### F1-03 - Implementasi sesudah persetujuan rancangan r1
 
 12 November 2026: pengguna menyatakan "Ya saya setujui rancangan r1"; dicatat sebagai checkpoint pra-implementasi. Migration baru menambah lima CHECK identitas, helper Username dan CoreIdentifierValidator menyediakan normalisasi/validasi bersama, User/Plkb dihubungkan melalui mutator. FK/generated aktif F1-02 dipertahankan. Red dan perbaikan whitespace FK opsional dibuktikan; setelah Pint suite 213 passed/1146 assertions. Review AI tidak menemukan Critical/Important; dua cakupan tes Minor dicatat. [Hasil aktual untuk checkpoint akhir manusia](evidence/F1-03-final-review.md); F1-03 belum dicentang. Tidak mengubah PRD/skema/dependency atau memproses data pribadi nyata.
+
+Bukti hosted CI F1-03: implementasi cd3764e berhasil di-push; [run 43222322667](https://github.com/imda23/sikad_balai_batibati/actions/runs/43222322667) seluruh job success. Tidak melakukan merge/deployment. Pembaruan pencatatan CI hanya dokumentasi; checkpoint akhir manusia belum disetujui.

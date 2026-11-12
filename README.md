@@ -162,3 +162,5 @@ Seluruh 14 struktur inti dan relasi kini tersedia, termasuk penyesuaian users se
 ## F1-03: implementasi tersedia untuk review akhir
 
 Constraint format identifier dan validator backend bersama tersedia setelah persetujuan r1. Username dinormalisasi bersama, NIP/FK opsional kosong menjadi NULL, update parsial menjaga field lama. Suite setelah Pint **213 passed/1146 assertions**. [Hasil aktual, temuan dan batas](docs/evidence/F1-03-final-review.md). Status ini menggantikan catatan red/pending implementasi sebelumnya; checkbox menunggu checkpoint akhir manusia. Belum menjalankan migration development atau membuka alur akun/Resource baru.
+
+CI implementasi F1-03 cd3764e: [run 43222322667](https://github.com/imda23/sikad_balai_batibati/actions/runs/43222322667) seluruh job success. Hasil siap direview manusia sebelum Done.

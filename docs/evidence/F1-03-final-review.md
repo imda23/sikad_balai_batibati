@@ -50,6 +50,10 @@ Validator ini adalah fondasi yang harus dipakai service/aksi domain berikutnya. 
 
 | Reviewer | Tanggal/revisi | Hasil | Bukti |
 |---|---|---|---|
-| Menunggu pengguna | Implementasi branch F1-03 / 12 November 2026 | Belum disetujui untuk Done | Kode, tes, output dan temuan pada dokumen ini; CI akan ditambahkan setelah run |
+| Menunggu pengguna | Implementasi branch F1-03 / 12 November 2026 | Belum disetujui untuk Done | Kode cd3764e, tes, output, temuan dan CI pada dokumen ini |
 
 AGENTS.md mensyaratkan review kode/tes/hasil aktual dan penyelesaian temuan sebelum Done. Persetujuan rancangan r1 tidak menggantikan checkpoint akhir ini. Checkbox F1-03 tetap terbuka sampai hasil aktual disetujui.
+
+## Bukti CI
+
+Implementasi commit cd3764ed142ce93d1e9ea461b5a6f068d081ae8f berhasil di-push. [GitHub Actions run 43222322667](https://github.com/imda23/sikad_balai_batibati/actions/runs/43222322667) completed/success, diverifikasi melalui API terautentikasi: PHPUnit and assets, PHP formatting, dan Composer audit seluruhnya success. Tidak melakukan merge main atau deployment. Pembaruan bukti CI sesudah commit implementasi hanya dokumentasi; tidak mengubah kode atau menjalankan ulang suite lokal.

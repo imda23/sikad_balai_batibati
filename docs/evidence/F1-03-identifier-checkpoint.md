@@ -68,3 +68,5 @@ Review focus: karakter kontrol/Unicode/whitespace; update parsial dengan FK lama
 Ledger: persetujuan r1 dicatat sebelum implementasi perilaku. Baseline red setelah Pint 20 failed, 4 passed/98 assertions. Helper dibuat dengan Artisan; tes ditulis sebelum isi perilakunya.
 
 Ledger hasil: red diperluas 62 failed/4 passed (155 assertions); model username invalid 12 failed/12 assertions. Setelah implementasi dua file 78 passed/285 assertions. Temuan whitespace FK opsional direproduksi 1 failed/2 passed (17 assertions), diperbaiki menjadi 3 passed/18 assertions. Pint exit 0. Suite penuh setelah formatter: 213 passed/1146 assertions, exit 0, 97.36s. Review AI read-only tidak menemukan Critical/Important; dua cakupan Minor dicatat pada hasil akhir. Review AI bukan pengganti manusia. Tidak ada penyimpangan material dari rancangan r1.
+
+Ledger verifikasi akhir: implementasi cd3764e di-push dan CI run 43222322667 seluruh job success. Kode/tes/review AI/CI tersedia; checkpoint akhir manusia tetap menunggu.
