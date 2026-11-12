@@ -52,6 +52,10 @@ Penolakan request berikutnya setelah nonaktif tidak membuktikan seluruh storage 
 
 | Reviewer | Tanggal/revisi | Hasil | Bukti |
 |---|---|---|---|
-| Menunggu pengguna | Implementasi branch F1-04 / 13 November 2026 | Belum disetujui untuk Done | Kode, tes, hasil aktual dan penutupan temuan di atas; CI akan dicatat setelah run |
+| Menunggu pengguna | Implementasi branch F1-04 / 13 November 2026 | Belum disetujui untuk Done | Kode 8dce214, tes, hasil aktual, penutupan temuan dan CI pada dokumen ini |
 
 AGENTS.md mensyaratkan review kode/tes/hasil aktual dan penutupan temuan sebelum Done. Checkbox F1-04 tetap terbuka sampai hasil aktual ini disetujui pengguna.
+
+## Bukti CI
+
+Implementasi commit 8dce214e05da9dce9bb735305e82f772c654a319 berhasil di-push. [GitHub Actions run 43292240727](https://github.com/imda23/sikad_balai_batibati/actions/runs/43292240727) completed/success, diverifikasi melalui API terautentikasi: PHPUnit and assets, PHP formatting dan Composer audit seluruhnya success. Tidak melakukan merge main atau deployment. Pembaruan pencatatan CI hanya dokumentasi; kode implementasi dan hasil suite lokal tidak berubah serta tidak diuji ulang pada pembaruan dokumentasi ini.

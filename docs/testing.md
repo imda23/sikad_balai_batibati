@@ -473,3 +473,5 @@ Pengulangan F1-04 setelah Pint bersama PanelFoundationTest: 11 failed, 11 passed
 ### F1-04 - Hasil implementasi sesudah persetujuan r1
 
 Pengguna menyetujui rancangan r1. Tes diperluas sebelum implementasi: 24 failed, 15 passed/196 assertions. Sesudah implementasi, dua tes panel 42 passed/250 assertions. Review meminta cakupan perubahan role DB setelah halaman terbuka; dua arah role ditambahkan dan lulus 2 passed/26 assertions, tanpa perubahan kode produksi. Setelah Pint suite penuh MySQL **254 passed/1401 assertions**, exit 0, 50.69s. [Bukti dan checkpoint akhir](evidence/F1-04-final-review.md). Termasuk request HTTP/Livewire aktual setelah nonaktif/flag mati, snapshot lintas akun, principal stale dan ID di memori. Tidak menutup seluruh T-63/IDOR Resource, forced change, login username atau revokasi storage sesi.
+
+CI F1-04 commit 8dce214e05da9dce9bb735305e82f772c654a319: [run 43292240727](https://github.com/imda23/sikad_balai_batibati/actions/runs/43292240727) completed/success untuk PHPUnit and assets, PHP formatting dan Composer audit. Diverifikasi melalui API; checkpoint akhir manusia tetap menunggu.
