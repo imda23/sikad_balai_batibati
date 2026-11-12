@@ -1,7 +1,7 @@
 # F1-02 - Hasil implementasi untuk checkpoint manusia terakhir
 
 Tanggal: 12 November 2026. Branch: fase/F1-02-core-schema.
-Status: implementasi skema/model/relasi 14 tabel tersedia, suite lokal lulus; **menunggu review manusia atas hasil aktual sebelum checkbox F1-02 dicentang**.
+Status: implementasi skema/model/relasi 14 tabel tersedia, suite lokal lulus; **checkpoint akhir disetujui pengguna pada 12 November 2026; F1-02 selesai dan checkbox dicentang**.
 
 ## Dasar dan persetujuan sebelum implementasi
 
@@ -59,10 +59,10 @@ Proteksi model instance **tidak** menjamin bulk builder/raw SQL, redaksi/HMAC, a
 
 | Reviewer manusia | Tanggal/revisi | Hasil | Rujukan |
 |---|---|---|---|
-| Belum ada | Menunggu hasil aktual ini direview | Belum disetujui untuk Done | Kode branch, tes dan output di atas; CI ditambahkan setelah run |
+| Pengguna percakapan proyek | 12 November 2026 / implementasi b496185 | Disetujui; jawaban "Ya saya setujui" | Percakapan proyek; kode, tes, penutupan temuan dan CI pada dokumen ini |
 
-AGENTS.md mensyaratkan review kode/tes/hasil aktual dan penutupan temuan sebelum Done. Karena itu checkbox F1-02 tetap terbuka sampai pengguna menyetujui hasil ini. Persetujuan r1 sebelumnya hanya memenuhi tahap pra-implementasi.
+Persetujuan akhir pengguna melengkapi persetujuan rancangan r1 dan checkpoint sebelum Done menurut AGENTS.md. F1-02 ditandai selesai berdasarkan kode, tes, hasil aktual dan penutupan temuan yang dirujuk di atas. Persetujuan ini terbatas pada F1-02; tidak menutup tugas keamanan berikutnya atau gerbang G0.
 
 ## Bukti CI sebelum checkpoint terakhir
 
-Commit b4961853dad7b4742f3708e2f6366443b9baaa3a dan commit draft sebelumnya berhasil di-push ke fase/F1-02-core-schema. [Run 43208662679](https://github.com/imda23/sikad_balai_batibati/actions/runs/43208662679) completed/success melalui API terautentikasi: Composer audit (131150232209), PHP formatting (131150232634), PHPUnit and assets (131150232651), seluruhnya success. Repository private terkonfirmasi, tidak ada merge main. Implementasi dan verifikasi tersedia untuk review manusia; checkbox F1-02 tetap menunggu persetujuan hasil aktual.
+Commit b4961853dad7b4742f3708e2f6366443b9baaa3a dan commit draft sebelumnya berhasil di-push ke fase/F1-02-core-schema. [Run 43208662679](https://github.com/imda23/sikad_balai_batibati/actions/runs/43208662679) completed/success melalui API terautentikasi: Composer audit (131150232209), PHP formatting (131150232634), PHPUnit and assets (131150232651), seluruhnya success. Repository private terkonfirmasi, tidak ada merge main. Implementasi dan verifikasi ini menjadi rujukan persetujuan akhir pengguna. Pembaruan pencatatan persetujuan hanya mengubah dokumentasi; tidak ada perubahan kode atau pengujian ulang dalam pembaruan ini.
