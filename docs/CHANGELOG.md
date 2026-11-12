@@ -472,3 +472,7 @@ Commit a18748a berhasil di-push; [run 43166518872](https://github.com/imda23/sik
 ### F0-10 - Kandidat wilayah menunggu konfirmasi
 
 12 November 2026: referensi publik pemerintah dan dataset PRD menunjukkan kandidat Bati-Bati 63.01.05 dan 14 desa. Cakupan operasional belum dikonfirmasi, konfigurasi belum diubah, F0-10 tetap belum selesai. Perbedaan metadata README/header SQL sumber dicatat untuk pemeriksaan commit sumber pada F1-01; tidak memilih versi dataset final atau menjalankan SQL. Lihat docs/evidence/F0-10-wilayah.md.
+
+### F0-10 - Cakupan seluruh 14 desa dikonfirmasi
+
+12 November 2026: pengguna mengonfirmasi seluruh 14 desa Kecamatan Bati-Bati. Kode 63.01.05 ditetapkan melalui config/balai.php dan BALAI_KECAMATAN_KODE pada template environment; tidak menimpa environment aktual. PHPUnit red 2 gagal, green 2 passed/2 assertions; setelah Pint suite 8 passed/31 assertions. F0-10 selesai. Pemilihan versi dataset/FK tetap F1-01 dan impor F2; G0 belum terpenuhi. Tidak mengubah PRD/skema, dependency atau data pribadi.

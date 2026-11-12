@@ -126,3 +126,7 @@ Mulai dari `docs/PRD.md` §15 dan `docs/tasks.md` F0. Kerjakan tugas kecil berur
 ## Smoke test F0-08
 
 Pada 12 November 2026, `php artisan test --compact tests/Feature/PanelFoundationTest.php` menghasilkan 3 passed/21 assertions: dua login saat flag aktif, redirect dashboard tamu, flag mati dan discovery terpisah. `npm.cmd run build` exit 0, 61 modul. [Output aktual dan batas bukti](docs/evidence/F0-08-smoke.md). F0-08 selesai; F0-09 sampai F0-12 belum selesai.
+
+## Wilayah operasional F0-10
+
+Pengguna mengonfirmasi seluruh 14 desa Kecamatan Bati-Bati, Kabupaten Tanah Laut, Kalimantan Selatan. BALAI_KECAMATAN_KODE=63.01.05 tersedia pada template environment dan default config/balai.php; gunakan config('balai.kecamatan_kode') dalam aplikasi. [Daftar dan bukti](docs/evidence/F0-10-wilayah.md). Suite setelah perubahan: 8 passed/31 assertions. F0-09 tetap menunggu pemilihan hosting; F0-11/F0-12 belum selesai. Daftar wilayah belum diimpor dan versi dataset tetap diperiksa pada F1-01.

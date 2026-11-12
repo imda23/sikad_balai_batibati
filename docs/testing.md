@@ -425,3 +425,7 @@ Tujuh commit F0-01 sampai F0-07 sudah di-push ke fase/F0-07-ci. [Run 43147099320
 ### Smoke test F0-08
 
 Tes fondasi yang sudah ada dijalankan ulang tanpa duplikasi: `php artisan test --compact tests/Feature/PanelFoundationTest.php` exit 0, 3 passed/21 assertions. Mencakup flag aktif/mati, kedua login, redirect tamu dan pemisahan discovery. `npm.cmd run build` exit 0, 61 modul. [Bukti output](evidence/F0-08-smoke.md). Tidak meluluskan uji browser atau keamanan pengguna F1, termasuk keseluruhan T-41.
+
+### Konfigurasi wilayah F0-10
+
+BalaiConfigurationTest membuktikan kode operasional string 63.01.05 dan override environment sintetis 00.00.00. Red: 2 failed/2 assertions; green terarah: 2 passed/2 assertions. Setelah Pint, php artisan test --compact: 8 passed/31 assertions, exit 0. [Bukti](evidence/F0-10-wilayah.md). Tidak menggantikan constraint/otorisasi batas wilayah pada tugas domain.
