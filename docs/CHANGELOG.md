@@ -448,3 +448,7 @@ Penambahan PRD §15 (fase), tasks.md, AGENTS.md; baseline K-01..K-05.
 
 ## v0.6
 Pindah ke Filament 5 dua panel; catatan Filament ditambahkan ke dokumen pendukung.
+
+### F0-07 - Perbaikan baseline environment tes panel
+
+Log pengguna memungkinkan reproduksi dua kegagalan hosted. Dotenv memuat ulang flag false dari file environment saat refreshApplication; phpunit.xml kini menetapkan baseline server KADER_PANEL_ENABLED=false force=true sebelum bootstrap awal. Provider/assertion/dependency tetap. Red: dua tes panel gagal; green: 3 tes/21 assertions, suite 6 passed/29 assertions pada file environment yang sama. Environment lokal dipulihkan; CI hosted setelah fix belum terbukti dan F0-07 tetap pending. Lihat docs/evidence/F0-07-ci.md.
