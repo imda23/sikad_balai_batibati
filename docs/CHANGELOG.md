@@ -550,3 +550,7 @@ Bukti CI F1-05: implementasi 9a05697 berhasil di-push; [run 43303244352](https:/
 ### F1-05 - Persetujuan akhir manusia dan penyelesaian
 
 13 November 2026: pengguna percakapan proyek menyatakan "Saya setujui" atas hasil akhir F1-05. Dicatat sebagai checkpoint akhir kode/tes/hasil aktual dan penutupan temuan untuk implementasi 9a05697, melengkapi persetujuan rancangan r1. [Bukti hasil akhir](evidence/F1-05-final-review.md): suite setelah Pint 346 passed/1818 assertions dan CI run 43303244352 seluruh job success. Checkbox F1-05 dicentang; README/testing/checkpoint diselaraskan. Pembaruan hanya dokumentasi tanpa pengujian ulang aplikasi. Tidak menutup F1-06 dan tugas keamanan berikutnya atau gerbang G0.
+
+### F1-06 - Rancangan r1 dan tes kontrak sebelum implementasi
+
+13 November 2026: dibuat branch fase/F1-06-initial-admin sesudah F1-05 disetujui. [Rancangan r1](evidence/F1-06-initial-admin-checkpoint.md) mengusulkan command interaktif dan action bootstrap, password acak sekali-serah setelah commit, audit metadata atomik, named lock MySQL dan penolakan Admin/collision/nested transaction. Tes awal 13 failed, 2 passed/106 assertions; 13 kegagalan adalah command/action belum tersedia, bukan eksploit/proof behavioral negative yang telah dieksekusi. DatabaseTruncation dipilih agar tes commit nyata tidak tertutup outer transaction; guard dan cleanup hanya DB testing. Belum mengubah kode produk/PRD/skema/dependency, menerapkan provisioning atau membuat akun operasional. Checkpoint manusia masih menunggu.
