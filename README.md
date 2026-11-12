@@ -1,6 +1,6 @@
 # Sistem Informasi Balai Penyuluhan KB Kecamatan
 
-**Versi dokumen:** 0.8 | **Status:** scaffold Laravel dan Filament tersedia; verifikasi F0 diulang dari F0-01 sesuai keputusan pengguna 12 November 2026. Belum siap produksi.
+**Versi dokumen:** 0.8 | **Status:** scaffold Laravel dan Filament tersedia; F0-01 sampai F0-06 selesai pada 12 November 2026; fase F0 belum lulus. Belum siap produksi.
 
 ## Ringkasan
 Aplikasi internal satu Balai, dua role (Admin/Kader), mengelola wilayah, PLKB, Kader, penugasan, kelompok BKB/BKR/BKL/UPPKA/PIK-R, Dallap Register read-only, dashboard dan audit. Bukan integrasi SIGA nasional.
@@ -28,9 +28,9 @@ Laravel 13 + Filament 5 (Livewire, Tailwind CSS 4) dengan **dua panel** `/admin`
 
 ## Kondisi proyek saat ini
 
-Pemeriksaan berkas pada 12 November 2026 menemukan scaffold Laravel (`app`, `bootstrap`, `config`, `database`, `resources`, `routes`, `artisan`), manifest/lockfile Composer dan npm, direktori `vendor`/`node_modules`, `phpunit.xml`, serta tes contoh Unit/Feature. Provider Admin tersedia di `app/Providers/Filament/AdminPanelProvider.php` dengan path `/admin` dan discovery bawaan `App\Filament`; provider Kader dan `config/balai.php` belum tersedia. Pemisahan discovery dan fondasi dua panel tetap tugas F0-05.
+Scaffold Laravel dan dependency sudah tersedia. Fondasi F0-05 mendaftarkan AdminPanelProvider di /admin dan KaderPanelProvider di /kader hanya saat KADER_PANEL_ENABLED=true. Discovery Admin memakai App\Filament\Admin; Kader hanya Pages/Widgets di App\Filament\Kader, tanpa Resources. Konfigurasi flag berada di config/balai.php dengan default false; User dan login masih scaffold bawaan, belum pengamanan F1. [Bukti fondasi panel](docs/evidence/F0-05-panels.md).
 
-Versi berikut dibaca dari `composer.lock`, bukan hasil verifikasi runtime atau kompatibilitas ulang:
+Versi berikut cocok antara composer.lock dan paket terpasang pada F0-02. Pemeriksaan platform berhasil; Artisan dan runner PHPUnit berjalan. Lihat [bukti stack lokal](docs/evidence/F0-02-stack.md). Ini belum membuktikan kompatibilitas hosting atau fitur MVP:
 
 | Paket | Versi terkunci |
 |---|---|
@@ -40,32 +40,64 @@ Versi berikut dibaca dari `composer.lock`, bukan hasil verifikasi runtime atau k
 | PHPUnit | 12.5.43 |
 | Laravel Pint | v1.32.1 |
 
-Frontend memiliki `package-lock.json`; manifest memakai Tailwind CSS 4 dan Vite 7. Versi CLI PHP/Composer/Node/npm/MySQL, kecocokan paket terpasang terhadap lockfile, koneksi MySQL, build, dan tes akan diverifikasi ulang pada F0. Keberadaan direktori dependency tidak membuktikan instalasi sehat.
+Frontend cocok dengan package-lock.json: Tailwind/@tailwindcss/vite 4.3.4, Vite 7.3.7 dan laravel-vite-plugin 2.1.0. Node 26.3.0 memenuhi engines Vite/plugin. Inventaris ulang F0-01 membuktikan PHP 8.5.11 Laragon, Composer 2.11.1 memakai PHP Laragon, Node v26.3.0/npm 11.16.0 Windows serta binary MySQL 8.0.30 Laragon dan proses mysqld. Lihat [bukti perintah aktual](docs/evidence/F0-01-environment.md). F0-02 membuktikan 148 paket Composer cocok versi lockfile dan tes contoh unit runner menghasilkan OK (1 test, 1 assertion). F0-04 membuktikan koneksi MySQL development/testing terpisah. Setelah fondasi panel F0-05, suite menghasilkan 6 tes/29 assertion. F0-06 membuktikan build statis dan HTTP dua login beserta aset lokal. Browser/interaksi dan tes fitur domain tetap menunggu tugas terkait. Keberadaan direktori dependency tidak membuktikan instalasi sehat.
 
 ## Memulai dan perintah yang tersedia
 
-Mulai ulang pemeriksaan melalui `docs/tasks.md` F0-01. Pertahankan scaffold yang ada; tidak perlu menghapus atau membuat ulang aplikasi. Status selesai F0-01 lama ditarik karena berkas bukti yang dirujuk tidak tersedia. Seluruh checklist F0 menunggu bukti baru sesuai cakupannya.
+F0-01 sampai F0-06 sudah selesai. Konfigurasi F0-07 siap di lokal; run GitHub masih menunggu commit/push dan verifikasi hasil. Pertahankan scaffold yang ada; tidak perlu menghapus atau membuat ulang aplikasi. Status selesai F0-01 kini memakai bukti baru, bukan catatan lama yang kehilangan berkas bukti. Tugas F0 lain tetap menunggu bukti sesuai cakupannya. PowerShell memblokir npm.ps1; gunakan npm.cmd (misalnya `npm.cmd run build`) tanpa mengubah execution policy. Git di sandbox melaporkan dubious ownership akibat perbedaan identitas; Git host berhasil tanpa perubahan safe.directory. Branch kerja kini fase/F0-07-ci. Origin mengarah ke https://github.com/imda23/sikad_balai_batibati.git; metadata GitHub terautentikasi mengonfirmasi private pada 12 November 2026. Lihat [bukti F0-03](docs/evidence/F0-03-repository.md).
 
-Perintah berikut berasal dari manifest dan AGENTS.md; belum dijalankan dalam penyelarasan dokumentasi ini:
+Perintah berikut berasal dari manifest dan AGENTS.md; status eksekusinya dicatat pada bukti F0 terkait. F0-05 menjalankan suite fondasi/formatter; F0-06 membuktikan build statis dan server HTTP. Status tiap perintah dibedakan di bawah:
 
 | Keperluan | Perintah | Sumber / batas verifikasi |
 |---|---|---|
 | Dependency PHP | `composer install` | Gunakan lockfile setelah CLI dan environment diverifikasi |
 | Dependency frontend | `npm ci` | Menggunakan package-lock.json; belum diuji ulang |
-| Development | `composer run dev` | Skrip menjalankan server, queue listener, Pail dan Vite |
-| Frontend development | `npm run dev` | Skrip `vite` pada package.json |
-| Build frontend | `npm run build` | Skrip `vite build`; belum diuji ulang |
+| Development gabungan | `composer run dev` | Terdaftar untuk server/queue/Pail/Vite; rangkaian belum diuji |
+| Frontend HMR | `npm.cmd run dev` | Skrip vite; HMR belum diuji |
+| Build frontend (Windows) | `npm.cmd run build` | F0-06: exit 0, 61 modul, manifest + CSS/JS di public/build |
+| Server uji lokal | `php artisan serve --env=testing --host=127.0.0.1 --port=8001 --tries=1 --no-reload --no-interaction` | F0-06: server berjalan; dua login HTTP 200 saat flag Kader aktif |
 | Tes melalui skrip | `composer test` | Membersihkan cache konfigurasi lalu menjalankan `php artisan test` |
-| Tes terarah | `php artisan test --compact tests/Feature/ExampleTest.php` | PHPUnit; pilih berkas/filter sesuai perubahan |
-| Runner langsung | `vendor/bin/phpunit` | Runner PHPUnit sesuai AGENTS.md |
-| Format PHP | `vendor/bin/pint --dirty --format agent` | Wajib setelah perubahan PHP; dukungan opsi diverifikasi pada F0 |
+| Tes terarah | `php artisan test --compact tests/Feature/DatabaseConnectionTest.php` | F0-04: 1 passed, 6 assertions |
+| Suite saat ini | `php artisan test --compact` | F0-05: 6 passed, 29 assertions (termasuk 3 tes fondasi panel) |
+| Runner langsung (Windows) | `php vendor/phpunit/phpunit/phpunit` | PHPUnit; runner vendor/bin/phpunit tersedia sesuai AGENTS.md |
+| Gate format CI (Windows) | `php vendor/laravel/pint/builds/pint --repair --format agent` | F0-07: passed, exit 0; perbaikan format akan menghasilkan exit 1 |
+| Audit dependency | `composer audit --locked --no-interaction --format=json` | F0-07 lokal: advisories/abandoned kosong, exit 0 |
+| Format PHP (Windows) | `php vendor/laravel/pint/builds/pint --dirty --format agent` | F0-04/F0-05: exit 0; provider/config/tes diformat; setara vendor/bin/pint sesuai AGENTS.md |
 
-Acuan tes adalah **PHPUnit**, mengikuti AGENTS.md. `phpunit.xml` saat ini masih memakai SQLite in-memory; database testing MySQL terpisah harus disiapkan pada F0-04/F0-07 untuk pengujian constraint/konkurensi. Tes contoh bukan bukti penerimaan fitur MVP. Workflow CI belum tersedia pada folder `.github` saat pemeriksaan ini.
+Acuan tes adalah **PHPUnit**, mengikuti AGENTS.md. Development memakai db_sikad_balai dan testing memakai db_sikad_balai_testing pada MySQL 8.0.30 lokal. .env development dipertahankan; .env.testing menyimpan kredensial lokal dan key testing tersendiri, diabaikan Git. phpunit.xml menetapkan APP_ENV/DB_CONNECTION/DB_DATABASE/DB_URL melalui server variables; ini mencegah nilai proses yang diwarisi mengalahkan target Laravel testing.
+
+Untuk checkout baru, salin .env.testing.example ke .env.testing hanya bila belum ada, isi kredensial MySQL lokal, siapkan database testing terpisah dengan nama db_sikad_balai_testing dan buat key testing dengan `php artisan key:generate --env=testing --no-interaction`. Perintah key:generate diverifikasi melalui --help; pada sesi ini key testing dibuat langsung tanpa menampilkan nilainya. Jangan memakai key atau database produksi. Setelah perubahan konfigurasi yang pernah di-cache, jalankan `php artisan config:clear --no-interaction` sebelum tes.
+
+[Bukti F0-04](docs/evidence/F0-04-mysql.md) mencatat kegagalan awal SQLite, perbaikan prioritas environment dan hasil suite. Database testing masih kosong; belum menjalankan migration/seeder/constraint/konkurensi. Default database collation lokal bukan keputusan FK dataset wilayah F1. Tes contoh dan koneksi bukan bukti penerimaan fitur MVP. Workflow CI F0-07 tersedia di lokal; eksekusi GitHub masih pending.
+
+## Menjalankan hasil build di Laragon Windows
+
+Jalur yang terverifikasi pada F0-06 menggunakan build statis, tanpa Vite HMR:
+
+```powershell
+npm.cmd run build
+$env:KADER_PANEL_ENABLED = 'true'
+php artisan serve --env=testing --host=127.0.0.1 --port=8001 --tries=1 --no-reload --no-interaction
+```
+
+Gunakan terminal terpisah dengan PHP Laragon pada PATH dan .env.testing yang sudah disiapkan. Dua halaman login tersedia pada path /admin/login dan /kader/login di alamat loopback/port yang dicetak server. Environment testing dipakai untuk pemeriksaan sintetis; tidak membuat akun atau memasukkan data nyata. Hentikan dengan Ctrl+C dan tutup terminal uji agar flag proses tidak terbawa ke pekerjaan lain. Pada F0-06 server sudah dihentikan setelah pengujian.
+
+[Bukti F0-06](docs/evidence/F0-06-assets.md): / dan dua login merespons 200, semua 12 CSS/JS lokal yang dirujuk serta 7 font lokal dapat diambil. public/hot tidak ada dan manifest menunjuk bundle build yang tersedia. Hasil build public/build serta published assets Filament diabaikan Git; deployment nanti tetap memerlukan build/publikasi sesuai paket dan hosting. Tidak ada perubahan source atau dependency untuk membuat build ini berhasil. Tampilan visual, eksekusi JavaScript/Livewire, HMR dan rangkaian composer run dev belum dinyatakan teruji.
 
 Skrip `composer run setup` tersedia, tetapi mencakup pembuatan key, migration dan build. Tinjau environment serta target database sebelum menjalankannya. Siapkan `.env` dari `.env.example` hanya bila belum ada; jangan menimpa konfigurasi atau mengganti key yang sudah dipakai. Perintah migration/seeder proyek dan bukti lint/test/build dilengkapi setelah diverifikasi pada F0/F1.
 
+## CI dan pembaruan dependensi
+
+.github/workflows/ci.yml menyiapkan tiga job independen: format PHP, PHPUnit/build assets dengan MySQL 8.0.30 sementara, dan validasi/audit Composer. Runner Ubuntu 24.04, PHP 8.5/Composer 2.11.1, Node 26; instalasi memakai lockfile. Actions dipin commit SHA, token hanya contents:read dan checkout tidak mempertahankan credential. Service MySQL memakai database db_sikad_balai_testing tanpa credential produksi; key aplikasi dibuat sementara pada runner.
+
+Pemeriksaan lokal F0-07: Pint --repair passed, composer validate valid, composer audit tidak menemukan advisory/abandoned, dan PHPUnit 6 passed/29 assertions. YAML berhasil diparse dan direview. **Ini belum hasil CI GitHub**: workflow belum di-commit/push atau dieksekusi, sehingga F0-07 tetap pending. [Bukti F0-07](docs/evidence/F0-07-ci.md).
+
+.github/dependabot.yml mengatur pemeriksaan mingguan Composer, npm dan GitHub Actions. Konfigurasi harus tersedia di default branch agar dapat aktif; pembaruan diajukan sebagai PR yang direview, tanpa auto-merge. Tidak ada dependency/lockfile yang diubah pada tugas ini.
+
 ## Keamanan
-Repository wajib private (pengaturan remote belum diverifikasi ulang); jangan commit `.env`, password, data Kader/PLKB asli, backup, atau berkas CSV impor. **Data pribadi nyata baru boleh dimasukkan setelah gerbang G0** (berita acara persetujuan Balai, PRD §16.1). Baseline teknis dipilih oleh pengembang yang menerima delegasi; informasi operasional dan UAT tetap perlu konfirmasi Balai.
+Repository private terverifikasi melalui GitHub API pada 12 November 2026; jangan commit `.env`, password, data Kader/PLKB asli, backup, atau berkas CSV impor. **Data pribadi nyata baru boleh dimasukkan setelah gerbang G0** (berita acara persetujuan Balai, PRD §16.1). Baseline teknis dipilih oleh pengembang yang menerima delegasi; informasi operasional dan UAT tetap perlu konfirmasi Balai.
+
+Aturan .gitignore melindungi variasi .env lokal, credential/key, CSV/TSV/spreadsheet sumber impor, dump dan backup/archive. Template .env.example/.env.*.example tetap dapat dilacak dan wajib hanya memuat placeholder. Ignore tidak menghapus file yang sudah tracked; pemeriksaan nama tracked pada F0-03 bukan pemindaian isi/histori.
 
 ## Lingkungan lokal (Laragon Windows)
 
@@ -79,8 +111,8 @@ Repository wajib private (pengaturan remote belum diverifikasi ulang); jangan co
 ## Arsitektur dua panel Filament
 - `/admin` untuk role Admin: seluruh modul pengelolaan dan laporan baca-saja yang disetujui.
 - `/kader` untuk role Kader: dashboard pribadi, profil, dan riwayat sendiri (baca-saja; hanya ubah password). Dapat dimatikan lewat `KADER_PANEL_ENABLED` bila K-08 memilih Opsi B.
-- Laravel dan Filament sudah tercantum dalam lockfile; verifikasi instalasi yang ada sebelum mengubah dependency. Lengkapi provider Kader, feature flag dan discovery terpisah pada F0-05; provider Admin saat ini masih memakai discovery bawaan. Periksa persyaratan PHP, Livewire, Tailwind dan hosting.
-- Tidak ada AdminLTE dan tidak ada pemisahan database untuk kedua panel.
+- Provider dan discovery terpisah sudah tersedia pada F0-05. Untuk kerangka Kader sintetis, set KADER_PANEL_ENABLED=true pada environment lokal; default template false. Bila config/route pernah di-cache, bersihkan dan bangun ulang cache setelah perubahan flag. Ketika flag mati, registry/rute Kader tidak dibentuk. Ini belum pemeriksaan role/status canAccessPanel atau penolakan sesi pengguna F1.
+- Tidak ada AdminLTE dan tidak ada pemisahan database untuk kedua panel. Login masih bawaan Filament; username, role/status, Policies, throttle, forced change dan remember-me akan dikerjakan pada F1 setelah checkpoint manusia. Jangan memakai fondasi ini untuk akun/data nyata atau menganggap guest-route smoke test sebagai bukti akses silang/IDOR. Flag default false tidak berarti Balai menunda K-08.
 
 ## Urutan vibe coding (baseline v0.8)
 Mulai dari `docs/PRD.md` §15 dan `docs/tasks.md` F0. Kerjakan tugas kecil berurutan, tulis tes negatif lebih dulu untuk area kritis, jalankan tests, dokumentasikan bukti dan tandai checklist sesudah lulus. Jangan memasukkan data pribadi nyata saat prototipe. Demo ke Balai pada DG-1..DG-4 untuk memvalidasi aturan baseline.

@@ -1,6 +1,6 @@
 # Implementation Tasks — Sistem Informasi Balai Penyuluhan KB
 
-**Versi:** 0.8 | **Tanggal baseline:** 27 Oktober 2026 | **Status:** verifikasi F0 diulang dari F0-01 sesuai keputusan pengguna 12 November 2026; belum ada tugas yang dinyatakan selesai pada putaran ulang.
+**Versi:** 0.8 | **Tanggal baseline:** 27 Oktober 2026 | **Status:** F0 berjalan; F0-01 sampai F0-06 selesai pada 12 November 2026 dengan bukti baru. Tugas lain dan exit fase F0 belum selesai.
 **Basis:** `PRD.md` §15–§16, `architecture.md`, `schema_database.md`, `security.md`, `testing.md`; stack Laravel 13 + Filament 5 dua panel + MySQL + Laragon Windows.
 
 ## Cara menggunakan checklist
@@ -22,13 +22,13 @@
 
 **Rujukan:** NFR-01/02/09/12/13, ADR-UI-01/02, K-10, PRD §16.1. **Dependensi:** tidak ada.
 
-- [ ] **F0-01** — Ulangi inventaris versi Laragon PHP, Composer, Node/npm, MySQL; catat versi, resolusi PATH, perintah/keluaran aktual dan pastikan CLI menggunakan PHP Laragon. Bukti yang dirujuk pada 4 November 2026 tidak tersedia pada peninjauan 12 November 2026, sehingga status selesai ditarik untuk diverifikasi ulang. Kompatibilitas paket dan koneksi DB tetap tugas F0-02/F0-04.
-- [ ] **F0-02** — Verifikasi persyaratan dan kompatibilitas terpasang Laravel 13, Filament 5, Livewire dan Tailwind dari dokumentasi/paket aktual; tulis keputusan versi terkunci; gunakan PHPUnit sesuai AGENTS.md dan keputusan pengguna 12 November 2026; verifikasi versi pemasangan dan kompatibilitasnya.
-- [ ] **F0-03** — Inisialisasi aplikasi Laravel dan Git repository private; buat `.env.example` tanpa rahasia; konfigurasi `.gitignore` (termasuk berkas CSV impor, dump, backup).
-- [ ] **F0-04** — Konfigurasi database MySQL lokal dan tes koneksi; pisahkan DB development/testing, gunakan fixture sintetis.
-- [ ] **F0-05** — Instal Filament, buat `AdminPanelProvider` path `/admin` dan `KaderPanelProvider` path `/kader` (di balik `KADER_PANEL_ENABLED` dalam `config/balai.php`); pisahkan discovery namespace.
-- [ ] **F0-06** — Siapkan build assets, jalankan server dan dua panel; dokumentasikan perintah setup Windows/Laragon dan perintah lint/test/build aktual di README.
-- [ ] **F0-07** — Siapkan tes awal serta CI minimal (lint/formatter, feature test dengan service MySQL, `composer audit`, pembaruan dependensi otomatis) tanpa memasukkan kredensial.
+- [x] **F0-01** — Inventaris ulang selesai 12 November 2026: PHP Laragon 8.5.11, Composer 2.11.1 memakai PHP Laragon, Node v26.3.0/npm 11.16.0 Windows, binary MySQL 8.0.30 dan proses server terdeteksi. [Perintah, keluaran dan batas bukti](evidence/F0-01-environment.md). npm.ps1 diblokir PowerShell; npm.cmd berhasil. Git ditolak dubious ownership; F0-03 belum selesai. Kompatibilitas/koneksi DB tetap F0-02/F0-04.
+- [x] **F0-02** — Stack lokal terverifikasi 12 November 2026: 148 paket Composer cocok lockfile, check-platform-reqs dan validate exit 0; Laravel 13.39.0, Filament 5.11.1, Livewire 4.4.8, Tailwind 4.3.4, PHPUnit 12.5.43. Tes contoh unit runner: OK (1 test, 1 assertion). [Versi, constraint, perintah, keluaran dan batas bukti](evidence/F0-02-stack.md). Build, koneksi MySQL, dua panel dan hosting tetap tugas terkait.
+- [x] **F0-03** — Scaffold/Git lokal tersedia; branch fase/F0-03-repository dibuat. .env.example diperiksa tanpa rahasia, .gitignore diperluas dan diuji; nama 153 tracked files diperiksa (bukan pemindaian isi/histori). Origin cocok https://github.com/imda23/sikad_balai_batibati.git; GitHub API terautentikasi mengonfirmasi private=true dan visibility=private pada 12 November 2026. [Bukti lokal dan metadata remote](evidence/F0-03-repository.md). Tidak mengubah safe.directory/ownership, menimpa remote, commit atau push.
+- [x] **F0-04** — MySQL 8.0.30 terhubung: development db_sikad_balai dipertahankan, testing db_sikad_balai_testing dibuat kosong. Template bebas rahasia, .env.testing diabaikan Git; PHPUnit memakai server variables agar environment proses tidak mengalihkan target. Tes koneksi red (SQLite), lalu green (6 assertion); suite akhir 3 passed/8 assertions termasuk environment tercemar. Pint dijalankan. [Bukti perintah dan batas uji](evidence/F0-04-mysql.md). Tidak ada migration/data domain atau commit/push.
+- [x] **F0-05** — Fondasi Filament /admin dan /kader selesai; Kader diregistrasikan hanya saat config balai.kader_panel_enabled bernilai true, env KADER_PANEL_ENABLED default false. Discovery Admin/Kader terpisah; Kader tanpa Resources. Tes red 2 gagal/1 lulus, green fondasi 3 passed/21 assertions; suite setelah Pint 6 passed/29 assertions. Rute Kader aktif/mati diperiksa. [Bukti dan batas keamanan](evidence/F0-05-panels.md). Login bawaan/akun belum dipakai; canAccessPanel role/status/flag, username, Policies dan keamanan pengguna tetap F1 dengan checkpoint manusia. Tidak menutup keputusan K-08.
+- [x] **F0-06** — npm.cmd run build exit 0 (Vite 7.3.7, 61 modul); manifest/file build diverifikasi. Artisan server loopback dengan --env=testing dan flag Kader aktif memberi HTTP 200 pada /, /admin/login, /kader/login; 12 CSS/JS lokal dan 7 font lokal merespons 200. Server uji dihentikan dan port dilepas. Perintah Windows/hasil/batas uji dicatat pada README dan [bukti F0-06](evidence/F0-06-assets.md). HMR/browser visual, CI dan keamanan F1 belum diuji; source/dependency tidak diubah.
+- [ ] **F0-07** — Konfigurasi lokal siap: .github/workflows/ci.yml untuk Pint, PHPUnit+MySQL 8.0.30/build dan composer audit; .github/dependabot.yml mingguan untuk Composer/npm/Actions. Pin action SHA dan YAML diperiksa; lokal Pint passed, Composer valid/audit bersih, PHPUnit 6 passed/29 assertions. [Bukti dan batas verifikasi](evidence/F0-07-ci.md). Belum commit/push atau run GitHub; tetap belum selesai sampai hasil workflow aktual ditinjau. Dependabot menunggu konfigurasi di default branch.
 - [ ] **F0-08** — Jalankan smoke test dua route panel dan build aset; simpan output hasil sebenarnya. Gunakan flag aktif pada lingkungan sintetis untuk membuktikan kerangka dua panel.
 - [ ] **F0-09** — [BLOCKER-LAPANGAN] Konfirmasi paket managed hosting target: versi PHP dan ekstensi, MySQL, akses SSH/Composer, Node (atau bukti build dari CI cukup), cron, HTTPS, storage writable, kemampuan backup off-server dan perlindungan DB audit wajib (runtime INSERT/SELECT tanpa izin mutasi/DDL atau trigger setara; akun migration/restore terpisah). Catat kecocokan terhadap `composer.lock`; bila tidak cocok, tulis risiko dan opsi (ganti paket/vendor atau sesuaikan versi).
 - [ ] **F0-10** — [BLOCKER-LAPANGAN] Konfirmasi kecamatan operasional (kode wilayah) dan daftar Desa; simpan sebagai konfigurasi `BALAI_KECAMATAN_KODE`. Prototipe memakai kode placeholder yang didokumentasikan.
@@ -253,7 +253,7 @@ Masalah, keputusan, tindak lanjut:
 | Fase/Gerbang | Status | Bukti gerbang selesai |
 |---|---|---|
 | G0 (persetujuan Balai) | Belum | — |
-| F0 | Verifikasi diulang dari F0-01; belum ada tugas selesai pada putaran ulang | Bukti lama F0-01 tidak tersedia; tunggu inventaris dan bukti baru. Scaffold yang ada dipertahankan; exit fase F0 belum terpenuhi |
+| F0 | Berjalan; F0-01 sampai F0-06 selesai | [Inventaris](evidence/F0-01-environment.md), [stack lokal](evidence/F0-02-stack.md), [repository private](evidence/F0-03-repository.md), [MySQL terpisah](evidence/F0-04-mysql.md), [fondasi panel](evidence/F0-05-panels.md), [build/server](evidence/F0-06-assets.md); [CI lokal siap, run GitHub pending](evidence/F0-07-ci.md); exit fase F0 belum terpenuhi |
 | F1 | Belum dimulai | — |
 | F2 + DG-1 | Belum dimulai | — |
 | F3 | Belum dimulai | — |
@@ -294,3 +294,7 @@ Catatan berikut dipertahankan sebagai riwayat, bukan bukti lingkungan saat ini. 
 | Bukti dan tindak lanjut | Rujukan lama docs/evidence/F0-01-environment.md tidak tersedia pada 12 November 2026; ulangi F0-01 dengan bukti baru. F0-02 memverifikasi kompatibilitas, F0-04 menguji koneksi DB |
 
 Pada catatan 4 November, F0-01 dinyatakan selesai sebagai inventaris saja; status itu tidak berlaku untuk putaran ulang 12 November. Pernyataan lama tentang belum adanya kode/build/tes adalah riwayat saat itu, bukan kondisi proyek saat ini. Scaffold dan lockfile kini tersedia, tetapi runtime, koneksi DB, build dan tes belum diverifikasi ulang. Mengulang tahap awal berarti memeriksa kondisi yang ada, bukan menghapus atau membuat ulang aplikasi.
+
+## Inventaris ulang F0-01 - 12 November 2026
+
+F0-01 selesai sebagai inventaris berdasarkan [bukti aktual](evidence/F0-01-environment.md). PHP/Composer menggunakan PHP Laragon; Node/npm berasal dari Windows, MySQL binary 8.0.30 tersedia dan proses mysqld terdeteksi. Koneksi DB belum diuji. npm.cmd berfungsi saat npm.ps1 diblokir execution policy. Git menolak kepemilikan direktori; branch/remote private belum diverifikasi dan konfigurasi Git tidak diubah. Tidak ada kode, migration/build atau tes aplikasi dijalankan, serta tidak ada branch/commit dibuat. F0-02/F0-03/F0-04 tetap belum selesai.

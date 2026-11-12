@@ -1,5 +1,64 @@
 # CHANGELOG dokumen
 
+## 12 November 2026 - F0-07 konfigurasi CI siap lokal, run GitHub pending
+
+- Membuat .github/workflows/ci.yml: job format, PHPUnit/build dengan service MySQL 8.0.30 dan audit independen. Memakai PHP 8.5, Composer 2.11.1, Node 26, lockfile, permissions contents:read, checkout tanpa credential persisten dan action SHA terverifikasi dari API rilis resmi.
+- Membuat .github/dependabot.yml untuk PR pembaruan mingguan Composer/npm/Actions; tanpa auto-merge atau perubahan dependency aplikasi. Aktivasi menunggu konfigurasi tersedia pada default branch.
+- Lokal: Pint --repair --format agent passed (exit 0, tanpa perubahan PHP), composer validate valid, composer audit --locked JSON advisories/abandoned kosong, PHPUnit 6 passed/29 assertions. YAML berhasil diparse dan review AI tidak menemukan Critical/Important/Minor. [Bukti dan batas pemeriksaan](evidence/F0-07-ci.md).
+- F0-07 tetap belum dicentang: belum ada commit/push/run workflow GitHub. Hasil lokal tidak diklaim sebagai CI passed. Tidak membuat credential produksi, migration, perubahan DB/source/dependency, commit/push atau keputusan G0/K-08.
+
+## 12 November 2026 - F0-06 build assets dan server HTTP lokal
+
+- Menjalankan npm.cmd run build: exit 0, Vite 7.3.7, 61 modul, manifest/CSS/JS tersedia di public/build. Tidak install/update paket, mengubah source/config aplikasi atau lockfile. npm.cmd dipakai tanpa mengubah execution policy PowerShell.
+- Menjalankan Artisan server loopback port 8001 dengan --env=testing, flag Kader true hanya pada proses, no-reload dan tries=1. Halaman awal dan kedua login HTTP 200; semua 12 CSS/JS lokal yang dirujuk serta 7 font lokal juga 200. Tidak melakukan login/aksi Livewire atau membaca data pribadi.
+- Server uji dihentikan dan socket membuktikan port sudah tidak mendengarkan. Build output tetap diabaikan Git; git diff --check exit 0 dengan peringatan CRLF/LF. [Bukti lengkap F0-06](evidence/F0-06-assets.md); README berisi perintah Windows yang benar-benar diuji.
+- F0-06 selesai, F0 belum lulus. Tidak menjalankan PHPUnit/Pint ulang karena tidak ada perubahan source; hasil suite terbaru tetap F0-05 (6 tes/29 assertion). HMR, composer run dev, browser visual/JS, CI dan keamanan F1 belum terbukti. Tidak ada migration, commit/push, perubahan G0 atau keputusan K-08.
+
+## 12 November 2026 - F0-05 fondasi dua panel Filament
+
+- Memakai Filament 5.11.1/Livewire 4.4.8 terpasang dan dokumentasi versi via Laravel Boost; membuat KaderPanelProvider/config balai/PanelFoundationTest dengan Artisan tanpa install/update dependency. Admin tetap /admin, Kader /kader; provider Kader hanya meregistrasikan panel saat flag config true.
+- Memisahkan discovery Admin ke App\Filament\Admin dan Kader Pages/Widgets ke App\Filament\Kader, tanpa Resources di panel Kader. KADER_PANEL_ENABLED default false pada config/template; ini bukan penundaan K-08 oleh Balai. Local environment/User tidak diubah.
+- Tes sebelum implementasi: 2 gagal assertion missing Kader route/registry, 1 lulus. Sesudah implementasi: 3 passed/21 assertions. Pint --dirty --format agent exit 0; suite setelah formatter 6 passed/29 assertions. Route:list flag aktif menampilkan tiga rute Kader, flag mati tidak ada; guest HTTP juga membuktikan 404.
+- Review AI read-only tidak menemukan Critical/Important/Minor; bukan checkpoint manusia F1. [Bukti red/green, generator, route-list dan batas keamanan](evidence/F0-05-panels.md). F0-05 ditandai selesai hanya sebagai fondasi; F0 belum lulus.
+- Login masih bawaan Filament; role/status/flag canAccessPanel, Policies, username, throttle, remember-me, forced change, sesi dan IDOR/Livewire autentikasi belum diimplementasikan/diuji. F1 tetap mensyaratkan review manusia. Tidak membuat akun/model/migration, membaca data pribadi, commit atau push.
+
+## 12 November 2026 - F0-04 MySQL development/testing dan tes koneksi
+
+- Mempertahankan development db_sikad_balai; koneksi MySQL 8.0.30 loopback dibuktikan lewat metadata Laravel Boost. Membuat db_sikad_balai_testing kosong tanpa migration/seeder/salinan data development; metadata akhir testing nol tabel.
+- Default koneksi dan template memakai MySQL. Membuat .env.testing lokal yang diabaikan Git dengan kredensial di memori/key testing tersendiri, serta .env.testing.example tanpa rahasia. .env development tidak diubah.
+- Tes DatabaseConnectionTest dibuat dengan Artisan dan dijalankan sebelum perubahan: gagal expected mysql/actual sqlite. Setelah konfigurasi berhasil 1 tes/6 assertion. Pemeriksaan environment proses tercemar menemukan env force=true belum mengalahkan $_SERVER; berdasarkan paket terpasang mengganti empat target XML menjadi server variables.
+- Pemeriksaan ulang dengan APP_ENV=production, DB_CONNECTION=sqlite, DB_DATABASE development dan DB_URL development menghasilkan suite 3 passed/8 assertions, exit 0. Pint --dirty --format agent exit 0 memperbaiki line ending dua file PHP; tes dijalankan ulang sesudahnya.
+- Review AI read-only melalui requesting-code-review tidak menemukan Critical/Important/Minor; bukan pengganti review manusia area kritis domain. [Bukti lengkap red/green, output dan batas cakupan](evidence/F0-04-mysql.md).
+- F0-04 selesai; F0 belum lulus. CI/dua panel/constraint/konkurensi belum diuji. Tidak membaca data pengguna, mengubah dependency, membuat commit/push atau meluluskan G0/K-08.
+
+## 12 November 2026 - F0-03 repository private terverifikasi
+
+- Pengguna memberikan URL repository imda23/sikad_balai_batibati. Origin sudah terkonfigurasi dan cocok; git remote get-url origin exit 0. Tidak menambah/mengganti remote.
+- GitHub API anonim mengembalikan 404; pembacaan ulang memakai kredensial Git tersimpan mengonfirmasi full_name=imda23/sikad_balai_batibati, private=true, visibility=private dan default_branch=main. Token hanya dipakai di memori, tidak ditampilkan/disimpan.
+- Memperbarui [bukti F0-03](evidence/F0-03-repository.md), README dan tasks; F0-03 kini selesai berdasarkan bukti lokal dan metadata private. Catatan menunggu remote sebelumnya dipertahankan sebagai riwayat. Fase F0 belum lulus.
+- Tidak mengubah visibility GitHub, safe.directory, ownership atau dependency/kode aplikasi; tidak membuat commit/push. Berikutnya F0-04 untuk koneksi serta pemisahan MySQL development/testing.
+
+## 12 November 2026 - F0-03 perlindungan repository lokal; remote menunggu
+
+- Git berhasil di luar sandbox; penolakan ownership berasal dari identitas sandbox. Membuat branch fase/F0-03-repository tanpa mengubah safe.directory/ownership/PATH atau membuat commit/push.
+- Mempertahankan scaffold dan .env.example; enam field rahasia template kosong/null. Memperluas .gitignore untuk environment, key/kredensial/password sementara, sumber impor/spreadsheet, dump dan backup. git check-ignore diuji sebelum/sesudah; template tetap tidak diabaikan.
+- git ls-files menghasilkan 153 path tanpa kecocokan nama sensitif yang diperiksa; ini pemeriksaan nama, bukan pemindaian isi/histori. git diff --check exit 0 dengan peringatan normalisasi CRLF/LF. [Bukti lokal, perintah dan batas pemeriksaan](evidence/F0-03-repository.md).
+- Remote belum terkonfigurasi dan gh tidak tersedia. Meminta URL/tujuan repository kepada pengguna; status private belum dapat dibuktikan. F0-03 tetap belum selesai, bukan passed penuh. Tidak mengubah dependency/kode aplikasi/.env atau menjalankan migration/tes fitur.
+
+## 12 November 2026 - F0-02 verifikasi stack lokal
+
+- Menggunakan skill filament-development, filament-pro dan testing-best-practices serta dokumentasi versi melalui Laravel Boost. Mempertahankan versi terkunci tanpa mengubah dependency/config/kode aplikasi.
+- 148 paket Composer cocok versi lockfile; composer check-platform-reqs dan composer validate --no-check-publish exit 0. Paket frontend inti cocok lockfile; Node 26.3.0 memenuhi engines Vite/plugin. Artisan Laravel 13.39.0 dan PHPUnit 12.5.43 berjalan pada PHP Laragon 8.5.11.
+- Perintah php vendor/phpunit/phpunit/phpunit tests/Unit/ExampleTest.php menghasilkan OK (1 test, 1 assertion), exit 0. Ini hanya bukti runner; tes contoh tautologis bukan bukti fitur/domain. php -m membuktikan ekstensi native termasuk intl/pdo_mysql; Pint --help diperiksa tanpa menjalankan formatter.
+- [Bukti aktual dan batas pemeriksaan](evidence/F0-02-stack.md) mencatat constraint, sumber dokumentasi, output, peringatan Git serta kegagalan awal encoding Python/quoting PHP dan pemeriksaan penggantinya. F0-02 ditandai selesai untuk lokal; build, DB MySQL, dua panel, CI dan hosting tetap belum terbukti. Tidak ada branch/commit dibuat.
+
+## 12 November 2026 - F0-01 inventaris ulang dengan bukti baru
+
+- Menjalankan inventaris CLI: PHP Laragon 8.5.11, Composer 2.11.1 memakai PHP tersebut, Node v26.3.0/npm 11.16.0 Windows dan binary MySQL Laragon 8.0.30. Proses mysqld terdeteksi; koneksi DB belum diuji.
+- npm.ps1 ditolak execution policy; npm.cmd --version berhasil tanpa mengubah policy. Git/Composer melaporkan dubious ownership; tidak mengubah safe.directory/ownership/PATH atau membuat branch/commit. Status Git dan private repository tetap belum terverifikasi.
+- Menyimpan perintah, keluaran aktual (SID disamarkan), exit code batch dan batas bukti pada [evidence/F0-01-environment.md](evidence/F0-01-environment.md). Hanya F0-01 ditandai selesai; tugas lain dan exit F0 tetap belum selesai. README diselaraskan.
+- Tidak mengubah kode aplikasi/dependency/config, membaca .env, menjalankan migration/build/PHPUnit atau mengakses data pribadi. Kompatibilitas paket dan koneksi DB tetap tugas F0-02/F0-04; G0 dan K-08 tidak berubah.
+
 ## 12 November 2026 - PHPUnit, pembaruan README dan pengulangan F0
 
 - Pengguna menetapkan AGENTS.md sebagai acuan tes: gunakan PHPUnit. Keputusan ini menggantikan pilihan Pest pada 2 November 2026; entri lama tetap menjadi riwayat, bukan aturan aktif. PRD, testing, tasks, architecture dan README diselaraskan tanpa mengubah kebutuhan/AC atau skema.

@@ -1,6 +1,6 @@
 # Testing Strategy — Sistem Informasi Balai Penyuluhan KB
 
-**Versi:** 0.8 | **Status:** test plan baseline; belum ada bukti test otomatis, uji konkurensi, benchmark, restore, impor atau UAT yang dijalankan. Semua status di bawah adalah **planned/not run**, bukan passed.
+**Versi:** 0.8 | **Status:** test plan fitur/domain tetap planned/not run. Bukti infrastruktur F0-04/F0-05 tersedia: suite 6 tes/29 assertion untuk contoh Unit/HTTP, koneksi MySQL dan fondasi guest routes/flag/discovery panel. Ini bukan kelulusan skenario T/F, konkurensi, benchmark, restore, impor atau UAT.
 
 ## Level pengujian
 
@@ -35,7 +35,7 @@ Pada penerimaan/UAT, deployment dan restore, login Kader wajib hanya bila panel 
 
 ## Matriks keterlacakan terpusat
 
-Matriks ini adalah indeks tunggal kebutuhan/US → tugas → rencana tes → bukti. PRD tetap menentukan kebutuhan dan skema tetap menentukan integritas; matriks tidak membuat AC baru, mengesahkan keputusan Balai atau menggantikan definisi tes di bawah. Pemetaan menunjukkan rencana cakupan, **bukan bukti kebutuhan sudah terpenuhi**. Seluruh tes masih planned dan seluruh bukti hasil **Belum ada**.
+Matriks ini adalah indeks tunggal kebutuhan/US → tugas → rencana tes → bukti. PRD tetap menentukan kebutuhan dan skema tetap menentukan integritas; matriks tidak membuat AC baru, mengesahkan keputusan Balai atau menggantikan definisi tes di bawah. Pemetaan menunjukkan rencana cakupan, **bukan bukti kebutuhan sudah terpenuhi**. Skenario T/F tetap planned; bukti fondasi F0 dicatat sebagai cakupan parsial pada baris terkait, bukan kelulusan kebutuhan/domain secara penuh.
 
 **Cara pemeliharaan:** pada setiap perubahan fitur/AC, perbarui baris terkait beserta ID tes/tugas yang benar-benar ada. Setelah pelaksanaan, isi rujukan bukti aman: tanggal, lingkungan/versi, perintah/pelaksana, hasil aktual, revisi kode/tes, review manusia bila kritis, dan temuan/retest. Jangan menyalin PII/kredensial atau mengubah status menjadi passed dari pemetaan saja. Cakupan parsial harus diperinci dan diuji pada tugas terkait sebelum Done; F7-04 mengonsolidasikannya, bukan menunda tes modul ke F7.
 
@@ -66,7 +66,7 @@ Matriks ini adalah indeks tunggal kebutuhan/US → tugas → rencana tes → buk
 
 | Kebutuhan | Tugas implementasi/verifikasi | Rencana tes/prosedur | Cakupan rencana dan fase | Bukti hasil |
 |---|---|---|---|---|
-| NFR-01 | F0-01, F0-02, F0-04, F0-05, F0-06, F0-08, F1-02 | T-49; F-01, F-02; smoke/build/versi F0; T-77 | Planned; smoke/build/versi dan pemeriksaan lockfile, kompatibilitas tetap butuh bukti nyata | Belum ada |
+| NFR-01 | F0-01, F0-02, F0-04, F0-05, F0-06, F0-08, F1-02 | T-49; F-01, F-02; smoke/build/versi F0; T-77 | Planned; smoke/build/versi dan pemeriksaan lockfile, kompatibilitas tetap butuh bukti nyata | Parsial F0-02/F0-04/[F0-05](evidence/F0-05-panels.md)/[F0-06](evidence/F0-06-assets.md): stack, koneksi, guest routes dan build/HTTP aset; keamanan/CI/browser belum diuji penuh |
 | NFR-02 | F0-03, F0-07, F7-07 | Pemeriksaan repo private, gitignore dan rahasia pada F0-03/F7-07; T-77 | Planned; pemeriksaan repo/rahasia punya prosedur bernomor, bukan disimpulkan dari T-43 | Belum ada |
 | NFR-03 | F0-09, F7-11, F8-02, F8-03, F8-07 | T-19 (HTTPS target), T-30, T-32; checklist deployment_guide.md | Planned operasional; hak DB audit wajib juga T-38 | Belum ada |
 | NFR-04 | F8-05, F8-06, F8-11 | T-18, T-31; backup_recovery.md; T-73, T-76 | Planned F8; backup/restore/retensi serta alert sintetis, integrasi vendor tetap diverifikasi | Belum ada |
@@ -74,11 +74,11 @@ Matriks ini adalah indeks tunggal kebutuhan/US → tugas → rencana tes → buk
 | NFR-06 | F1-03, F1-04, F1-05, F1-09, F1-10, F1-13, F3-05, F4-07, F5-07, F7-02, F7-03, F7-07, F7-10 | T-14, T-19, T-20, T-38, T-43, T-44, T-47, T-52, T-53, T-57, T-62, T-63, T-64, T-65; F-02, F-03, F-04, F-09; security.md bagian Security acceptance tests; T-67, T-70, T-71, T-72, T-74 | Planned; skenario keamanan/race/rahasia rinci, dua checkpoint review manusia tetap wajib | Belum ada |
 | NFR-07 | F2-05, F7-05 | F-11 dan AC tanggal; checklist design_system.md | Planned; checklist dasar NFR-07/AC F-11 wajib, tanpa target standar/sertifikasi formal pada MVP | Belum ada |
 | NFR-08 | F1-01, F1-03, F2-05, F7-05, F7-06, F7-11 | T-30; pemeriksaan N+1/query/index F7-05 dan performance.md; T-75 | Planned; query-count/N+1 dan payload dirinci tanpa mengarang angka query baru; latency tetap K-05 | Belum ada |
-| NFR-09 | F0-04, F0-07, F7-11, F8-03 | T-49, T-30; pemeriksaan isolasi DB/fixture F0-04/F7-11; T-77 | Planned; isolasi fixture/repo/CI tetap wajib, tanpa data nyata pada pengujian | Belum ada |
+| NFR-09 | F0-04, F0-07, F7-11, F8-03 | T-49, T-30; pemeriksaan isolasi DB/fixture F0-04/F7-11; T-77 | Planned; isolasi fixture/repo/CI tetap wajib, tanpa data nyata pada pengujian | Parsial F0-04: [koneksi dan isolasi MySQL lokal](evidence/F0-04-mysql.md); CI/staging/produksi belum diuji |
 | NFR-10 | F0-06, F8-09, F8-10 | T-32; checklist serah terima/runbook/manual; T-72, T-77 | Planned F8; bukti penguasaan akun/runbook dan serah terima tetap pemeriksaan instansi | Belum ada |
 | NFR-11 | F0-11, G0, F8-01, F8-08, F8-12 | Pemeriksaan G0/PRD §16 dan inventaris/retensi/prosedur insiden F8-12; T-32 sebagian; T-79 | Planned pemeriksaan manual; kebijakan retensi nonaktif/privasi/hukum dan kontak insiden menunggu Balai | Belum ada |
 | NFR-12 | F1-15, F8-05, F8-11 | T-43, T-59; uji alert/error/uptime F8-11; T-76 | Planned; alert/error/uptime dirinci memakai sink uji, vendor/tujuan target tetap menunggu konfigurasi berizin | Belum ada |
-| NFR-13 | F0-02, F0-07, F7-07, F8-10 | T-42; pemeriksaan lockfile/pembaruan dependensi/CI/runbook; T-77 | Planned; lockfile/CI/pembaruan dependensi/runbook punya prosedur, composer audit tetap T-42 P1 | Belum ada |
+| NFR-13 | F0-02, F0-07, F7-07, F8-10 | T-42; pemeriksaan lockfile/pembaruan dependensi/CI/runbook; T-77 | Planned; lockfile/CI/pembaruan dependensi/runbook punya prosedur, composer audit tetap T-42 P1 | Parsial [F0-07 lokal](evidence/F0-07-ci.md): audit/format/tes serta konfigurasi; run CI/Dependabot belum terbukti |
 
 ### Keputusan dan gerbang
 
@@ -392,6 +392,24 @@ Jalankan tes komponen yang tersedia pada versi Livewire/Filament terpasang dan f
 
 ## Perintah pengujian
 
-Scaffold Laravel, phpunit.xml dan tes contoh sudah tersedia. Konfigurasi phpunit.xml saat peninjauan 12 November 2026 masih menunjuk SQLite in-memory; penyiapan database testing MySQL tetap tugas F0-04/F0-07 sebelum pengujian constraint/konkurensi. Keberadaan scaffold bukan bukti kelulusan F0 atau tes domain.
+Scaffold Laravel, phpunit.xml dan tes contoh sudah tersedia. F0-04 mengalihkan runner dari SQLite ke MySQL testing db_sikad_balai_testing, terpisah dari development db_sikad_balai. Kredensial/key testing berada pada .env.testing lokal yang diabaikan Git; .env.testing.example hanya placeholder. Server variables pada XML mengunci target APP_ENV/DB_CONNECTION/DB_DATABASE/DB_URL untuk pembacaan Laravel/Dotenv, termasuk bila environment proses tercemar.
 
-Jalankan cakupan paling sempit dengan `php artisan test --compact tests/Feature/NamaTest.php` atau `php artisan test --compact --filter=nama_test`; runner langsung tersedia melalui `vendor/bin/phpunit`. Skrip `composer test` pada composer.json membersihkan cache konfigurasi lalu menjalankan `php artisan test`. Ini acuan perintah, bukan hasil eksekusi. Perintah dan status verifikasi dicatat di README; tidak ada tes aplikasi dijalankan pada penyelarasan dokumentasi ini. Backup/restore diuji terpisah pada sandbox.
+Tes DatabaseConnectionTest membaca metadata koneksi tanpa migration/record pribadi. Kegagalan awal expected mysql/actual sqlite, perbaikan prioritas $_SERVER dan hasil aktual dicatat pada [bukti F0-04](evidence/F0-04-mysql.md). Setelah formatter dan dengan environment proses yang diarahkan ke production/SQLite/development, php artisan test --compact menghasilkan 3 passed (8 assertions), exit 0. Ini hanya suite awal (contoh Unit/HTTP dan tes koneksi), bukan kelulusan matriks T/F. Testing masih nol tabel; constraint/konkurensi harus dibangun dan diuji memakai MySQL pada tugas terkait.
+
+Jalankan cakupan paling sempit dengan `php artisan test --compact tests/Feature/DatabaseConnectionTest.php` atau filter yang relevan. Runner langsung Windows: `php vendor/phpunit/phpunit/phpunit` (vendor/bin/phpunit juga tersedia). Skrip composer test membersihkan cache konfigurasi lalu menjalankan php artisan test; skrip itu belum dijalankan pada F0-04. Untuk checkout baru, siapkan .env.testing dari template dan kredensial lokal sesuai README. Konfigurasi CI F0-07 siap lokal tetapi run GitHub belum tersedia; backup/restore tetap sandbox terpisah F8.
+
+### Hasil fondasi panel F0-05
+
+PanelFoundationTest menambah tiga tes tanpa akun/record: guest-route Admin tetap tersedia saat flag mati, kedua login/redirect tersedia saat flag aktif, serta konfigurasi discovery terpisah dan Kader tanpa Resources. Red awal 2 gagal/1 lulus; setelah implementasi 3 passed/21 assertions. Suite sesudah Pint: 6 passed/29 assertions, exit 0. [Bukti F0-05](evidence/F0-05-panels.md) juga memuat route:list flag aktif/mati. Flag server dipulihkan pada teardown dan aplikasi diboot ulang tiap skenario.
+
+Ini cakupan parsial fondasi F0 pada T-49/F-01, bukan kelulusan keamanan dua panel atau seluruh skenario T/F. Tidak melakukan login/membuat User; canAccessPanel/role/status, Policies, username, throttle, forced change, sesi lama dan akses silang HTTP/Livewire tetap F1 dengan checkpoint manusia. Build/browser F0-06/F0-08 tetap belum selesai.
+
+### Hasil build/server F0-06
+
+npm.cmd run build berhasil exit 0 (Vite 7.3.7, 61 modul). Server Artisan loopback memakai --env=testing dan flag Kader aktif; pemeriksaan HTTP aktual pada /, /admin/login, /kader/login serta 12 asset CSS/JS lokal dan 7 font lokal menghasilkan 200. [Bukti F0-06](evidence/F0-06-assets.md) memuat perintah, output, manifest dan cleanup server. Tidak mengubah source aplikasi atau menjalankan PHPUnit ulang; suite 6 tes/29 assertion tetap bukti F0-05. Browser visual/eksekusi JS, HMR, keamanan pengguna dan seluruh skenario T/F belum diluluskan oleh pemeriksaan HTTP ini.
+
+### Persiapan CI F0-07 (run GitHub pending)
+
+Workflow lokal memisahkan job formatter, tes/build dengan service MySQL 8.0.30 dan audit Composer; Dependabot mingguan untuk Composer/npm/Actions. Pemeriksaan lokal: Pint --repair passed, composer validate valid, audit locked advisories/abandoned kosong dan PHPUnit 6 passed/29 assertions. YAML dan review kode selesai. [Bukti F0-07](evidence/F0-07-ci.md).
+
+Belum ada commit/push/run GitHub, sehingga F0-07 tetap belum selesai dan T-42/T-77 tidak dinyatakan passed dari hasil lokal. Dependabot memerlukan file di default branch; konfigurasi saja bukan bukti PR pembaruan sudah berjalan. Tidak menambah dependency/tes artifisial atau menggunakan data/credential produksi.
