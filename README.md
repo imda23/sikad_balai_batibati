@@ -182,3 +182,5 @@ CI implementasi F1-04 8dce214: [run 43292240727](https://github.com/imda23/sikad
 ## F1-05: implementasi tersedia untuk review akhir
 
 Registry 14 model, policies/Gates default-deny dan tiga ownership scopes tersedia. Admin tidak mendapat wildcard mutasi audit/referensi; Kader hanya membaca identitas/riwayat sendiri. Temuan named Gate fallback direproduksi lalu diperbaiki. Suite setelah Pint **346 passed/1818 assertions**. [Hasil aktual dan batas](docs/evidence/F1-05-final-review.md). Status ini menggantikan catatan red sebelum implementasi; checkbox menunggu checkpoint akhir manusia. Resource/aksi domain berikutnya tetap wajib menghubungkan policy dan scope.
+
+CI implementasi F1-05 9a05697: [run 43303244352](https://github.com/imda23/sikad_balai_batibati/actions/runs/43303244352) seluruh job success. Hasil siap untuk checkpoint akhir manusia.

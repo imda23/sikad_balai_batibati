@@ -61,6 +61,10 @@ Tidak mengimplementasikan provisioning F1-06, forced change/password mutation F1
 
 | Reviewer | Tanggal/revisi | Hasil | Bukti |
 |---|---|---|---|
-| Menunggu pengguna | Implementasi branch F1-05 / 13 November 2026 | Belum disetujui untuk Done | Kode, tes, hasil aktual dan penutupan temuan di atas; CI akan dicatat setelah run |
+| Menunggu pengguna | Implementasi branch F1-05 / 13 November 2026 | Belum disetujui untuk Done | Kode 9a05697, tes, hasil aktual, penutupan temuan dan CI pada dokumen ini |
 
 AGENTS.md mensyaratkan review kode/tes/hasil aktual dan penyelesaian temuan sebelum Done. Checkbox F1-05 tetap terbuka sampai hasil ini disetujui pengguna.
+
+## Bukti CI
+
+Implementasi commit 9a056975d4b03a44e5fc5e102f1944dc2cef34a0 berhasil di-push. [GitHub Actions run 43303244352](https://github.com/imda23/sikad_balai_batibati/actions/runs/43303244352) completed/success, diverifikasi melalui API terautentikasi: PHP formatting, Composer audit, PHPUnit and assets seluruhnya success. Tidak melakukan merge main atau deployment. Pembaruan bukti CI sesudah commit implementasi hanya dokumentasi; tidak mengubah kode atau menjalankan ulang suite lokal.
