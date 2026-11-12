@@ -1,6 +1,6 @@
 # Implementation Tasks — Sistem Informasi Balai Penyuluhan KB
 
-**Versi:** 0.8 | **Tanggal baseline:** 27 Oktober 2026 | **Status:** F0 dimulai; F0-01 inventaris lingkungan selesai pada 4 November 2026, tugas lainnya belum dinyatakan selesai.
+**Versi:** 0.8 | **Tanggal baseline:** 27 Oktober 2026 | **Status:** verifikasi F0 diulang dari F0-01 sesuai keputusan pengguna 12 November 2026; belum ada tugas yang dinyatakan selesai pada putaran ulang.
 **Basis:** `PRD.md` §15–§16, `architecture.md`, `schema_database.md`, `security.md`, `testing.md`; stack Laravel 13 + Filament 5 dua panel + MySQL + Laragon Windows.
 
 ## Cara menggunakan checklist
@@ -22,8 +22,8 @@
 
 **Rujukan:** NFR-01/02/09/12/13, ADR-UI-01/02, K-10, PRD §16.1. **Dependensi:** tidak ada.
 
-- [x] **F0-01** — Inventaris versi Laragon PHP, Composer, Node/npm, MySQL; catat versinya dan pastikan CLI menggunakan PHP Laragon. Selesai 4 November 2026; perintah dan keluaran aktual: [bukti F0-01](evidence/F0-01-environment.md). Kompatibilitas paket dan koneksi DB belum diuji (F0-02/F0-04).
-- [ ] **F0-02** — Verifikasi persyaratan dan kompatibilitas terpasang Laravel 13, Filament 5, Livewire dan Tailwind dari dokumentasi/paket aktual; tulis keputusan versi terkunci; gunakan Pest sesuai keputusan pengguna; verifikasi versi pemasangan dan kompatibilitasnya.
+- [ ] **F0-01** — Ulangi inventaris versi Laragon PHP, Composer, Node/npm, MySQL; catat versi, resolusi PATH, perintah/keluaran aktual dan pastikan CLI menggunakan PHP Laragon. Bukti yang dirujuk pada 4 November 2026 tidak tersedia pada peninjauan 12 November 2026, sehingga status selesai ditarik untuk diverifikasi ulang. Kompatibilitas paket dan koneksi DB tetap tugas F0-02/F0-04.
+- [ ] **F0-02** — Verifikasi persyaratan dan kompatibilitas terpasang Laravel 13, Filament 5, Livewire dan Tailwind dari dokumentasi/paket aktual; tulis keputusan versi terkunci; gunakan PHPUnit sesuai AGENTS.md dan keputusan pengguna 12 November 2026; verifikasi versi pemasangan dan kompatibilitasnya.
 - [ ] **F0-03** — Inisialisasi aplikasi Laravel dan Git repository private; buat `.env.example` tanpa rahasia; konfigurasi `.gitignore` (termasuk berkas CSV impor, dump, backup).
 - [ ] **F0-04** — Konfigurasi database MySQL lokal dan tes koneksi; pisahkan DB development/testing, gunakan fixture sintetis.
 - [ ] **F0-05** — Instal Filament, buat `AdminPanelProvider` path `/admin` dan `KaderPanelProvider` path `/kader` (di balik `KADER_PANEL_ENABLED` dalam `config/balai.php`); pisahkan discovery namespace.
@@ -253,7 +253,7 @@ Masalah, keputusan, tindak lanjut:
 | Fase/Gerbang | Status | Bukti gerbang selesai |
 |---|---|---|
 | G0 (persetujuan Balai) | Belum | — |
-| F0 | Berjalan; F0-01 selesai | [Inventaris lingkungan](evidence/F0-01-environment.md); exit fase F0 belum terpenuhi |
+| F0 | Verifikasi diulang dari F0-01; belum ada tugas selesai pada putaran ulang | Bukti lama F0-01 tidak tersedia; tunggu inventaris dan bukti baru. Scaffold yang ada dipertahankan; exit fase F0 belum terpenuhi |
 | F1 | Belum dimulai | — |
 | F2 + DG-1 | Belum dimulai | — |
 | F3 | Belum dimulai | — |
@@ -275,12 +275,14 @@ Masalah, keputusan, tindak lanjut:
 | Git | git status --short menghasilkan fatal: not a git repository; repository private/branch/CI belum terbukti |
 | PHP Laragon, Composer, Node/npm, MySQL | Versi dan resolusi PATH belum diverifikasi |
 | Laravel 13, Filament 5, Livewire, Tailwind | Stack rencana; paket terpasang, versi terkunci dan kompatibilitas belum terverifikasi |
-| Pest | Keputusan pengguna; pemasangan/versi/eksekusi belum terverifikasi |
+| Pest (historis) | Pilihan saat inventaris 2 November; digantikan PHPUnit sesuai AGENTS.md dan keputusan pengguna 12 November 2026 |
 | Hosting, G0, dataset/FK | Belum ada bukti baru dari Balai atau hasil pemeriksaan dataset/collation final |
 
 Urutan fondasi dan fitur Kader mengikuti bagian "Kelompok fitur Kader [K-08]" serta PRD §15.4; inventaris ini tidak menyatakan implementasi atau tes sudah berjalan.
 
-## Pembaruan inventaris F0-01 - 4 November 2026
+## Pembaruan inventaris F0-01 - 4 November 2026 (historis; perlu verifikasi ulang)
+
+Catatan berikut dipertahankan sebagai riwayat, bukan bukti lingkungan saat ini. Pada 12 November 2026, pengguna meminta pengulangan dari tahap awal karena berkas bukti F0-01 tidak tersedia. Status selesai ditarik; versi dan hasil lama tidak dipakai untuk meluluskan putaran ulang.
 
 | Item | Temuan dan status verifikasi |
 |---|---|
@@ -289,6 +291,6 @@ Urutan fondasi dan fitur Kader mengikuti bagian "Kelompok fitur Kader [K-08]" se
 | Node/npm aktif | Node v26.3.0 dan npm 11.16.0 dari `C:\Program Files\nodejs`; Node Laragon alternatif v26.13.0 tersedia, PATH tidak diubah |
 | MySQL | Klien dan binary server 8.0.30 dari Laragon; `mysqld` tidak terdeteksi berjalan, koneksi DB belum diuji |
 | Root proyek | `.git` sekarang tersedia; aplikasi Laravel dan manifest/lockfile paket belum tersedia; remote private/branch/CI belum dibuktikan |
-| Bukti dan tindak lanjut | [Perintah, keluaran dan batas bukti F0-01](evidence/F0-01-environment.md); F0-02 memverifikasi kompatibilitas, F0-04 menguji koneksi DB |
+| Bukti dan tindak lanjut | Rujukan lama docs/evidence/F0-01-environment.md tidak tersedia pada 12 November 2026; ulangi F0-01 dengan bukti baru. F0-02 memverifikasi kompatibilitas, F0-04 menguji koneksi DB |
 
-F0-01 selesai sebagai inventaris, bukan klaim kompatibilitas stack atau kelulusan fase F0. Tidak ada kode aplikasi, migration, build atau tes aplikasi dijalankan. PR/commit belum dibuat.
+Pada catatan 4 November, F0-01 dinyatakan selesai sebagai inventaris saja; status itu tidak berlaku untuk putaran ulang 12 November. Pernyataan lama tentang belum adanya kode/build/tes adalah riwayat saat itu, bukan kondisi proyek saat ini. Scaffold dan lockfile kini tersedia, tetapi runtime, koneksi DB, build dan tes belum diverifikasi ulang. Mengulang tahap awal berarti memeriksa kondisi yang ada, bukan menghapus atau membuat ulang aplikasi.

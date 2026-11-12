@@ -8,7 +8,7 @@ Satu aplikasi Laravel 13 dan satu database MySQL melayani satu Balai dan satu ke
 
 ## 2. Stack dan lingkungan
 
-F3/F4 bergantung pada F0-F2 dan boleh paralel setelah migration bersama stabil; DG-2 menunggu keduanya. Pest digunakan, versi pemasangan belum diverifikasi.
+F3/F4 bergantung pada F0-F2 dan boleh paralel setelah migration bersama stabil; DG-2 menunggu keduanya. PHPUnit digunakan sesuai AGENTS.md; versi pemasangan dan kompatibilitas runtime diverifikasi ulang pada F0.
 
 - Backend: Laravel 13, Eloquent, Services/Actions, Policies dan transactions MySQL.
 - Frontend internal: **Filament 5 Panel Builder** dengan Livewire dan Tailwind CSS 4.1+; **bukan AdminLTE/Bootstrap sebagai basis panel**. Blade dapat digunakan untuk view tertentu jika diperlukan.

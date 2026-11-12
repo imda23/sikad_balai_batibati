@@ -1,10 +1,19 @@
 # CHANGELOG dokumen
 
-## 4 November 2026 - F0-01 inventaris lingkungan lokal
+## 12 November 2026 - PHPUnit, pembaruan README dan pengulangan F0
+
+- Pengguna menetapkan AGENTS.md sebagai acuan tes: gunakan PHPUnit. Keputusan ini menggantikan pilihan Pest pada 2 November 2026; entri lama tetap menjadi riwayat, bukan aturan aktif. PRD, testing, tasks, architecture dan README diselaraskan tanpa mengubah kebutuhan/AC atau skema.
+- README diperbarui berdasarkan berkas yang tersedia: scaffold Laravel, provider Admin, manifest/lockfile, dependency dan tes contoh. Versi lockfile dicatat sebagai versi terkunci, bukan bukti runtime/kompatibilitas. Provider Kader/config balai belum tersedia, discovery Admin masih bawaan, phpunit.xml masih SQLite dan CI belum tersedia pada folder .github; verifikasi serta penyesuaiannya tetap tugas F0 terkait.
+- Pengguna meminta pengulangan tahap awal karena docs/evidence/F0-01-environment.md tidak tersedia. Status selesai F0-01 ditarik dan checklist dikembalikan belum selesai. Catatan 4 November dipertahankan sebagai historis; inventaris/versi/hasilnya tidak dipakai untuk meluluskan putaran ulang. Aplikasi yang ada tidak dihapus atau dibuat ulang.
+- Perubahan hanya dokumentasi. Tidak ada dependency/config/kode aplikasi diubah, migration/build/tes aplikasi dijalankan, atau tugas F0 dinyatakan selesai. Pengulangan inventaris CLI/koneksi DB akan menghasilkan bukti baru; G0 dan keputusan K-08 tetap terbuka.
+
+## 4 November 2026 - F0-01 inventaris lingkungan lokal (historis)
+
+> Status selesai pada entri ini ditarik pada 12 November 2026 karena berkas bukti tidak tersedia; lihat keputusan pengulangan F0 di atas.
 
 - Memverifikasi PHP CLI Laragon 8.5.11 dan php.ini/PHP_BINARY; Composer 2.11.1 memakai PHP tersebut. Node aktif 26.3.0/npm 11.16.0 berasal dari instalasi Windows; Node Laragon alternatif 26.13.0 tersedia. PATH tidak diubah.
 - Memverifikasi klien dan binary server MySQL Laragon 8.0.30. Proses mysqld tidak terdeteksi; koneksi DB belum diuji dan tetap tugas F0-04. Kompatibilitas paket tetap tugas F0-02.
-- Menyimpan perintah/keluaran dan batas bukti pada [evidence/F0-01-environment.md](evidence/F0-01-environment.md), memperbarui README/inventaris tasks.md serta menandai hanya F0-01 selesai. F0 berstatus berjalan; gerbang fase belum lulus. Inventaris 2 November dipertahankan sebagai catatan historis.
+- Menyimpan perintah/keluaran dan batas bukti pada `docs/evidence/F0-01-environment.md` (rujukan historis; berkas tidak tersedia saat peninjauan ulang), memperbarui README/inventaris tasks.md serta menandai hanya F0-01 selesai. F0 berstatus berjalan; gerbang fase belum lulus. Inventaris 2 November dipertahankan sebagai catatan historis.
 - Pemeriksaan ini tidak memasang paket, mengubah konfigurasi lingkungan atau menjalankan tes aplikasi/build/migration. Tidak ada commit/PR dibuat.
 
 ## 3 November 2026 - pemeriksaan akhir konsistensi dokumentasi
