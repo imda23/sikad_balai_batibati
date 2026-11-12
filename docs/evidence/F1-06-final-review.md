@@ -58,3 +58,7 @@ Flag wajib_ganti_password=true adalah data akun; enforcement forced change F1-07
 | Pengguna percakapan proyek | Belum tersedia / hasil F1-06 | Menunggu review kode/tes/hasil aktual dan penyelesaian temuan | Dokumen ini dan checkpoint r1 |
 
 AGENTS.md mewajibkan checkpoint akhir area provisioning/locking/audit sebelum Done. Checkbox F1-06 tetap kosong sampai hasil akhir disetujui; persetujuan r1 tidak menggantikannya.
+
+## Bukti CI
+
+Implementasi commit 203ba3b1d75cc502e21c8c79870bc91fea352941 berhasil di-push ke fase/F1-06-initial-admin. [GitHub Actions run 43328005984](https://github.com/imda23/sikad_balai_batibati/actions/runs/43328005984) completed/success, diverifikasi melalui API untuk SHA tersebut. Job PHP formatting, Composer audit dan PHPUnit and assets semuanya completed/success. Tidak melakukan merge atau deployment. Pencatatan bukti sesudah commit implementasi hanya dokumentasi; tidak mengubah kode atau menjalankan ulang suite lokal.

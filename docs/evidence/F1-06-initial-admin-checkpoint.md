@@ -95,7 +95,7 @@ Spec: rancangan r1 pada dokumen ini. Implementasi inline di fase/F1-06-initial-a
 
 - [x] Langkah 1: lengkapi tes terminal, rahasia, lock/reconnect dan dua worker dengan guard DB testing; rekam red sebelum isi perilaku.
 - [x] Langkah 2: action dan command, helper terminal, credential privat sekali-konsumsi serta exception metadata commit. Pin PDO pemilik lock; verifikasi identitas PDO dan IS_USED_LOCK sebelum penulisan. Jangan memakai query lock yang dapat reconnect otomatis ke session baru. Release memakai PDO pemilik asli.
-- [ ] Langkah 3: tes sempit/konkurensi, Pint, suite penuh, review kode/temuan dan perbaikan red-green. Commit/push green, periksa CI, siapkan checkpoint akhir manusia sebelum Done.
+- [x] Langkah 3: tes sempit/konkurensi, Pint, suite penuh, review kode/temuan dan perbaikan red-green. Commit/push green, periksa CI, siapkan checkpoint akhir manusia sebelum Done. [Hasil aktual](F1-06-final-review.md): 380 passed/2214 assertions; CI implementasi 203ba3b run 43328005984 seluruh job success. Checkpoint akhir manusia tetap menunggu.
 
 Review focus: original PDO/lock lifetime, nested transaction dan after-commit failure, username collision sebelum password dibuat, audit sink failure tanpa akun parsial, tidak ada exception previous yang membocorkan hash/password, DTO debug/serialisasi/clone, terminal output sesudah commit dan kemampuan terminal diperiksa ulang, worker stdout hanya status/ID sintetis. Detail pin PDO melaksanakan syarat koneksi yang sama dan reconnect fail-closed pada r1, bukan perubahan cakupan.
 
