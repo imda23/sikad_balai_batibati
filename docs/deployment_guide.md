@@ -42,13 +42,13 @@ Provider/domain, prosedur deploy vendor, mekanisme penyimpanan offsite, retensi 
 
 ## Pemeriksaan awal F0-09 (12 November 2026)
 
-Status: menunggu identitas penyedia/paket dan bukti kemampuan target. Belum ada akses atau pengujian hosting; hasil Laragon/CI tidak menggantikannya. Jangan membeli paket atau mengubah dependency hanya berdasarkan daftar ini.
+Status: pengguna mengonfirmasi pada 12 November 2026 bahwa hosting belum dipilih. Menunggu pemilihan penyedia/paket dan bukti kemampuan target. Belum ada akses atau pengujian hosting; hasil Laragon/CI tidak menggantikannya. Jangan membeli paket atau mengubah dependency hanya berdasarkan daftar ini.
 
 Baseline composer.lock: Laravel v13.39.0 membutuhkan PHP ^8.3, Filament v5.11.1 ^8.2, Livewire v4.4.8 ^8.1; constraint root ^8.3. PHP 8.5 adalah runtime lokal/CI yang sudah diuji, bukan bukti semua versi yang diizinkan constraint sudah diuji. Versi PHP web, CLI, dan cron target harus diperiksa terpisah.
 
 | Pemeriksaan | Kriteria dan bukti yang diperlukan | Status target |
 |---|---|---|
-| Penyedia/paket | Nama paket, tautan spesifikasi dan konfirmasi kemampuan yang tidak dipublikasikan | Belum diketahui |
+| Penyedia/paket | Nama paket, tautan spesifikasi dan konfirmasi kemampuan yang tidak dipublikasikan | Belum dipilih; konfirmasi pengguna 12 November 2026 |
 | PHP dan ekstensi | Cocok lockfile; jalankan composer check-platform-reqs --no-dev pada target. Native requirement produksi: ctype, dom, fileinfo, filter, hash, iconv, intl, json, libxml, mbstring, openssl, pcre, session, tokenizer, xmlreader, zip; koneksi MySQL juga membutuhkan PDO/pdo_mysql | Belum diverifikasi |
 | Database | MySQL nyata; lokal/CI memakai 8.0.30. Versi target, CHECK/composite FK/generated columns dan collation harus diuji pada tugas skema, tanpa menganggap MariaDB setara | Belum diverifikasi |
 | Deployment | SSH/Composer yang diizinkan atau mekanisme artifact CI yang dapat dipasang dan menjalankan langkah deployment terkontrol; document root public/ | Belum diverifikasi |

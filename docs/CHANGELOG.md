@@ -464,3 +464,7 @@ Commit a18748a berhasil di-push; [run 43166518872](https://github.com/imda23/sik
 ### F0-09 - Pemeriksaan awal kebutuhan hosting
 
 12 November 2026: belum ada nama penyedia/paket target di dokumen. Matriks kemampuan dan risiko ditambahkan ke deployment_guide.md berdasarkan composer.lock dan aturan operasional yang sudah ditetapkan. PHP root/Laravel ^8.3; runtime yang sudah diuji 8.5. Belum ada pengujian target, pengadaan, akses akun atau perubahan dependency. F0-09 tetap belum selesai; menunggu informasi penyedia/paket dan bukti kemampuan wajib, termasuk audit database serta backup off-server.
+
+### F0-09 - Konfirmasi pengguna: hosting belum dipilih
+
+12 November 2026, melalui percakapan proyek: pengguna menyatakan "Belum memilih hosting". F0-09 tetap tertunda, bukan selesai; matriks kebutuhan tetap menjadi acuan pemilihan. Tidak memilih vendor, membeli paket, atau mengubah stack. Pengembangan sintetis dapat berlanjut; verifikasi staging/produksi menunggu target tersedia.
