@@ -93,7 +93,7 @@ Matriks ini adalah indeks tunggal kebutuhan/US → tugas → rencana tes → buk
 | K-07 | F6-03, F6-04, K08-01 | T-14, T-16, T-40, T-58, T-65; F-04; T-66 | Planned bersyarat K-08; NIK tersamar dan akses tanpa tugas aktif tetap dijaga | Belum ada |
 | K-08 | DG-1, F0-05, F0-08, F1-04, F1-13, F1-11, F6-03, F6-04, F6-05, K08-01, F7-04 | T-41, T-49; T-12, T-13, T-14, T-16, T-40, T-58 bersyarat; T-66, T-71 | Keputusan terbuka Balai; fitur pribadi/akun bersyarat, fondasi F0/F1 dan penolakan flag mati tetap wajib | Belum ada |
 | K-09 | F3-06, F4-10, F5-08, F8-08 | T-39, T-50, T-51, T-57, T-60; import_data_awal.md; T-78 | Planned; parameterisasi tiap template dirinci, keputusan pemetaan/backdating belum lengkap tetap blocker; data nyata setelah G0 | Belum ada |
-| K-10 | F0-12, F4-09 | T-37, T-50, T-51; F-11 tanggal | Planned; konfirmasi zona Balai, DATE tanpa pergeseran jam | Belum ada |
+| K-10 | F0-12, F4-09 | T-37, T-50, T-51; F-11 tanggal | Parsial F0-12: WITA dikonfirmasi, helper batas tanggal teruji; transaksi/validasi/tampilan domain masih planned | [Helper, konfigurasi dan CI](evidence/F0-12-timezone.md) |
 | K-11 | F8-05, DG-4 | T-18 bersyarat tambahan; backup_recovery.md | Tetap usulan retensi mingguan/bulanan; minimum NFR-04 wajib | Belum ada |
 | G0 | F0-11 (permintaan), checklist G0, F8-08, F8-12 | Pemeriksaan berita acara lengkap PRD §16.1; T-79 | Permintaan bukan G0; pemeriksaan berita acara/privasi sebelum data nyata/F8, bukti berizin di luar repo | Belum ada |
 | DG-1 | F2-06, DG-1 | Demo wilayah/akun sintetis; catatan keputusan | K-08/kecamatan/zona/metrik adopsi; bukan UAT atau bukti pengujian otomatis | Belum ada |
