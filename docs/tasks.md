@@ -1,6 +1,6 @@
 # Implementation Tasks — Sistem Informasi Balai Penyuluhan KB
 
-**Versi:** 0.8 | **Tanggal baseline:** 27 Oktober 2026 | **Status:** F0 berjalan; F0-01 sampai F0-06 selesai pada 12 November 2026 dengan bukti baru. Tugas lain dan exit fase F0 belum selesai.
+**Versi:** 0.8 | **Tanggal baseline:** 27 Oktober 2026 | **Status:** F0 berjalan; F0-01 sampai F0-08 selesai pada 12 November 2026 dengan bukti baru. Tugas lain dan exit fase F0 belum selesai.
 **Basis:** `PRD.md` §15–§16, `architecture.md`, `schema_database.md`, `security.md`, `testing.md`; stack Laravel 13 + Filament 5 dua panel + MySQL + Laragon Windows.
 
 ## Cara menggunakan checklist
@@ -29,7 +29,7 @@
 - [x] **F0-05** — Fondasi Filament /admin dan /kader selesai; Kader diregistrasikan hanya saat config balai.kader_panel_enabled bernilai true, env KADER_PANEL_ENABLED default false. Discovery Admin/Kader terpisah; Kader tanpa Resources. Tes red 2 gagal/1 lulus, green fondasi 3 passed/21 assertions; suite setelah Pint 6 passed/29 assertions. Rute Kader aktif/mati diperiksa. [Bukti dan batas keamanan](evidence/F0-05-panels.md). Login bawaan/akun belum dipakai; canAccessPanel role/status/flag, username, Policies dan keamanan pengguna tetap F1 dengan checkpoint manusia. Tidak menutup keputusan K-08.
 - [x] **F0-06** — npm.cmd run build exit 0 (Vite 7.3.7, 61 modul); manifest/file build diverifikasi. Artisan server loopback dengan --env=testing dan flag Kader aktif memberi HTTP 200 pada /, /admin/login, /kader/login; 12 CSS/JS lokal dan 7 font lokal merespons 200. Server uji dihentikan dan port dilepas. Perintah Windows/hasil/batas uji dicatat pada README dan [bukti F0-06](evidence/F0-06-assets.md). HMR/browser visual, CI dan keamanan F1 belum diuji; source/dependency tidak diubah.
 - [x] **F0-07** — Selesai: workflow format, PHPUnit/build assets MySQL 8.0.30 dan Composer audit berhasil pada [run 43166518872](https://github.com/imda23/sikad_balai_batibati/actions/runs/43166518872), commit a18748a. Baseline flag PHPUnit diperbaiki setelah reproduksi dua kegagalan; lokal 6 passed/29 assertions. [Bukti aktual](evidence/F0-07-ci.md). Dependabot mingguan dikonfigurasi; aktivasi menunggu file berada di default branch. Belum merge main.
-- [ ] **F0-08** — Jalankan smoke test dua route panel dan build aset; simpan output hasil sebenarnya. Gunakan flag aktif pada lingkungan sintetis untuk membuktikan kerangka dua panel.
+- [x] **F0-08** — Smoke test PHPUnit route panel selesai: 3 passed/21 assertions, flag aktif/mati dan discovery terpisah. npm.cmd run build exit 0, 61 modul, manifest/CSS/JS dihasilkan. [Perintah, output dan batas bukti](evidence/F0-08-smoke.md). Menggunakan environment sintetis tanpa akun/data nyata; bukan uji keamanan F1 atau browser visual.
 - [ ] **F0-09** — [BLOCKER-LAPANGAN] Konfirmasi paket managed hosting target: versi PHP dan ekstensi, MySQL, akses SSH/Composer, Node (atau bukti build dari CI cukup), cron, HTTPS, storage writable, kemampuan backup off-server dan perlindungan DB audit wajib (runtime INSERT/SELECT tanpa izin mutasi/DDL atau trigger setara; akun migration/restore terpisah). Catat kecocokan terhadap `composer.lock`; bila tidak cocok, tulis risiko dan opsi (ganti paket/vendor atau sesuaikan versi).
 - [ ] **F0-10** — [BLOCKER-LAPANGAN] Konfirmasi kecamatan operasional (kode wilayah) dan daftar Desa; simpan sebagai konfigurasi `BALAI_KECAMATAN_KODE`. Prototipe memakai kode placeholder yang didokumentasikan.
 - [ ] **F0-11** — Minta berita acara persetujuan ruang lingkup dan penetapan penanggung jawab Balai (`persetujuan_balai_template.md`); catat bukti permintaan (tanggal, kanal dan rujukan bukti yang aksesnya sesuai). Tugas ini selesai ketika permintaan terbukti disampaikan, bukan ketika G0 terpenuhi. Jangan menyalin data pribadi/kredensial ke repo. Penantian jawaban tidak memblokir pengembangan sintetis.
@@ -253,7 +253,7 @@ Masalah, keputusan, tindak lanjut:
 | Fase/Gerbang | Status | Bukti gerbang selesai |
 |---|---|---|
 | G0 (persetujuan Balai) | Belum | — |
-| F0 | Berjalan; F0-01 sampai F0-07 selesai | [Inventaris](evidence/F0-01-environment.md), [stack lokal](evidence/F0-02-stack.md), [repository private](evidence/F0-03-repository.md), [MySQL terpisah](evidence/F0-04-mysql.md), [fondasi panel](evidence/F0-05-panels.md), [build/server](evidence/F0-06-assets.md); [CI terbaru berhasil setelah perbaikan baseline flag](evidence/F0-07-ci.md); exit fase F0 belum terpenuhi |
+| F0 | Berjalan; F0-01 sampai F0-08 selesai | [Inventaris](evidence/F0-01-environment.md), [stack lokal](evidence/F0-02-stack.md), [repository private](evidence/F0-03-repository.md), [MySQL terpisah](evidence/F0-04-mysql.md), [fondasi panel](evidence/F0-05-panels.md), [build/server](evidence/F0-06-assets.md); [CI terbaru berhasil setelah perbaikan baseline flag](evidence/F0-07-ci.md); exit fase F0 belum terpenuhi |
 | F1 | Belum dimulai | — |
 | F2 + DG-1 | Belum dimulai | — |
 | F3 | Belum dimulai | — |

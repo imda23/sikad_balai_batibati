@@ -456,3 +456,7 @@ Log pengguna memungkinkan reproduksi dua kegagalan hosted. Dotenv memuat ulang f
 ### F0-07 - CI hosted lulus setelah perbaikan
 
 Commit a18748a berhasil di-push; [run 43166518872](https://github.com/imda23/sikad_balai_batibati/actions/runs/43166518872) completed/success untuk formatter, PHPUnit/assets dan Composer audit. Autentikasi GitHub pulih. F0-07 ditandai selesai dengan bukti hosted; fase F0 keseluruhan masih berjalan. Dependabot belum diaktifkan di default branch dan tidak ada merge main. Status pending pada catatan sebelumnya dipertahankan sebagai riwayat.
+
+### F0-08 - Smoke test route panel dan build aset
+
+12 November 2026: tes fondasi PHPUnit 3 passed/21 assertions dan build Vite exit 0 (61 modul). Flag Kader aktif/mati, dua login, redirect tamu dan discovery terpisah diperiksa pada environment sintetis. F0-08 selesai dengan bukti docs/evidence/F0-08-smoke.md. Tidak mengubah source/dependency, tidak memproses data nyata, tidak menyatakan pengamanan F1 atau seluruh fase F0 selesai.

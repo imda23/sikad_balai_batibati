@@ -421,3 +421,7 @@ Tujuh commit F0-01 sampai F0-07 sudah di-push ke fase/F0-07-ci. [Run 43147099320
 ### Hasil CI setelah perbaikan flag PHPUnit
 
 [Run 43166518872](https://github.com/imda23/sikad_balai_batibati/actions/runs/43166518872), commit a18748a4147adda566233195e427837f0e1e3539: completed/success. Job PHP formatting (131009555451), Composer audit (131009555812), PHPUnit and assets (131009555837) seluruhnya success. Hasil ini menggantikan status pending F0-07 sebelumnya. Bukti hosted membuktikan workflow tugas ini, bukan kelulusan seluruh matriks T-77 atau fitur keamanan F1.
+
+### Smoke test F0-08
+
+Tes fondasi yang sudah ada dijalankan ulang tanpa duplikasi: `php artisan test --compact tests/Feature/PanelFoundationTest.php` exit 0, 3 passed/21 assertions. Mencakup flag aktif/mati, kedua login, redirect tamu dan pemisahan discovery. `npm.cmd run build` exit 0, 61 modul. [Bukti output](evidence/F0-08-smoke.md). Tidak meluluskan uji browser atau keamanan pengguna F1, termasuk keseluruhan T-41.
