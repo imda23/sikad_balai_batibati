@@ -1,7 +1,7 @@
 # F1-04 - Rancangan r1 dan checkpoint akses dua panel
 
 Tanggal: 13 November 2026. Branch: fase/F1-04-panel-access.
-Status: rancangan r1 disetujui pengguna pada 13 November 2026 melalui jawaban "Ya saya setujui rancangan r1". Implementasi tersedia dan suite lokal lulus; [hasil aktual](F1-04-final-review.md) menunggu checkpoint akhir manusia sebelum Done.
+Status: rancangan r1 dan checkpoint akhir telah disetujui pengguna. Jawaban "lanjut" atas permintaan persetujuan hasil akhir dicatat pada 13 November 2026; [F1-04 selesai](F1-04-final-review.md).
 
 ## Sumber dan kondisi saat ini
 
@@ -71,7 +71,7 @@ Tidak mengimplementasikan policies/ownership resource F1-05, provisioning F1-06,
 | Checkpoint | Reviewer/tanggal/revisi | Hasil | Bukti |
 |---|---|---|---|
 | Sebelum implementasi otorisasi panel | Pengguna percakapan proyek / r1 / 13 November 2026 | Disetujui: "Ya saya setujui rancangan r1" | Rancangan dan tes negatif aktual di dokumen ini |
-| Sebelum Done F1-04 | Menunggu pengguna / implementasi 13 November 2026 | Belum disetujui untuk Done | [Kode, tes, hasil aktual dan temuan](F1-04-final-review.md) |
+| Sebelum Done F1-04 | Pengguna percakapan proyek / 13 November 2026 / 8dce214 | Disetujui melalui jawaban "lanjut" atas pertanyaan persetujuan hasil akhir | [Kode, tes, hasil aktual dan temuan](F1-04-final-review.md) |
 
 AGENTS.md: "Tanpa checkpoint terkait, jangan mulai implementasi kritis atau menandai tugas selesai; lanjutkan pekerjaan independen yang sudah diizinkan." Persetujuan akhir F1-03 tidak otomatis menjadi persetujuan rancangan F1-04.
 
@@ -81,7 +81,7 @@ Spec: rancangan r1 pada dokumen ini. Kerjakan inline pada branch fase/F1-04-pane
 
 - [x] Langkah 1: tambah tes record hilang, ID principal berubah, pemalsuan role/identitas di memori, Admin saat flag mati, konfigurasi production, request Livewire Kader setelah flag mati, snapshot lintas akun, dan kontrol Livewire sah. Rekam red sebelum implementasi.
 - [x] Langkah 2: implementasikan FilamentUser::canAccessPanel: default-deny untuk ID panel/akun tidak sah; query keadaan akun tersimpan terbaru dengan role/status/kader_id sesuai panel dan exists Kader; flag harus boolean true. ID principal yang berubah hanya di memori ditolak, agar query tidak memakai akun lain. Konfigurasi dua provider memakai guard web dan middleware autentikasi persisten yang sudah didukung paket.
-- [ ] Langkah 3: tes panel terarah, Pint, suite penuh MySQL, review kode dan perbaikan temuan. Commit/push hasil terverifikasi dan catat CI untuk checkpoint akhir manusia sebelum Done.
+- [x] Langkah 3: tes panel terarah, Pint, suite penuh MySQL, review kode dan perbaikan temuan. Commit/push hasil terverifikasi dan catat CI untuk checkpoint akhir manusia sebelum Done.
 
 Review focus: keadaan DB melawan principal stale, ID asli principal, query/koneksi yang sama, flag mati saat route masih hidup, persistent middleware pada POST Livewire sah, akun tanpa penugasan, validasi tanpa memperluas hak/provisioning/forced change atau mengubah fillable.
 
@@ -91,4 +91,4 @@ Ledger red tambahan sebelum implementasi: PanelAccessCheckpointTest diperluas me
 
 Ledger green/review: tes panel setelah implementasi 42 passed/250 assertions, exit 0. Review AI tidak menemukan Critical/Important; meminta tambahan cakupan role/kader_id DB yang berubah sesudah halaman terbuka. Dua arah role ditambahkan dan lulus 2 passed/26 assertions; tidak memerlukan perubahan implementasi. Pint terakhir exit 0/result passed. Suite penuh setelah formatter: 254 passed/1401 assertions, exit 0, 50.69s. Tidak ada temuan tersisa dari review F1-04. Review AI bukan pengganti manusia; CI dan checkpoint akhir dicatat pada hasil aktual.
 
-Ledger CI: implementasi 8dce214 berhasil di-push; run 43292240727 seluruh job success. Hasil aktual siap untuk checkpoint akhir manusia; F1-04 belum dicentang.
+Ledger CI: implementasi 8dce214 berhasil di-push; run 43292240727 seluruh job success. Hasil aktual disetujui pengguna melalui jawaban "lanjut" pada 13 November 2026; F1-04 dicentang.

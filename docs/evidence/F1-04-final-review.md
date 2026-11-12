@@ -1,7 +1,7 @@
 # F1-04 - Hasil aktual untuk checkpoint akhir manusia
 
 Tanggal: 13 November 2026. Branch: fase/F1-04-panel-access.
-Status: implementasi tersedia, suite lokal lulus; menunggu review akhir manusia sebelum checkbox F1-04 dicentang.
+Status: checkpoint akhir disetujui pengguna pada 13 November 2026; F1-04 selesai dan checkbox dicentang.
 
 ## Persetujuan dan sumber
 
@@ -52,9 +52,9 @@ Penolakan request berikutnya setelah nonaktif tidak membuktikan seluruh storage 
 
 | Reviewer | Tanggal/revisi | Hasil | Bukti |
 |---|---|---|---|
-| Menunggu pengguna | Implementasi branch F1-04 / 13 November 2026 | Belum disetujui untuk Done | Kode 8dce214, tes, hasil aktual, penutupan temuan dan CI pada dokumen ini |
+| Pengguna percakapan proyek | 13 November 2026 / implementasi 8dce214 | Disetujui melalui jawaban "lanjut" atas pertanyaan persetujuan hasil akhir | Percakapan proyek; kode, tes, hasil aktual, penutupan temuan dan CI pada dokumen ini |
 
-AGENTS.md mensyaratkan review kode/tes/hasil aktual dan penutupan temuan sebelum Done. Checkbox F1-04 tetap terbuka sampai hasil aktual ini disetujui pengguna.
+Pengguna menjawab "lanjut" langsung atas pertanyaan persetujuan hasil akhir F1-04. Jawaban dicatat sebagai persetujuan untuk menutup F1-04 dan melanjutkan tahap berikutnya, melengkapi checkpoint rancangan r1. Kedua checkpoint terpenuhi dan checkbox dicentang. Persetujuan ini terbatas pada F1-04, tidak menutup tugas keamanan berikutnya atau gerbang G0.
 
 ## Bukti CI
 

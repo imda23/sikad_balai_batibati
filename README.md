@@ -169,8 +169,8 @@ CI implementasi F1-03 cd3764e: [run 43222322667](https://github.com/imda23/sikad
 
 [Rancangan r1 dan tes negatif](docs/evidence/F1-04-panel-access-checkpoint.md) tersedia. User belum menerapkan kontrak FilamentUser: fallback local membolehkan akses silang/akun nonaktif, sementara testing menolak semua akun. Tes awal 11 failed, 8 passed/89 assertions membuktikan kondisi ini, termasuk request Livewire setelah nonaktif. F1-04 menunggu review rancangan sebelum implementasi otorisasi; belum dicentang.
 
-## F1-04: implementasi tersedia untuk review akhir
+## F1-04 selesai: checkpoint akhir disetujui
 
-User kini memeriksa role/status/identitas akun dari DB terkini melalui canAccessPanel. Akses silang/nonaktif/flag mati ditolak pada HTTP dan Livewire; akun sah tetap diterima. Guard web bersama dan pemeriksaan persistent dipertahankan. Suite setelah Pint **254 passed/1401 assertions**. [Hasil aktual dan batas](docs/evidence/F1-04-final-review.md). Status ini menggantikan catatan red sebelum implementasi; checkbox menunggu review akhir manusia. Policies, forced change dan login username tetap tugas berikutnya.
+User kini memeriksa role/status/identitas akun dari DB terkini melalui canAccessPanel. Akses silang/nonaktif/flag mati ditolak pada HTTP dan Livewire; akun sah tetap diterima. Guard web bersama dan pemeriksaan persistent dipertahankan. Suite setelah Pint **254 passed/1401 assertions**. [Hasil aktual dan batas](docs/evidence/F1-04-final-review.md). Status ini menggantikan catatan red sebelum implementasi; checkpoint akhir disetujui pengguna pada 13 November 2026 melalui jawaban "lanjut" atas pertanyaan persetujuan hasil dan checkbox F1-04 dicentang. Policies, forced change dan login username tetap tugas berikutnya.
 
-CI implementasi F1-04 8dce214: [run 43292240727](https://github.com/imda23/sikad_balai_batibati/actions/runs/43292240727) seluruh job success. Hasil siap untuk checkpoint akhir manusia.
+CI implementasi F1-04 8dce214: [run 43292240727](https://github.com/imda23/sikad_balai_batibati/actions/runs/43292240727) seluruh job success. Hasil disetujui pengguna untuk Done pada 13 November 2026.
