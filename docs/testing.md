@@ -457,3 +457,7 @@ Checkpoint r1 disetujui pengguna. UserAuditSchemaTest memverifikasi schema aktua
 ### F1-03 checkpoint identitas sebelum implementasi
 
 CoreIdentifierConstraintTest menguji raw INSERT/UPDATE username dan UPDATE NIK/NIP/kode SIGA pada MySQL testing sintetis. Setelah Pint 20 failed, 4 passed/98 assertions, exit 1 (15.64s); kegagalan membuktikan constraint format belum tersedia, bukan dianggap PASS. [Rancangan, expected result dan checkpoint](evidence/F1-03-identifier-checkpoint.md). Implementasi helper/constraint tambahan belum dimulai; seluruh T-54/T-63 belum ditutup.
+
+### F1-03 hasil implementasi sesudah persetujuan r1
+
+Pengguna menyetujui rancangan r1. Setelah perluasan tes, red 62 failed/4 passed (155 assertions), model username red 12 failed/12 assertions, lalu tes awal green 78 passed/285 assertions. Tambahan tes menemukan whitespace FK opsional; red 1 failed/2 passed (17 assertions) diperbaiki menjadi 3 passed/18 assertions. Setelah Pint suite penuh MySQL **213 passed/1146 assertions**, exit 0, 97.36s. [Bukti dan checkpoint akhir](evidence/F1-03-final-review.md). Dua tambahan cakupan Minor dicatat; tidak ada Critical/Important pada review AI. Bukan kelulusan seluruh T-54/T-63 atau konkurensi/otorisasi.

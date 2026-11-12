@@ -3,9 +3,11 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Username;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -33,6 +35,12 @@ class User extends Authenticatable
             'status_aktif' => 'boolean',
             'wajib_ganti_password' => 'boolean',
         ];
+    }
+
+    /** @return Attribute<string, mixed> */
+    protected function username(): Attribute
+    {
+        return Attribute::make(set: fn (mixed $value): string => Username::validated($value));
     }
 
     /** @return BelongsTo<Kader, $this> */

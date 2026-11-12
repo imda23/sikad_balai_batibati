@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use App\CoreIdentifierValidator;
 use Database\Factories\PlkbFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -24,6 +26,12 @@ class Plkb extends Model
             'tanggal_mulai_tugas' => 'immutable_date:Y-m-d',
             'status_aktif' => 'boolean',
         ];
+    }
+
+    /** @return Attribute<?string, mixed> */
+    protected function nip(): Attribute
+    {
+        return Attribute::make(set: fn (mixed $value): mixed => CoreIdentifierValidator::normalizeOptionalText($value));
     }
 
     /** @return HasMany<PenugasanPlkb, $this> */

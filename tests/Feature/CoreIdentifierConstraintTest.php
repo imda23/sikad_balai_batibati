@@ -58,6 +58,16 @@ class CoreIdentifierConstraintTest extends TestCase
     }
 
     #[DataProvider('invalidDomainIdentifiers')]
+    public function test_raw_insert_rejects_invalid_domain_identifier(string $modelClass, string $field, string $value): void
+    {
+        $payload = $modelClass::factory()->raw([$field => $value]);
+        $table = (new $modelClass)->getTable();
+
+        $this->assertDatabaseRejects(fn () => DB::table($table)->insert($payload), 3819);
+        $this->assertDatabaseCount($table, 0);
+    }
+
+    #[DataProvider('invalidDomainIdentifiers')]
     public function test_raw_update_rejects_invalid_domain_identifier(string $modelClass, string $field, string $value): void
     {
         $model = $modelClass::factory()->create();

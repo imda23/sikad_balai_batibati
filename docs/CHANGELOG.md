@@ -512,3 +512,7 @@ Commit a18748a berhasil di-push; [run 43166518872](https://github.com/imda23/sik
 ### F1-03 - Rancangan r1 dan bukti negatif identitas
 
 12 November 2026: branch fase/F1-03-constraints-validation dibuat dari F1-02 yang disetujui. Ditambahkan CoreIdentifierConstraintTest: setelah Pint 20 failed, 4 passed/98 assertions pada MySQL testing sintetis. [Rancangan r1](evidence/F1-03-identifier-checkpoint.md) mengusulkan helper normalisasi/validator bersama dan CHECK tambahan, mempertahankan FK/generated aktif yang ada. Checkpoint manusia sebelum implementasi identitas akun masih menunggu; F1-03 tetap terbuka. Tidak mengubah kode produk, PRD/skema, dependency, akun operasional atau data nyata.
+
+### F1-03 - Implementasi sesudah persetujuan rancangan r1
+
+12 November 2026: pengguna menyatakan "Ya saya setujui rancangan r1"; dicatat sebagai checkpoint pra-implementasi. Migration baru menambah lima CHECK identitas, helper Username dan CoreIdentifierValidator menyediakan normalisasi/validasi bersama, User/Plkb dihubungkan melalui mutator. FK/generated aktif F1-02 dipertahankan. Red dan perbaikan whitespace FK opsional dibuktikan; setelah Pint suite 213 passed/1146 assertions. Review AI tidak menemukan Critical/Important; dua cakupan tes Minor dicatat. [Hasil aktual untuk checkpoint akhir manusia](evidence/F1-03-final-review.md); F1-03 belum dicentang. Tidak mengubah PRD/skema/dependency atau memproses data pribadi nyata.

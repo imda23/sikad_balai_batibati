@@ -158,3 +158,7 @@ Seluruh 14 struktur inti dan relasi kini tersedia, termasuk penyesuaian users se
 ## F1-03: checkpoint rancangan identitas
 
 [Rancangan r1 dan tes negatif](docs/evidence/F1-03-identifier-checkpoint.md) tersedia. Setelah Pint tes terarah: 20 failed, 4 passed/98 assertions pada MySQL testing sintetis; constraint format tambahan belum diimplementasikan. F1-03 menunggu review rancangan sebelum implementasi identitas akun sesuai AGENTS.md. F1-02 tetap selesai.
+
+## F1-03: implementasi tersedia untuk review akhir
+
+Constraint format identifier dan validator backend bersama tersedia setelah persetujuan r1. Username dinormalisasi bersama, NIP/FK opsional kosong menjadi NULL, update parsial menjaga field lama. Suite setelah Pint **213 passed/1146 assertions**. [Hasil aktual, temuan dan batas](docs/evidence/F1-03-final-review.md). Status ini menggantikan catatan red/pending implementasi sebelumnya; checkbox menunggu checkpoint akhir manusia. Belum menjalankan migration development atau membuka alur akun/Resource baru.
