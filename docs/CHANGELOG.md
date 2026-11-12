@@ -460,3 +460,7 @@ Commit a18748a berhasil di-push; [run 43166518872](https://github.com/imda23/sik
 ### F0-08 - Smoke test route panel dan build aset
 
 12 November 2026: tes fondasi PHPUnit 3 passed/21 assertions dan build Vite exit 0 (61 modul). Flag Kader aktif/mati, dua login, redirect tamu dan discovery terpisah diperiksa pada environment sintetis. F0-08 selesai dengan bukti docs/evidence/F0-08-smoke.md. Tidak mengubah source/dependency, tidak memproses data nyata, tidak menyatakan pengamanan F1 atau seluruh fase F0 selesai.
+
+### F0-09 - Pemeriksaan awal kebutuhan hosting
+
+12 November 2026: belum ada nama penyedia/paket target di dokumen. Matriks kemampuan dan risiko ditambahkan ke deployment_guide.md berdasarkan composer.lock dan aturan operasional yang sudah ditetapkan. PHP root/Laravel ^8.3; runtime yang sudah diuji 8.5. Belum ada pengujian target, pengadaan, akses akun atau perubahan dependency. F0-09 tetap belum selesai; menunggu informasi penyedia/paket dan bukti kemampuan wajib, termasuk audit database serta backup off-server.
