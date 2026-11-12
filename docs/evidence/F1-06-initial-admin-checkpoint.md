@@ -1,7 +1,7 @@
 # F1-06 - Rancangan r1 dan checkpoint provisioning Admin awal
 
 Tanggal: 13 November 2026. Branch: fase/F1-06-initial-admin.
-Status: rancangan dan tes kontrak/negatif tersedia; command/action provisioning belum diimplementasikan. Menunggu checkpoint manusia sebelum implementasi. F1-06 belum selesai.
+Status: pengguna menyatakan "setuju" atas rancangan r1 pada 13 November 2026. Dicatat sebagai checkpoint sebelum implementasi; hasil akhir tetap harus direview sebelum Done.
 
 ## Sumber, tujuan dan pendekatan
 
@@ -84,7 +84,21 @@ F1-06 bukan aktivasi operasional F8-04, bukan pemulihan F1-12, forced-change UI/
 
 | Checkpoint | Reviewer/tanggal/revisi | Hasil | Bukti |
 |---|---|---|---|
-| Sebelum implementasi provisioning/locking/audit bootstrap | Menunggu pengguna / 13 November 2026 / r1 | Belum disetujui | Rancangan, expected result dan batas red pada dokumen ini |
+| Sebelum implementasi provisioning/locking/audit bootstrap | Pengguna percakapan proyek / 13 November 2026 / r1 | Disetujui: "setuju" | Rancangan, expected result dan batas red pada dokumen ini |
 | Sebelum Done F1-06 | Belum tersedia | Belum direview | Kode/tes/hasil aktual disiapkan setelah implementasi |
 
 AGENTS.md: "Tanpa checkpoint terkait, jangan mulai implementasi kritis atau menandai tugas selesai; lanjutkan pekerjaan independen yang sudah diizinkan." Persetujuan akhir F1-05 tidak otomatis menyetujui rancangan F1-06.
+
+## Rencana eksekusi r1 setelah persetujuan
+
+Spec: rancangan r1 pada dokumen ini. Implementasi inline di fase/F1-06-initial-admin. Skeleton dibuat melalui Artisan; belum ada akun operasional.
+
+- [x] Langkah 1: lengkapi tes terminal, rahasia, lock/reconnect dan dua worker dengan guard DB testing; rekam red sebelum isi perilaku.
+- [x] Langkah 2: action dan command, helper terminal, credential privat sekali-konsumsi serta exception metadata commit. Pin PDO pemilik lock; verifikasi identitas PDO dan IS_USED_LOCK sebelum penulisan. Jangan memakai query lock yang dapat reconnect otomatis ke session baru. Release memakai PDO pemilik asli.
+- [ ] Langkah 3: tes sempit/konkurensi, Pint, suite penuh, review kode/temuan dan perbaikan red-green. Commit/push green, periksa CI, siapkan checkpoint akhir manusia sebelum Done.
+
+Review focus: original PDO/lock lifetime, nested transaction dan after-commit failure, username collision sebelum password dibuat, audit sink failure tanpa akun parsial, tidak ada exception previous yang membocorkan hash/password, DTO debug/serialisasi/clone, terminal output sesudah commit dan kemampuan terminal diperiksa ulang, worker stdout hanya status/ID sintetis. Detail pin PDO melaksanakan syarat koneksi yang sama dan reconnect fail-closed pada r1, bukan perubahan cakupan.
+
+Ledger red tambahan: tes checkpoint diperluas sebelum isi perilaku menghasilkan 23 failed, 2 passed/179 assertions, exit 2, 22.52s. Tes concurrency pertama mengalami benturan nama helper result dengan method final PHPUnit; helper diganti readWorkerResult dan import global yang tidak perlu dihapus. Run yang valid sesudah koreksi: 2 failed/14 assertions karena action handle belum diimplementasikan, exit 1, 11.79s. Error bootstrap awal tidak dipakai sebagai bukti concurrency.
+
+Temuan review reconnect di callback model direproduksi setelah implementasi awal: 2 failed/16 assertions, exit 1, 19.09s, karena satu akun tertinggal tanpa audit. Perbaikan memakai InitialAdminConnection dan alias privat sementara yang mengikat seluruh query model/transaksi ke PDO pemilik lock serta menolak disconnect/penggantian PDO/reconnect pada koneksi penulis. Callback afterCommit diuji pada koneksi penulis tersebut. Filter reconnect/lock/after-commit: 5 passed/53 assertions, exit 0, 17.89s. Seluruh dua file F1-06: 34 passed/396 assertions, exit 0, 44.39s. Review ulang AI read-only tidak menemukan Critical/Important baru; bukan pengganti checkpoint manusia.
