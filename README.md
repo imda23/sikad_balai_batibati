@@ -159,8 +159,8 @@ Seluruh 14 struktur inti dan relasi kini tersedia, termasuk penyesuaian users se
 
 [Rancangan r1 dan tes negatif](docs/evidence/F1-03-identifier-checkpoint.md) tersedia. Setelah Pint tes terarah: 20 failed, 4 passed/98 assertions pada MySQL testing sintetis; constraint format tambahan belum diimplementasikan. F1-03 menunggu review rancangan sebelum implementasi identitas akun sesuai AGENTS.md. F1-02 tetap selesai.
 
-## F1-03: implementasi tersedia untuk review akhir
+## F1-03 selesai: checkpoint akhir disetujui
 
-Constraint format identifier dan validator backend bersama tersedia setelah persetujuan r1. Username dinormalisasi bersama, NIP/FK opsional kosong menjadi NULL, update parsial menjaga field lama. Suite setelah Pint **213 passed/1146 assertions**. [Hasil aktual, temuan dan batas](docs/evidence/F1-03-final-review.md). Status ini menggantikan catatan red/pending implementasi sebelumnya; checkbox menunggu checkpoint akhir manusia. Belum menjalankan migration development atau membuka alur akun/Resource baru.
+Constraint format identifier dan validator backend bersama tersedia setelah persetujuan r1. Username dinormalisasi bersama, NIP/FK opsional kosong menjadi NULL, update parsial menjaga field lama. Suite setelah Pint **213 passed/1146 assertions**. [Hasil aktual, temuan dan batas](docs/evidence/F1-03-final-review.md). Status ini menggantikan catatan red/pending implementasi sebelumnya; checkpoint akhir disetujui pengguna pada 13 November 2026 melalui jawaban "saya setujui F1-03" dan checkbox F1-03 dicentang. Belum menjalankan migration development atau membuka alur akun/Resource baru.
 
-CI implementasi F1-03 cd3764e: [run 43222322667](https://github.com/imda23/sikad_balai_batibati/actions/runs/43222322667) seluruh job success. Hasil siap direview manusia sebelum Done.
+CI implementasi F1-03 cd3764e: [run 43222322667](https://github.com/imda23/sikad_balai_batibati/actions/runs/43222322667) seluruh job success. Hasil telah disetujui pengguna untuk Done pada 13 November 2026.

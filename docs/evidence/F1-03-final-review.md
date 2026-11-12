@@ -1,11 +1,11 @@
 # F1-03 - Hasil aktual untuk checkpoint akhir manusia
 
 Tanggal: 12 November 2026. Branch: fase/F1-03-constraints-validation.
-Status: implementasi tersedia, suite lokal lulus; menunggu review hasil aktual manusia sebelum checkbox F1-03 dicentang.
+Status: checkpoint akhir disetujui pengguna pada 13 November 2026; F1-03 selesai dan checkbox dicentang.
 
 ## Dasar dan persetujuan
 
-Pengguna percakapan proyek menyatakan "Ya saya setujui rancangan r1" atas [rancangan dan bukti red](F1-03-identifier-checkpoint.md). Ini persetujuan sebelum implementasi; hasil akhir berikut belum otomatis disetujui. Tidak mengubah PRD, schema_database, dependency atau gerbang G0.
+Pengguna percakapan proyek menyatakan "Ya saya setujui rancangan r1" atas [rancangan dan bukti red](F1-03-identifier-checkpoint.md). Ini persetujuan sebelum implementasi; persetujuan akhir terpisah dicatat pada checkpoint di bawah. Tidak mengubah PRD, schema_database, dependency atau gerbang G0.
 
 ## Kode dan perilaku yang direview
 
@@ -50,9 +50,9 @@ Validator ini adalah fondasi yang harus dipakai service/aksi domain berikutnya. 
 
 | Reviewer | Tanggal/revisi | Hasil | Bukti |
 |---|---|---|---|
-| Menunggu pengguna | Implementasi branch F1-03 / 12 November 2026 | Belum disetujui untuk Done | Kode cd3764e, tes, output, temuan dan CI pada dokumen ini |
+| Pengguna percakapan proyek | 13 November 2026 / implementasi cd3764e | Disetujui: "saya setujui F1-03" | Percakapan proyek; kode, tes, output, temuan dan CI pada dokumen ini |
 
-AGENTS.md mensyaratkan review kode/tes/hasil aktual dan penyelesaian temuan sebelum Done. Persetujuan rancangan r1 tidak menggantikan checkpoint akhir ini. Checkbox F1-03 tetap terbuka sampai hasil aktual disetujui.
+Persetujuan pengguna "saya setujui F1-03" melengkapi checkpoint rancangan r1 dan checkpoint akhir kode/tes/hasil aktual menurut AGENTS.md. F1-03 ditandai selesai pada 13 November 2026. Dua tambahan cakupan tes Minor tetap tercatat untuk tindak lanjut. Persetujuan ini terbatas pada F1-03, bukan penutupan tugas keamanan berikutnya atau gerbang G0.
 
 ## Bukti CI
 

@@ -1,7 +1,7 @@
 # F1-03 - Rancangan dan checkpoint constraint/validasi identitas
 
 Tanggal: 12 November 2026. Revisi rancangan: r1. Branch: fase/F1-03-constraints-validation.
-Status: rancangan r1 disetujui pengguna pada 12 November 2026 melalui jawaban "Ya saya setujui rancangan r1". Implementasi dan tes tersedia; [hasil aktual](F1-03-final-review.md) menunggu checkpoint akhir manusia sebelum Done.
+Status: rancangan r1 disetujui pada 12 November 2026; checkpoint akhir disetujui pengguna pada 13 November 2026 melalui jawaban "saya setujui F1-03". [Hasil aktual](F1-03-final-review.md) diterima dan F1-03 selesai.
 
 ## Tujuan dan acceptance criteria
 
@@ -50,7 +50,7 @@ Perintah: php artisan test --compact tests/Feature/CoreIdentifierConstraintTest.
 | Checkpoint | Reviewer/tanggal/revisi | Hasil | Rujukan |
 |---|---|---|---|
 | Sebelum implementasi identitas akun | Pengguna percakapan proyek / 12 November 2026 / r1 | Disetujui: "Ya saya setujui rancangan r1" | Rancangan dan red aktual di dokumen ini; CoreIdentifierConstraintTest |
-| Sebelum Done F1-03 | Belum tersedia | Belum direview | Kode dan hasil green akan disiapkan setelah implementasi |
+| Sebelum Done F1-03 | Pengguna percakapan proyek / 13 November 2026 / cd3764e | Disetujui: "saya setujui F1-03" | [Kode, tes, penutupan temuan dan CI](F1-03-final-review.md); percakapan proyek |
 
 AGENTS.md: "Tanpa checkpoint terkait, jangan mulai implementasi kritis atau menandai tugas selesai; lanjutkan pekerjaan independen yang sudah diizinkan." Persetujuan akhir F1-02 tidak otomatis menyetujui rancangan F1-03.
 
@@ -61,7 +61,7 @@ Spec: rancangan r1 pada dokumen ini. Laravel 13.39.0, Filament 5.11.1, PHPUnit 1
 - [x] Langkah 1: perluas tes raw INSERT domain dan tes validator/model dengan red lebih dulu. Tes tidak menambah endpoint dan tidak menyentuh data nyata.
 - [x] Langkah 2: migration baru add_identifier_checks_to_core_tables menambahkan CHECK NIK, username normal, NIP nonblank/NULL dan SIGA nonblank. Pertahankan semua kunci F1-02. Jalankan CoreIdentifierConstraintTest.
 - [x] Langkah 3: app/Username.php menyediakan normalisasi bersama; app/CoreIdentifierValidator.php menyediakan validasi user/kader/plkb/group termasuk FK dan hierarki terkait. User memakai mutator username; Plkb memakai mutator NIP kosong ke NULL. Event model tidak menggantikan constraint atau otorisasi; validator harus dipanggil service/aksi domain berikutnya. Jalankan CoreIdentifierValidationTest.
-- [ ] Langkah 4: Pint, seluruh suite MySQL, review perubahan, penutupan temuan, commit/push branch dan verifikasi CI. Persiapkan hasil aktual untuk checkpoint akhir manusia; F1-03 belum boleh dicentang sebelum itu.
+- [x] Langkah 4: Pint, seluruh suite MySQL, review perubahan, penutupan temuan, commit/push branch dan verifikasi CI. Hasil aktual direview dan disetujui pengguna pada 13 November 2026; checkbox F1-03 dicentang.
 
 Review focus: karakter kontrol/Unicode/whitespace; update parsial dengan FK lama; duplikat setelah normalisasi; input bukan string dan nol depan; jalur bulk/raw/quiet yang melewati event; kegagalan migration tanpa mengubah data lama; constraint SQL dan backend tetap terpisah dari otorisasi/locking.
 
@@ -69,4 +69,4 @@ Ledger: persetujuan r1 dicatat sebelum implementasi perilaku. Baseline red setel
 
 Ledger hasil: red diperluas 62 failed/4 passed (155 assertions); model username invalid 12 failed/12 assertions. Setelah implementasi dua file 78 passed/285 assertions. Temuan whitespace FK opsional direproduksi 1 failed/2 passed (17 assertions), diperbaiki menjadi 3 passed/18 assertions. Pint exit 0. Suite penuh setelah formatter: 213 passed/1146 assertions, exit 0, 97.36s. Review AI read-only tidak menemukan Critical/Important; dua cakupan Minor dicatat pada hasil akhir. Review AI bukan pengganti manusia. Tidak ada penyimpangan material dari rancangan r1.
 
-Ledger verifikasi akhir: implementasi cd3764e di-push dan CI run 43222322667 seluruh job success. Kode/tes/review AI/CI tersedia; checkpoint akhir manusia tetap menunggu.
+Ledger verifikasi akhir: implementasi cd3764e di-push dan CI run 43222322667 seluruh job success. Kode/tes/review AI/CI tersedia; checkpoint akhir manusia disetujui pada 13 November 2026.
