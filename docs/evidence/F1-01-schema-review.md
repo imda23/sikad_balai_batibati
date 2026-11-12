@@ -163,3 +163,7 @@ Enforcement yang dibuktikan: tiga hierarki valid (Desa saja, Desa+RW, Desa+RW+RT
 Ini tes kompatibilitas DDL rancangan, bukan constraint pada 14 tabel migration aplikasi. Raw SQL memakai kolom probe desa_kode untuk fixture ringkas; nama kolom produksi tetap desa_kelurahan_kode. SHOW CREATE TABLE dari migration aplikasi, seluruh generated key per jenis relasi, NIP/username/NIK/normalisasi nomor/alasan bersyarat, constraint users, dan semua tes service/API/Livewire tetap dikerjakan F1-02/F1-03/tugas domain. Uji konkurensi dua koneksi belum dilakukan. Tidak memenuhi T-62/T-63 end-to-end atau checkpoint manusia area kritis.
 
 F1-01 selesai untuk review, pemetaan migration, pemilihan sumber prototipe dan keputusan fisik dengan bukti kompatibilitas dasar. F1-02 belum dimulai. Persetujuan snapshot bukan persetujuan rancangan/hasil implementasi kritis; checkpoint manusia AGENTS.md tetap wajib pada area terkait. Hosting/G0/F0-11 tetap terbuka.
+
+## CI setelah keputusan dan probe MySQL
+
+Commit 22e64e320d2d2789e4d8244f8ee1c8e8d33743a3 berhasil di-push. [Run 43174700660](https://github.com/imda23/sikad_balai_batibati/actions/runs/43174700660) completed/success melalui GitHub API: PHP formatting (131036007340), Composer audit (131036007682), PHPUnit and assets (131036007703) seluruhnya success. Repository private terkonfirmasi; tidak ada merge main.
