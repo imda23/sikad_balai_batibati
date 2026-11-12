@@ -164,3 +164,7 @@ Seluruh 14 struktur inti dan relasi kini tersedia, termasuk penyesuaian users se
 Constraint format identifier dan validator backend bersama tersedia setelah persetujuan r1. Username dinormalisasi bersama, NIP/FK opsional kosong menjadi NULL, update parsial menjaga field lama. Suite setelah Pint **213 passed/1146 assertions**. [Hasil aktual, temuan dan batas](docs/evidence/F1-03-final-review.md). Status ini menggantikan catatan red/pending implementasi sebelumnya; checkpoint akhir disetujui pengguna pada 13 November 2026 melalui jawaban "saya setujui F1-03" dan checkbox F1-03 dicentang. Belum menjalankan migration development atau membuka alur akun/Resource baru.
 
 CI implementasi F1-03 cd3764e: [run 43222322667](https://github.com/imda23/sikad_balai_batibati/actions/runs/43222322667) seluruh job success. Hasil telah disetujui pengguna untuk Done pada 13 November 2026.
+
+## F1-04: checkpoint akses dua panel
+
+[Rancangan r1 dan tes negatif](docs/evidence/F1-04-panel-access-checkpoint.md) tersedia. User belum menerapkan kontrak FilamentUser: fallback local membolehkan akses silang/akun nonaktif, sementara testing menolak semua akun. Tes awal 11 failed, 8 passed/89 assertions membuktikan kondisi ini, termasuk request Livewire setelah nonaktif. F1-04 menunggu review rancangan sebelum implementasi otorisasi; belum dicentang.

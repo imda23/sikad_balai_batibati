@@ -463,3 +463,9 @@ CoreIdentifierConstraintTest menguji raw INSERT/UPDATE username dan UPDATE NIK/N
 Pengguna menyetujui rancangan r1. Setelah perluasan tes, red 62 failed/4 passed (155 assertions), model username red 12 failed/12 assertions, lalu tes awal green 78 passed/285 assertions. Tambahan tes menemukan whitespace FK opsional; red 1 failed/2 passed (17 assertions) diperbaiki menjadi 3 passed/18 assertions. Setelah Pint suite penuh MySQL **213 passed/1146 assertions**, exit 0, 97.36s. [Bukti dan checkpoint akhir](evidence/F1-03-final-review.md). Dua tambahan cakupan Minor dicatat; tidak ada Critical/Important pada review AI. Bukan kelulusan seluruh T-54/T-63 atau konkurensi/otorisasi.
 
 CI F1-03 pada cd3764ed142ce93d1e9ea461b5a6f068d081ae8f: [run 43222322667](https://github.com/imda23/sikad_balai_batibati/actions/runs/43222322667) completed/success untuk PHPUnit and assets, PHP formatting dan Composer audit. Diverifikasi melalui API; checkpoint akhir manusia disetujui pada 13 November 2026 melalui jawaban "saya setujui F1-03". Pencatatan persetujuan hanya dokumentasi; suite tidak dijalankan ulang.
+
+### F1-04 - Checkpoint akses panel sebelum implementasi
+
+PanelAccessCheckpointTest memakai MySQL testing sintetis dan config app.env local/testing untuk membuktikan fallback paket tanpa kontrak FilamentUser. Run awal 11 failed, 8 passed/89 assertions, exit 1, 57.37s. HTTP akses silang/nonaktif dan Livewire setelah deactivation masih 200 di local; akun sah di testing justru 403. Tiga tes kontrak gagal terpisah karena interface belum diterapkan. [Rancangan r1, matriks actual/expected dan batas](evidence/F1-04-panel-access-checkpoint.md). Ini bukti red untuk checkpoint, bukan kelulusan otorisasi/seluruh T-63.
+
+Pengulangan F1-04 setelah Pint bersama PanelFoundationTest: 11 failed, 11 passed/110 assertions, exit 1, 19.83s. Tiga tes fondasi tetap lulus; kegagalan hanya checkpoint yang belum diimplementasikan.

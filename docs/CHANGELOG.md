@@ -522,3 +522,7 @@ Bukti hosted CI F1-03: implementasi cd3764e berhasil di-push; [run 43222322667](
 ### F1-03 - Persetujuan akhir manusia dan penyelesaian
 
 13 November 2026: pengguna percakapan proyek menyatakan "saya setujui F1-03" setelah menerima hasil aktual, batas cakupan dan dua tambahan cakupan tes Minor. Dicatat sebagai checkpoint akhir untuk implementasi cd3764e, melengkapi persetujuan rancangan r1 pada 12 November 2026. [Bukti hasil akhir](evidence/F1-03-final-review.md): suite setelah Pint 213 passed/1146 assertions dan CI run 43222322667 seluruh job success. Checkbox F1-03 dicentang; README/testing/checkpoint diselaraskan. Tambahan cakupan Minor tetap dicatat untuk tindak lanjut. Pembaruan ini hanya dokumentasi tanpa pengujian ulang aplikasi; tidak menutup F1-04 dan tugas keamanan berikutnya atau gerbang G0.
+
+### F1-04 - Rancangan r1 dan tes negatif akses panel
+
+13 November 2026: dibuat branch fase/F1-04-panel-access sesudah F1-03 disetujui. [Rancangan r1](evidence/F1-04-panel-access-checkpoint.md) mengusulkan FilamentUser::canAccessPanel default-deny, keadaan akun terkini dari DB, guard web bersama dan pemeriksaan Livewire persisten. Tes awal 11 failed, 8 passed/89 assertions membuktikan fallback local yang mengizinkan akses silang/nonaktif serta Livewire setelah nonaktif; di testing akun sah belum dapat masuk. Pint exit 0. Belum mengubah kode produk/PRD/skema/dependency, belum menerapkan otorisasi dan belum ada checkpoint pra-implementasi manusia. F1-04 tetap terbuka; semua fixture sintetis.
