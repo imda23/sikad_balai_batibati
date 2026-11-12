@@ -70,7 +70,7 @@ Acuan tes adalah **PHPUnit**, mengikuti AGENTS.md. Development memakai db_sikad_
 
 Untuk checkout baru, salin .env.testing.example ke .env.testing hanya bila belum ada, isi kredensial MySQL lokal, siapkan database testing terpisah dengan nama db_sikad_balai_testing dan buat key testing dengan `php artisan key:generate --env=testing --no-interaction`. Perintah key:generate diverifikasi melalui --help; pada sesi ini key testing dibuat langsung tanpa menampilkan nilainya. Jangan memakai key atau database produksi. Setelah perubahan konfigurasi yang pernah di-cache, jalankan `php artisan config:clear --no-interaction` sebelum tes.
 
-[Bukti F0-04](docs/evidence/F0-04-mysql.md) mencatat kegagalan awal SQLite, perbaikan prioritas environment dan hasil suite. Database testing masih kosong; belum menjalankan migration/seeder/constraint/konkurensi. Default database collation lokal bukan keputusan FK dataset wilayah F1. Tes contoh dan koneksi bukan bukti penerimaan fitur MVP. Workflow CI F0-07 sudah dijalankan; tes gagal pada run pertama dan diagnosis masih pending.
+[Bukti F0-04](docs/evidence/F0-04-mysql.md) mencatat kegagalan awal SQLite, perbaikan prioritas environment dan hasil suite. Pada akhir F0-04 database testing masih kosong; kelompok F1-02 kini menjalankan migration referensi di database testing dan fixture sintetis melalui tes. Uji domain/konkurensi tetap tugas terkait. Default database collation lokal bukan keputusan FK dataset wilayah F1. Tes contoh dan koneksi bukan bukti penerimaan fitur MVP. Workflow CI F0-07 sudah dijalankan; tes gagal pada run pertama dan diagnosis masih pending.
 
 ## Menjalankan hasil build di Laragon Windows
 
@@ -142,3 +142,7 @@ WITA/Asia/Makassar dikonfirmasi pengguna. APP_TIMEZONE dibaca config/app.php den
 ## Pembaruan F1-01
 
 Pengguna menyetujui snapshot wilayah c2eff088 khusus prototipe dengan perbedaan metadata versi tercatat. Review/peta migration dan keputusan PK/FK VARCHAR(20)/ascii/ascii_bin selesai. Probe kompatibilitas MySQL 8.0.30 lulus 9 tes/60 assertions; suite setelah Pint 27 passed/103 assertions. [Bukti](docs/evidence/F1-01-schema-review.md). Status ini menggantikan status awal F1-01 pending di atas. Migration inti F1-02 belum dimulai; constraint aplikasi/keamanan tetap membutuhkan tes dan checkpoint terkait.
+
+## F1-02 parsial: empat tabel referensi
+
+Migration, model ber-key string, factory dan relasi provinsi sampai desa/kelurahan tersedia. Semua kode PK/FK VARCHAR(20)/ascii_bin, nama utf8mb4_unicode_ci, InnoDB. Model tidak memfilter referensi nasional ke kecamatan operasional. WilayahSintetisSeeder hanya local/testing dan tidak dipanggil seeder default; bukan importer nasional. Tes terarah 20 passed/168 assertions; suite setelah Pint 47 passed/271 assertions. [Bukti dan batas](docs/evidence/F1-02-wilayah-reference.md). LazilyRefreshDatabase mereset hanya DB testing setelah guard; jangan mengarahkannya ke database lain. Development belum dimigrasikan, dataset belum diimpor, F1-02 keseluruhan belum selesai.
