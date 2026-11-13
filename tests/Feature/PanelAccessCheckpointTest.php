@@ -7,6 +7,7 @@ use App\Models\User;
 use Filament\Facades\Filament;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
+use Illuminate\Auth\SessionGuard;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
@@ -92,7 +93,8 @@ class PanelAccessCheckpointTest extends TestCase
     {
         $this->assertSame('web', Filament::getPanel('admin')->getAuthGuard());
         $this->assertSame('web', Filament::getPanel('kader')->getAuthGuard());
-        $this->assertSame('session', config('auth.guards.web.driver'));
+        $this->assertSame('session-only', config('auth.guards.web.driver'));
+        $this->assertInstanceOf(SessionGuard::class, $this->app['auth']->guard('web'));
         $this->assertSame(User::class, config('auth.providers.users.model'));
     }
 
@@ -299,7 +301,7 @@ class PanelAccessCheckpointTest extends TestCase
     {
         $stamp = $this->app['auth']->guard('web')->hashPasswordForCookie($user->getAuthPassword());
 
-        return $this->actingAs($user, 'web')->withSession(['password_hash_web' => $stamp]);
+        return $this->actingAs($user, 'web')->withSession(['auth_activity_web' => now()->getTimestamp(), 'password_hash_web' => $stamp]);
     }
 
     private function account(string $role, bool $active): User

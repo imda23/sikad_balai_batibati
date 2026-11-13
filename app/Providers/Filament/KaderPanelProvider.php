@@ -2,6 +2,8 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Login;
+use App\Http\Middleware\EnsureActiveSession;
 use App\Http\Middleware\EnsureCurrentPasswordSession;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -35,7 +37,7 @@ class KaderPanelProvider extends PanelProvider
             ->id('kader')
             ->path('kader')
             ->authGuard('web')
-            ->login()
+            ->login(Login::class)
             ->colors([
                 'primary' => Color::Amber,
             ])
@@ -58,6 +60,7 @@ class KaderPanelProvider extends PanelProvider
                 DispatchServingFilamentEvent::class,
             ])
             ->authMiddleware([
+                EnsureActiveSession::class,
                 Authenticate::class,
                 EnsureCurrentPasswordSession::class,
             ], isPersistent: true);
