@@ -2,6 +2,7 @@
 
 namespace App\Filament;
 
+use App\LoginThrottle;
 use App\PasswordSession;
 use App\SessionOnlyGuard;
 use App\Username;
@@ -19,6 +20,8 @@ use Throwable;
 
 class Login extends BaseLogin
 {
+    private bool $insideLoginThrottle = false;
+
     #[Unexposed]
     public function form(Schema $schema): Schema
     {
@@ -34,18 +37,24 @@ class Login extends BaseLogin
     public function authenticate(#[SensitiveParameter] mixed ...$arguments): ?LoginResponse
     {
         try {
-            if ($arguments !== [] || array_diff(array_keys($this->data ?? []), ['username', 'password']) !== []) {
-                $this->throwFailureValidationException();
-            }
+            return app(LoginThrottle::class)->handle($this->data['username'] ?? null, request()->ip() ?? '', function () use ($arguments): ?LoginResponse {
+                $this->insideLoginThrottle = true;
+                try {
+                    if ($arguments !== [] || array_diff(array_keys($this->data ?? []), ['username', 'password']) !== []) {
+                        $this->throwFailureValidationException();
+                    }
+                    $response = parent::authenticate();
+                    if ($response !== null) {
+                        $guard = Filament::auth();
+                        abort_unless($guard instanceof SessionOnlyGuard, 503);
+                        $guard->ensurePersisted();
+                    }
 
-            $response = parent::authenticate();
-            if ($response !== null) {
-                $guard = Filament::auth();
-                abort_unless($guard instanceof SessionOnlyGuard, 503);
-                $guard->ensurePersisted();
-            }
-
-            return $response;
+                    return $response;
+                } finally {
+                    $this->insideLoginThrottle = false;
+                }
+            });
         } catch (ValidationException) {
             $this->throwFailureValidationException();
         } catch (Throwable) {
@@ -55,6 +64,16 @@ class Login extends BaseLogin
         } finally {
             $this->clearPassword();
         }
+    }
+
+    protected function rateLimit(mixed $maxAttempts, mixed $decaySeconds = 60, mixed $method = null, mixed $component = null): void
+    {
+        $method ??= debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, limit: 2)[1]['function'];
+        if ($method === 'authenticate' && $this->insideLoginThrottle) {
+            return;
+        }
+
+        parent::rateLimit($maxAttempts, $decaySeconds, $method, $component);
     }
 
     /** @param array<string, mixed> $data

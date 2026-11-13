@@ -64,7 +64,8 @@
   Setelah Pint terakhir suite MySQL penuh **574 passed/4282 assertions**, exit 0, 260.45s. [CI implementasi 2e4372b](https://github.com/imda23/sikad_balai_batibati/actions/runs/43386753288) seluruh job success; [draft PR #1](https://github.com/imda23/sikad_balai_batibati/pull/1). Persetujuan hasil akhir manusia telah dicatat; F1-08 selesai dan dicentang.
   Nonaktifkan remember-me pada UI dan backend kedua panel: parameter/request dimodifikasi maupun cookie/token tidak boleh menerbitkan/memulihkan autentikasi persisten. Sesi berakhir/idle mewajibkan kredensial lagi; verifikasi T-19, logout/reset/nonaktif tetap mencabut akses.
 - [ ] **F1-09** — Terapkan dua throttle K-01 (nilai dari konfigurasi) pada kedua panel; periksa dan selaraskan rate limit bawaan Filament (test-first).
-  [Rancangan r1 dan checkpoint negatif](evidence/F1-09-login-throttle-checkpoint.md) disiapkan 13 November 2026. Tes HTTP/Livewire/MySQL awal **12 failed, 6 passed/1024 assertions**, exit 1: batas K-01 belum tersedia dan limiter native 5 percobaan/IP/60 detik tidak sesuai. Implementasi kritis menunggu persetujuan r1; checkbox tetap kosong.
+  [Rancangan r1 dan checkpoint negatif](evidence/F1-09-login-throttle-checkpoint.md) disetujui pengguna 13 November 2026 melalui "saya setujui". Layanan bersama, state window/cooldown terpisah, dua lock database dan pin PDO untuk counter atomik tersedia; limiter native authenticate diselaraskan dalam private scope K-01. Temuan koneksi lock terpisah dan explicit reconnect ditutup red-green. [Hasil aktual dan batas](evidence/F1-09-final-review.md); suite penuh/CI dan checkpoint akhir manusia dicatat sebelum Done, checkbox tetap kosong.
+  Suite MySQL setelah formatter terakhir **614 passed/5551 assertions**, exit 0, 334.00s; CI implementasi dan persetujuan hasil akhir manusia masih menunggu.
   Penghitung memakai jendela tetap 15 menit sejak gagal pertama per kunci identitas/IP; kegagalan berikutnya tidak menggeser expiry. Setelah expiry, gagal baru membuka jendela baru. Cooldown terpisah dimulai saat ambang tercapai, tidak berakhir lebih cepat karena jendela hitung habis. Uji T-21/T-22 sebelum/tepat/sesudah expiry jendela, ambang dekat akhir jendela, reset identitas saat sukses dan IP tetap utuh.
   Cooldown identitas/IP tetap dari awal blokir, tidak diperpanjang percobaan selama blokir lintas panel. Keduanya independen; setelah cooldown pembatas selesai, mulai penghitung jendela baru hanya untuk pembatas itu. Tes T-21/T-22 memakai waktu terkendali sebelum/tepat/sesudah expiry dan memastikan pembatas lain yang masih aktif tetap menolak. Review manusia dua checkpoint tetap wajib.
 - [ ] **F1-10** — Siapkan Audit Service: actor snapshot, entitas, reason, before/after disaring; **NIK tersamar + HMAC**; tanpa secret; model audit tanpa update/delete.
@@ -258,7 +259,7 @@ Masalah, keputusan, tindak lanjut:
 |---|---|---|
 | G0 (persetujuan Balai) | Belum | — |
 | F0 | Berjalan; F0-01 sampai F0-08 selesai | [Inventaris](evidence/F0-01-environment.md), [stack lokal](evidence/F0-02-stack.md), [repository private](evidence/F0-03-repository.md), [MySQL terpisah](evidence/F0-04-mysql.md), [fondasi panel](evidence/F0-05-panels.md), [build/server](evidence/F0-06-assets.md); [CI terbaru berhasil setelah perbaikan baseline flag](evidence/F0-07-ci.md); exit fase F0 belum terpenuhi |
-| F1 | Berjalan; F1-01 sampai F1-08 selesai | [Hasil F1-08 dan CI implementasi](evidence/F1-08-final-review.md); tugas F1 berikutnya dan exit fase belum selesai |
+| F1 | Berjalan; F1-01 sampai F1-08 selesai, F1-09 menunggu review akhir | [Hasil F1-09](evidence/F1-09-final-review.md); tugas F1 berikutnya dan exit fase belum selesai |
 | F2 + DG-1 | Belum dimulai | — |
 | F3 | Belum dimulai | — |
 | F4 + DG-2 | Belum dimulai | — |

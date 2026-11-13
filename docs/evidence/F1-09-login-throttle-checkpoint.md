@@ -1,7 +1,7 @@
 # F1-09 - Rancangan r1 dan checkpoint throttle K-01
 
 Tanggal: 13 November 2026. Branch: fase/F1-09-login-throttle.
-Status: rancangan dan tes negatif disiapkan; implementasi kritis menunggu persetujuan manusia. F1-09 belum dicentang.
+Status: r1 disetujui pengguna pada 13 November 2026 melalui "saya setujui" atas pertanyaan persetujuan rancangan F1-09. Implementasi diizinkan; checkpoint akhir manusia tetap wajib sebelum F1-09 dicentang.
 
 ## Dasar dan kondisi sekarang
 
@@ -53,6 +53,34 @@ Verifikasi sesudah Pint: `php artisan test --compact --no-ansi tests/Feature/Log
 
 | Reviewer | Tanggal/revisi | Hasil | Bukti |
 |---|---|---|---|
-| Pengguna percakapan proyek | Belum tersedia / r1 | Menunggu review rancangan serta expected/actual negatif sebelum implementasi | Dokumen ini dan LoginThrottleCheckpointTest |
+| Pengguna percakapan proyek | 13 November 2026 / r1 | Disetujui melalui "saya setujui" atas pertanyaan rancangan F1-09 | Dokumen ini, LoginThrottleCheckpointTest dan percakapan proyek |
 
 Sesudah r1 disetujui: rencana implementasi/ledger, perluasan negatif sebelum setiap perilaku, implementasi kecil, Pint dan regresi termasuk F1-08/F1-07, suite penuh MySQL, review independen dan penutupan temuan, CI implementasi serta review akhir manusia sebelum checkbox F1-09 dicentang. Audit login umum/redaction tetap F1-10; jangan mengarang event audit baru sebelum kontrak audit terkait ditinjau.
+
+## Rencana implementasi dan ledger
+
+Goal: satu K-01 dua panel sesuai r1. Architecture: LoginThrottle::handle(mixed $username, string $ip, Closure $attempt):mixed membungkus autentikasi/persistensi native, state cache database dengan dua lock urut; Login hanya melewati limiter native authenticate ketika berada dalam wrapper K-01. Tech stack sesuai versi di atas. Spec: dokumen ini. Eksekusi inline di branch tugas yang telah ada, ledger di sini sesuai pola proyek; tanpa direktori dasar/worktree/dependency baru.
+
+Constraints: window/cooldown 900, identitas5/IP30 dari config; username valid dinormalisasi, malformed tetap dihitung IP; hanya sukses persistensi menghapus identitas; no-secret; tidak mengubah PRD/skema atau fitur Kader; final human review sebelum Done.
+
+Review focus: lease lock kedaluwarsa saat callback berjalan; put/forget/release false; state korup; callback native memancarkan dua Attempting; reset identitas dan IP yang mempunyai expiry berbeda. Tambahkan negatif sebelum mengisi perilaku terkait.
+
+- [x] Task 1: API callable service/settings, negatif state/cache/config/lease/concurrency, deterministic locks/window/cooldown serta fail-closed diimplementasikan dan diverifikasi.
+- [x] Task 2: wrapper Login seluruh input/argumen dan penyelarasan native authenticate, expiry independen, reset identity, proxy palsu, late persistence/cache failure serta no-secret response diuji. Regresi login F1-08 tetap lulus.
+- [ ] Task 3: dua worker MySQL dengan barrier membuktikan tidak melewati threshold dan tidak kehilangan hit; mutation check tanpa locking harus gagal. Pint, suite penuh, review independen dan red-green temuan. Commit/push/CI dan hasil akhir untuk review manusia; checkbox tetap kosong sampai disetujui.
+
+Ledger actual: kontrak callable service mengembalikan null sebelum implementasi; state/config/corrupt/lease **9 failed/63 assertions**, exit 1, 31.55s; tambahan atomic put=false/outer transaction **2 failed/14 assertions**, exit 1, 12.26s. Dua worker sebelum implementasi **2 failed/16 assertions**, exit 1, 17.64s: callback belum dijalankan, bukan error setup.
+
+Setelah service/config/locks: state + dua worker **13 passed/143 assertions**, exit 0, 25.44s. Setelah wrapper Login dan penyelarasan native limiter: checkpoint HTTP + regresi F1-08 **87 passed/1765 assertions**, exit 0, 128.36s. RateLimit native dilewati hanya untuk authenticate dalam private scope K-01, bukan MFA/metode lain.
+
+Review/read-only dan tes tambahan menemukan koneksi lock terpisah bertransaksi: **1 failed, 2 passed/25 assertions**, exit 1, 10.69s. Validasi effective lock connection MySQL/Laravel transaction/PDO transaction memperbaikinya: **3 passed/25 assertions**, exit 0, 14.23s. Forget=false/release=false juga diuji.
+
+Review sendiri mereproduksi explicit reconnect callback sebelum INSERT cache: counter identitas dapat autocommit saat penulisan IP gagal (1 failed, 2 passed/22 assertions, exit 1, 13.84s). Probe diarahkan ke effective store connection agar tetap menjangkau transport sesudah pin: **1 failed/8 assertions**, exit 1, 12.66s. Perbaikan memakai PinnedMySqlConnection yang sudah ada hanya selama transaksi counter/deletion/read-back; source connection dipulihkan finally, autentikasi/persistensi native di luar transaksi, lock objects tetap native. Source PDO/transaction diperiksa ulang sesudah callback. State + dua worker kini **19 passed/191 assertions**, exit 0, 28.10s. Reviewer mengonfirmasi kedua Important tertutup, tanpa Critical/Important tersisa.
+
+Ruling: pin PDO dan transaksi pendek dua counter menguatkan invariant atomik r1, tidak mengubah kebijakan pengguna atau skema. Outer transaction pada data/lock ditolak, bukan menggunakan nested transaction yang menunda persistence. Cache API put/forget/release false dan state readback diperiksa. Callback exception disaring tanpa previous/raw detail.
+
+Tambahan HTTP forged proxy/argumen dan late cache failure: mock awal terlalu ketat untuk store(NULL), menghasilkan 1 failed, 2 passed/47 assertions (20.36s); ini setup, bukan red fitur. Mock meneruskan store lain ke manager asli; late cache failure setelah autentikasi/persistensi sekarang **1 passed/14 assertions**, exit 0, 15.18s, counter identitas tidak hilang dan row sesi autentikasi dicabut. Proxy/argumen palsu dua tes sudah lulus pada run kelompok sebelumnya.
+
+Mutation-check menghapus acquisition dan ownership checks sementara: tes worker identity **1 failed/9 assertions**, exit 1, 16.73s. Source asli dipulihkan dalam finally dan diverifikasi True. Tidak memakai mutan sebagai implementasi. Pint dan suite penuh final berjalan sesudahnya; tidak mengklaim concurrency lewat sebelum barrier/threshold assertion benar-benar dijalankan.
+
+Verifikasi final setelah Pint dan semua perubahan terakhir: `php artisan test --compact --no-ansi` **614 passed/5551 assertions**, exit 0, 334.00s. Termasuk seluruh regresi F1-02 sampai F1-08 dan konkurensi nyata MySQL. [Hasil aktual, review dan batas](F1-09-final-review.md) siap untuk checkpoint akhir manusia; CI implementasi dilengkapi setelah push. Tidak membuat akun operasional atau mengubah PRD/skema/dependency.

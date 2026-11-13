@@ -4,10 +4,12 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
+use Mockery;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -194,6 +196,57 @@ class LoginThrottleCheckpointTest extends TestCase
         $this->assertGuest('web');
     }
 
+    public function test_forged_forwarded_header_cannot_split_the_server_ip_counter(): void
+    {
+        config(['balai.login_throttle.ip_attempts' => 2]);
+        [$user, $password] = $this->account('admin');
+        $this->attempt('admin', 'unknown_one', Str::random(40), '198.51.100.10', ['X-Forwarded-For' => '203.0.113.1']);
+        $this->attempt('kader', 'unknown_two', Str::random(40), '198.51.100.10', ['X-Forwarded-For' => '203.0.113.2']);
+
+        $this->attempt('admin', $user->username, $password, '198.51.100.10', ['X-Forwarded-For' => '203.0.113.3']);
+
+        $this->assertGuest('web');
+    }
+
+    public function test_forged_authenticate_arguments_are_counted_without_authenticating(): void
+    {
+        config(['balai.login_throttle.ip_attempts' => 2]);
+        [$user, $password] = $this->account('admin');
+        $this->attempt('admin', $user->username, $password, '198.51.100.10', [], ['forged']);
+        $this->attempt('admin', $user->username, $password, '198.51.100.10', [], ['forged']);
+
+        $this->attempt('admin', $user->username, $password, '198.51.100.10');
+
+        $this->assertGuest('web');
+    }
+
+    public function test_cache_clear_failure_after_persisted_login_revokes_the_session(): void
+    {
+        [$user, $password] = $this->account('admin');
+        $manager = $this->app['cache'];
+        $original = $manager->store('database');
+        $identityKey = 'login-throttle:v1:identity:'.hash_hmac('sha256', $user->username, config('app.key'));
+        $state = ['count' => 4, 'window_ends_at' => now()->getTimestamp() + 900, 'blocked_until' => null];
+        $original->put($identityKey, $state, 900);
+        $cleared = false;
+        $repository = Mockery::mock($original);
+        $repository->shouldReceive('forget')->andReturnUsing(static function () use (&$cleared): bool {
+            $cleared = true;
+
+            return false;
+        });
+        $proxy = Mockery::mock($manager);
+        $proxy->shouldReceive('store')->andReturnUsing(static fn (?string $name = null): mixed => $name === 'database' ? $repository : $manager->store($name));
+        Cache::swap($proxy);
+
+        $this->attempt('admin', $user->username, $password, '198.51.100.10');
+
+        $this->assertTrue($cleared, 'Persisted successful authentication must reach the failing cache clear.');
+        $this->assertGuest('web');
+        $this->assertSame($state, $original->get($identityKey));
+        $this->assertSame(0, DB::table('sessions')->where('user_id', $user->id)->count());
+    }
+
     private function failIdentity(string $role, string $username, int $count): void
     {
         for ($index = 0; $index < $count; $index++) {
@@ -202,7 +255,10 @@ class LoginThrottleCheckpointTest extends TestCase
         }
     }
 
-    private function attempt(string $role, mixed $username, string $password, string $ip): void
+    /** @param array<string, string> $headers
+     * @param  list<mixed>  $arguments
+     */
+    private function attempt(string $role, mixed $username, string $password, string $ip, array $headers = [], array $arguments = []): void
     {
         $this->app['auth']->forgetGuards();
         $this->app->forgetInstance('auth.driver');
@@ -225,8 +281,8 @@ class LoginThrottleCheckpointTest extends TestCase
         $this->assertTrue(is_string($snapshot), 'The real login root snapshot is required.');
         $result = $this->postJson(Livewire::getUpdateUri(), ['components' => [[
             'snapshot' => $snapshot, 'updates' => ['data.username' => $username, 'data.password' => $password],
-            'calls' => [['method' => 'authenticate', 'params' => []]],
-        ]]], ['X-Livewire' => 'true'])->assertOk();
+            'calls' => [['method' => 'authenticate', 'params' => $arguments]],
+        ]]], ['X-Livewire' => 'true', ...$headers])->assertOk();
         $this->assertFalse(str_contains($result->getContent(), $password), 'Responses must not echo passwords.');
     }
 
