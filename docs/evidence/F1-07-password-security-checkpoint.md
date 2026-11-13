@@ -90,7 +90,7 @@ Pengulangan setelah php vendor/laravel/pint/builds/pint --dirty --format agent (
 | Tahap | Reviewer/tanggal/revisi | Hasil | Bukti |
 |---|---|---|---|
 | Sebelum implementasi pengamanan sesi/forced routing | Pengguna percakapan proyek / 13 November 2026 / r1 | Disetujui: "setuju", termasuk penolakan reuse password sementara saat forced | Rancangan dan actual/expected tes negatif pada dokumen ini; percakapan proyek |
-| Sebelum implementasi mutasi password/audit/locking | Belum tersedia | Tes negatif/bukti red tambahan dan review manusia belum dilakukan | Expected result pada rancangan; bukti eksekusi harus dilengkapi sebelum bagian ini diimplementasikan |
+| Sebelum implementasi mutasi password/audit/locking | Belum tersedia / r1b | Tes negatif/bukti red siap; menunggu persetujuan manusia | [Kontrak, expected/actual dan batas bukti r1b](F1-07-password-mutation-checkpoint.md) |
 | Sebelum Done F1-07 | Belum tersedia | Belum direview | Disiapkan setelah implementasi dan verifikasi |
 
 AGENTS.md: "Tanpa checkpoint terkait, jangan mulai implementasi kritis atau menandai tugas selesai; lanjutkan pekerjaan independen yang sudah diizinkan." Persetujuan awal F1-07 mengizinkan pengamanan sesi/forced routing. Tidak ada akun operasional, perubahan keputusan K-08/G0, deployment atau klaim lulus seluruh T-65; mutasi password/audit/locking belum diimplementasikan.
@@ -109,7 +109,7 @@ Review focus: akses JSON versus browser, cleanup logout gagal tetap unauthentica
 
 - [x] Task 1: lengkapi negatif stamp invalid/browser/snapshot, forced logout dan route/password-page access; jalankan dan rekam actual red. Baseline sebelumnya 12 failed/48 passed dengan regresi panel, tidak dihapus.
 - [x] Task 2: buat middleware dan Page melalui Artisan; pin pemeriksaan ke ID original/fresh DB, authenticate lebih dahulu, allowlist route tepat. Jalankan PasswordSecurityCheckpointTest sampai green; perbaikan fixture autentikasi lama hanya merepresentasikan login asli.
-- [ ] Task 3: Pint, regresi sempit lalu suite penuh, review read-only dan tutup temuan dengan red-green; commit/push bagian green dan verifikasi CI. F1-07 tetap belum Done.
+- [x] Task 3: Pint, regresi sempit lalu suite penuh, review read-only dan tutup temuan dengan red-green; commit/push bagian green dan verifikasi CI. F1-07 tetap belum Done.
 - [ ] Task 4: siapkan kontrak dan tes negatif mutasi/audit/locking sebelum mengisi perilaku; checkpoint tambahan manusia dengan expected/actual yang jelas. Tidak mengklaim prasyarat API hilang sebagai bukti audit/locking yang sudah bekerja.
 
 Ledger: tetap bekerja inline pada branch fase/F1-07-password-security sesuai alur workspace yang telah dipakai bersama pengguna; tidak membuat worktree/direktori dasar baru atau menginstal ulang dependency. Persetujuan pengguna sudah mencakup eksekusi bagian sesi/forced routing; tidak meminta persetujuan rencana yang sama lagi. Penolakan reuse pada forced kini disetujui bersama r1, implementasinya menunggu checkpoint mutasi.
@@ -121,3 +121,5 @@ Review read-only sesi tidak menemukan Critical/Important konkret. Kekurangan buk
 Verifikasi suite penuh setelah Pint terakhir: php artisan test --compact menghasilkan **427 passed/2485 assertions**, exit 0, 128.97s. Keluaran difilter Select-String pada FAILED/Tests/Duration/exception dengan exit $LASTEXITCODE. Termasuk regresi F1-02 sampai F1-06 dan konkurensi provisioning MySQL. Tidak menjalankan mutasi password baru atau akun operasional. Bukti CI bagian green dicatat setelah push; checkpoint mutasi berikutnya disimpan terpisah dari commit implementasi green.
 
 CI bagian sesi/forced routing: commit 5e2eeace86e686d133f56a9bd5ea3129dfbcb0ec berhasil di-push. [Run 43342081726](https://github.com/imda23/sikad_balai_batibati/actions/runs/43342081726) completed/success, diverifikasi melalui API; PHP formatting, Composer audit dan PHPUnit and assets semuanya completed/success. Ini hasil bagian sesi, bukan kelulusan F1-07 atau checkpoint mutasi berikutnya. Tidak merge/deploy.
+
+Task 4: [artefak checkpoint mutasi r1b](F1-07-password-mutation-checkpoint.md) sudah siap pada commit lokal. Kontrak callable body kosong tanpa UI caller; tes final bersama regresi sesi 26 failed, 48 passed/489 assertions, exit 1, 44.82s. Tidak menutup Task 4/persetujuan mutasi atau seluruh F1-07 sebelum jawaban manusia. CI 5e2eeac tetap bukti bagian sesi sebelum artefak red baru ini.
