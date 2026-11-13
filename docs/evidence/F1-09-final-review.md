@@ -1,7 +1,7 @@
 # F1-09 - Hasil aktual untuk checkpoint akhir manusia
 
 Tanggal: 13 November 2026. Branch: fase/F1-09-login-throttle.
-Status: implementasi dan suite MySQL penuh tersedia untuk review akhir manusia. CI implementasi dicatat setelah push. Checkpoint akhir manusia belum disetujui; F1-09 belum dicentang.
+Status: implementasi, suite MySQL penuh dan CI sukses tersedia untuk review akhir manusia. Checkpoint akhir manusia belum disetujui; F1-09 belum dicentang.
 
 ## Persetujuan dan hasil
 
@@ -58,6 +58,12 @@ Cache clear/APP_KEY rotation mengubah state/namespace limiter dan memerlukan pro
 
 | Reviewer | Tanggal/revisi | Hasil | Bukti |
 |---|---|---|---|
-| Pengguna percakapan proyek | Belum tersedia / implementasi F1-09 | Menunggu review kode/tes/hasil aktual dan penutupan temuan | Dokumen ini, r1 dan bukti CI setelah tersedia |
+| Pengguna percakapan proyek | Belum tersedia / implementasi 50d501a | Menunggu review kode/tes/hasil aktual dan penutupan temuan | Dokumen ini, r1, draft PR dan bukti CI implementasi |
 
 AGENTS.md mewajibkan checkpoint akhir manusia sebelum Done. Checkbox F1-09 tetap kosong sampai hasil akhir disetujui.
+
+## Bukti CI dan draft PR
+
+Implementasi **50d501a1b399ad734fce5ce690da84316ed0d562** berhasil di-push ke fase/F1-09-login-throttle. [Run 43395651903](https://github.com/imda23/sikad_balai_batibati/actions/runs/43395651903) completed/success untuk SHA tersebut, diverifikasi melalui GitHub API. PHP formatting, Composer audit dan PHPUnit and assets seluruhnya completed/success; build aset diverifikasi di CI, bukan diklaim berjalan lokal.
+
+[Draft PR #2](https://github.com/imda23/sikad_balai_batibati/pull/2) memakai base fase/F1-08-username-login agar diff hanya F1-09. PR tetap draft, tidak merge/deploy atau membuat akun operasional. Pembaruan bukti CI sesudah commit implementasi hanya dokumentasi tanpa pengujian ulang aplikasi; checkpoint akhir manusia tetap menunggu.

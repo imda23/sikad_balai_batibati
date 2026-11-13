@@ -9,9 +9,9 @@ PRD §11 K-01, FR-08/US-18, tasks F1-09, security/architecture, testing T-21/T-2
 
 Versi terpasang diperiksa melalui composer show: Laravel 13.39.0 dan Filament 5.11.1; Livewire 4.4.8/PHPUnit 12.5.43 dari lock/pemeriksaan sebelumnya. Boost search-docs cache atomic locks/rate limiter dan source terpasang dipakai untuk rancangan. Login F1-08 memanggil parent authenticate Filament; rateLimit(5) bawaan menggunakan key component/method/IP, decay 60 detik dan menghitung semua percobaan, termasuk sukses. Ini bukan K-01. State parent di cache database tidak otomatis menjadi dua counter K-01.
 
-## Pendekatan yang diusulkan
+## Pendekatan r1 yang disetujui
 
-Satu layanan LoginThrottle bersama dipanggil Login kedua panel. Gunakan cache database dan atomic locks Laravel pada dua kunci identitas/IP dalam urutan deterministik. Alternatif memakai RateLimiter hit/availableIn saja tidak memisahkan window/cooldown; dua limiter dengan state terpisah tetap dibutuhkan. Redis menambah prasyarat layanan yang belum dipilih; tidak dibutuhkan untuk baseline MySQL proyek. Ini rekomendasi implementer untuk review, belum keputusan pengguna.
+Satu layanan LoginThrottle bersama dipanggil Login kedua panel. Gunakan cache database dan atomic locks Laravel pada dua kunci identitas/IP dalam urutan deterministik. Alternatif memakai RateLimiter hit/availableIn saja tidak memisahkan window/cooldown; dua limiter dengan state terpisah tetap dibutuhkan. Redis menambah prasyarat layanan yang belum dipilih; tidak dibutuhkan untuk baseline MySQL proyek. Pendekatan ini disetujui pengguna bersama r1 pada 13 November 2026.
 
 - Konfigurasi balai.login_throttle: identity_attempts=5, ip_attempts=30, window_seconds=900, cooldown_seconds=900. Store database bersama pada MySQL, tanpa kolom/migration/dependency baru. Jangan memakai array/file lokal sebagai state produksi bersama atau mengubah .env aktual. Konfigurasi invalid, cache/lock gagal atau state korup harus menolak login secara aman, tanpa fallback bypass.
 - Key versi dan domain dipisahkan untuk identity/IP, HMAC dari identitas ternormalisasi/IP server agar kunci cache tidak memuat nilai mentah; gunakan fasilitas hash_hmac PHP dan APP_KEY aplikasi, bukan kunci audit NIK F1-10. Tidak membocorkan key/APP_KEY/password/token/IP mentah dalam log/artefak. APP_KEY rotation mengganti namespace secara efektif dan juga memerlukan prosedur sesi/operasional; jangan mengklaim continuity limiter lintas rotasi kunci.
@@ -67,7 +67,7 @@ Review focus: lease lock kedaluwarsa saat callback berjalan; put/forget/release 
 
 - [x] Task 1: API callable service/settings, negatif state/cache/config/lease/concurrency, deterministic locks/window/cooldown serta fail-closed diimplementasikan dan diverifikasi.
 - [x] Task 2: wrapper Login seluruh input/argumen dan penyelarasan native authenticate, expiry independen, reset identity, proxy palsu, late persistence/cache failure serta no-secret response diuji. Regresi login F1-08 tetap lulus.
-- [ ] Task 3: dua worker MySQL dengan barrier membuktikan tidak melewati threshold dan tidak kehilangan hit; mutation check tanpa locking harus gagal. Pint, suite penuh, review independen dan red-green temuan. Commit/push/CI dan hasil akhir untuk review manusia; checkbox tetap kosong sampai disetujui.
+- [x] Task 3: dua worker/barrier, mutation check, Pint, suite penuh dan review independen/red-green temuan selesai. Implementasi 50d501a di-push; seluruh job CI success dan draft PR #2 tersedia. Hasil akhir siap direview manusia; checkbox F1-09 tetap kosong sampai disetujui.
 
 Ledger actual: kontrak callable service mengembalikan null sebelum implementasi; state/config/corrupt/lease **9 failed/63 assertions**, exit 1, 31.55s; tambahan atomic put=false/outer transaction **2 failed/14 assertions**, exit 1, 12.26s. Dua worker sebelum implementasi **2 failed/16 assertions**, exit 1, 17.64s: callback belum dijalankan, bukan error setup.
 
@@ -84,3 +84,5 @@ Tambahan HTTP forged proxy/argumen dan late cache failure: mock awal terlalu ket
 Mutation-check menghapus acquisition dan ownership checks sementara: tes worker identity **1 failed/9 assertions**, exit 1, 16.73s. Source asli dipulihkan dalam finally dan diverifikasi True. Tidak memakai mutan sebagai implementasi. Pint dan suite penuh final berjalan sesudahnya; tidak mengklaim concurrency lewat sebelum barrier/threshold assertion benar-benar dijalankan.
 
 Verifikasi final setelah Pint dan semua perubahan terakhir: `php artisan test --compact --no-ansi` **614 passed/5551 assertions**, exit 0, 334.00s. Termasuk seluruh regresi F1-02 sampai F1-08 dan konkurensi nyata MySQL. [Hasil aktual, review dan batas](F1-09-final-review.md) siap untuk checkpoint akhir manusia; CI implementasi dilengkapi setelah push. Tidak membuat akun operasional atau mengubah PRD/skema/dependency.
+
+CI implementasi lengkap 50d501a1b399ad734fce5ce690da84316ed0d562: [run 43395651903](https://github.com/imda23/sikad_balai_batibati/actions/runs/43395651903) seluruh job completed/success, diverifikasi melalui API. [Draft PR #2](https://github.com/imda23/sikad_balai_batibati/pull/2), base branch F1-08, tersedia. Pembaruan bukti hanya dokumentasi, tanpa tes ulang aplikasi; checkpoint akhir manusia masih menunggu.
