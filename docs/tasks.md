@@ -257,7 +257,7 @@ Masalah, keputusan, tindak lanjut:
 |---|---|---|
 | G0 (persetujuan Balai) | Belum | — |
 | F0 | Berjalan; F0-01 sampai F0-08 selesai | [Inventaris](evidence/F0-01-environment.md), [stack lokal](evidence/F0-02-stack.md), [repository private](evidence/F0-03-repository.md), [MySQL terpisah](evidence/F0-04-mysql.md), [fondasi panel](evidence/F0-05-panels.md), [build/server](evidence/F0-06-assets.md); [CI terbaru berhasil setelah perbaikan baseline flag](evidence/F0-07-ci.md); exit fase F0 belum terpenuhi |
-| F1 | Belum dimulai | — |
+| F1 | Berjalan; F1-01 sampai F1-07 selesai, F1-08 menunggu review akhir | [Hasil F1-08 dan CI implementasi](evidence/F1-08-final-review.md); tugas F1 berikutnya dan exit fase belum selesai |
 | F2 + DG-1 | Belum dimulai | — |
 | F3 | Belum dimulai | — |
 | F4 + DG-2 | Belum dimulai | — |
