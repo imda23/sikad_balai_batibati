@@ -3,13 +3,17 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Illuminate\Auth\Events\CurrentDeviceLogout;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Livewire\Livewire;
+use Mockery;
 use PHPUnit\Framework\Attributes\DataProvider;
+use RuntimeException;
 use Tests\TestCase;
 
 class PasswordSecurityCheckpointTest extends TestCase
@@ -120,6 +124,188 @@ class PasswordSecurityCheckpointTest extends TestCase
     public function test_guest_can_still_reach_login(string $role): void
     {
         $this->get('/'.$role.'/login')->assertOk();
+    }
+
+    #[DataProvider('invalidStampScenarios')]
+    public function test_invalid_or_raw_password_stamp_does_not_authenticate(string $role, string $kind): void
+    {
+        $account = $this->account($role, false);
+        $stamp = match ($kind) {
+            'raw hash' => $account->getAuthPassword(),
+            'array' => ['invalid'],
+            'different credential' => $this->app['auth']->guard('web')->hashPasswordForCookie(Hash::make(Str::random(40))),
+            'empty' => '',
+        };
+        $this->actingAs($account, 'web')->withSession(['password_hash_web' => $stamp]);
+
+        $this->getJson('/'.$role)->assertUnauthorized();
+    }
+
+    #[DataProvider('roles')]
+    public function test_missing_stamp_redirects_browser_to_the_correct_panel_login(string $role): void
+    {
+        $account = $this->account($role, false);
+        $this->actingAs($account, 'web')->withSession(['password_hash_web' => null]);
+
+        $this->get('/'.$role)->assertRedirect('/'.$role.'/login');
+    }
+
+    #[DataProvider('roles')]
+    public function test_livewire_cannot_adopt_a_missing_stamp(string $role): void
+    {
+        $account = $this->account($role, false);
+        $this->authenticateWithPasswordStamp($account);
+        $snapshot = $this->dashboardSnapshot($role);
+        $this->withSession(['password_hash_web' => null]);
+
+        $this->refreshSnapshot($snapshot)->assertUnauthorized();
+    }
+
+    #[DataProvider('roles')]
+    public function test_forced_account_can_still_log_out(string $role): void
+    {
+        $account = $this->account($role, true);
+        $this->authenticateWithPasswordStamp($account);
+
+        $this->post('/'.$role.'/logout')->assertRedirect('/'.$role.'/login');
+        $this->assertGuest('web');
+        $this->assertTrue($account->fresh()->wajib_ganti_password);
+    }
+
+    #[DataProvider('roles')]
+    public function test_session_created_by_the_real_guard_can_access_the_panel(string $role): void
+    {
+        $account = $this->account($role, false);
+        $this->get('/'.$role.'/login')->assertOk();
+        $this->app['auth']->guard('web')->login($account);
+
+        $this->get('/'.$role)->assertOk();
+    }
+
+    #[DataProvider('roles')]
+    public function test_revoked_session_remains_unauthenticated_when_logout_listener_fails(string $role): void
+    {
+        $account = $this->account($role, false);
+        $this->authenticateWithPasswordStamp($account);
+        $this->withSession(['password_hash_web' => 'invalid']);
+        $canary = bin2hex(random_bytes(20));
+        Event::listen(CurrentDeviceLogout::class, static function (CurrentDeviceLogout $event) use ($canary): never {
+            throw new RuntimeException($canary);
+        });
+
+        $response = $this->getJson('/'.$role)->assertUnauthorized();
+
+        $this->assertFalse(str_contains($response->getContent(), $canary));
+        $this->assertGuest('web');
+    }
+
+    #[DataProvider('roles')]
+    public function test_query_parameters_cannot_bypass_forced_routing(string $role): void
+    {
+        $account = $this->account($role, true);
+        $this->authenticateWithPasswordStamp($account);
+
+        $this->get('/'.$role.'?wajib_ganti_password=0&route=ubah-password&redirect=ubah-password')
+            ->assertRedirect('/'.$role.'/ubah-password');
+    }
+
+    #[DataProvider('roles')]
+    public function test_password_page_denies_a_different_panel_role(string $role): void
+    {
+        $account = $this->account($role, false);
+        $this->authenticateWithPasswordStamp($account);
+        $otherPanel = $role === 'admin' ? 'kader' : 'admin';
+
+        $this->get('/'.$otherPanel.'/ubah-password')->assertForbidden();
+    }
+
+    #[DataProvider('roles')]
+    public function test_password_page_denies_inactive_accounts(string $role): void
+    {
+        $account = $this->account($role, true);
+        $this->authenticateWithPasswordStamp($account);
+        DB::table('users')->where('id', $account->id)->update(['status_aktif' => false]);
+
+        $this->get('/'.$role.'/ubah-password')->assertForbidden();
+    }
+
+    public function test_disabled_kader_flag_denies_the_password_page_and_livewire(): void
+    {
+        $account = $this->account('kader', true);
+        $this->authenticateWithPasswordStamp($account);
+        $response = $this->get('/kader/ubah-password')->assertOk();
+        preg_match_all('/wire:snapshot="([^"]+)"/', $response->getContent(), $matches);
+        $this->assertNotEmpty($matches[1]);
+        $snapshot = html_entity_decode($matches[1][0], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        config(['balai.kader_panel_enabled' => false]);
+
+        $this->get('/kader/ubah-password')->assertForbidden();
+        $this->refreshSnapshot($snapshot)->assertForbidden();
+    }
+
+    #[DataProvider('roles')]
+    public function test_session_storage_failure_does_not_restore_a_revoked_session(string $role): void
+    {
+        $account = $this->account($role, false);
+        $this->authenticateWithPasswordStamp($account);
+        $this->withSession(['password_hash_web' => 'invalid']);
+        $session = $this->app['session.store'];
+        $originalHandler = $session->getHandler();
+        $canary = bin2hex(random_bytes(20));
+        $failingHandler = Mockery::mock($originalHandler);
+        $failingHandler->shouldReceive('destroy')->once()->andThrow(new RuntimeException($canary));
+        $session->setHandler($failingHandler);
+        try {
+            $response = $this->getJson('/'.$role)->assertUnauthorized();
+            $this->assertFalse(str_contains($response->getContent(), $canary));
+            $this->assertGuest('web');
+        } finally {
+            $session->setHandler($originalHandler);
+        }
+    }
+
+    #[DataProvider('bundleOrders')]
+    public function test_password_page_in_a_bundle_cannot_allow_a_forced_dashboard_refresh(string $role, bool $passwordFirst): void
+    {
+        $account = $this->account($role, false);
+        $this->authenticateWithPasswordStamp($account);
+        $dashboard = $this->dashboardSnapshot($role);
+        $response = $this->get('/'.$role.'/ubah-password')->assertOk();
+        preg_match_all('/wire:snapshot="([^"]+)"/', $response->getContent(), $matches);
+        $this->assertNotEmpty($matches[1]);
+        $password = html_entity_decode($matches[1][0], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        DB::table('users')->where('id', $account->id)->update(['wajib_ganti_password' => true]);
+        $snapshots = $passwordFirst ? [$password, $dashboard] : [$dashboard, $password];
+        $components = array_map(static fn (string $snapshot): array => [
+            'snapshot' => $snapshot, 'updates' => [], 'calls' => [['method' => '$refresh', 'params' => []]],
+        ], $snapshots);
+
+        $this->postJson(Livewire::getUpdateUri(), ['components' => $components], ['X-Livewire' => 'true'])
+            ->assertRedirect('/'.$role.'/ubah-password');
+        $this->assertTrue($account->fresh()->wajib_ganti_password);
+        $this->assertDatabaseCount('audit_logs', 0);
+    }
+
+    /** @return array<string, array{string, bool}> */
+    public static function bundleOrders(): array
+    {
+        return [
+            'admin password first' => ['admin', true], 'admin dashboard first' => ['admin', false],
+            'kader password first' => ['kader', true], 'kader dashboard first' => ['kader', false],
+        ];
+    }
+
+    /** @return array<string, array{string, string}> */
+    public static function invalidStampScenarios(): array
+    {
+        $cases = [];
+        foreach (['admin', 'kader'] as $role) {
+            foreach (['raw hash', 'array', 'different credential', 'empty'] as $kind) {
+                $cases[$role.' '.$kind] = [$role, $kind];
+            }
+        }
+
+        return $cases;
     }
 
     /** @return array<string, array{string}> */

@@ -1,7 +1,7 @@
 # F1-07 - Rancangan r1 dan checkpoint keamanan password
 
 Tanggal: 13 November 2026. Branch: fase/F1-07-password-security.
-Status: rancangan dan tes checkpoint; belum mengimplementasikan perubahan password atau forced change. F1-06 sudah disetujui dan selesai. F1-07 belum dicentang.
+Status: r1 disetujui pengguna pada 13 November 2026. Pengamanan sesi/forced routing telah diimplementasikan; mutasi password/audit/locking menunggu checkpoint terkait. F1-06 selesai; F1-07 belum dicentang.
 
 Ruang persetujuan pertama: rancangan keseluruhan r1 serta implementasi pengamanan sesi/forced routing yang sudah memiliki bukti negatif di bawah. Mutasi password, audit dan locking belum mempunyai tes perilaku red; sebelum mengimplementasikan bagian itu, siapkan tes negatif dan bukti red lalu checkpoint manusia tambahan. Persetujuan awal tidak otomatis menutup checkpoint mutasi/audit/locking atau checkpoint akhir Done.
 
@@ -11,7 +11,7 @@ FR-08/US-18, K-07/K-08, tugas F1-07, testing T-23/T-54/T-57/T-65, architecture d
 
 Paket diperiksa dengan composer show --direct: Laravel 13.39.0, Filament 5.11.1, PHPUnit 12.5.43. Livewire 4.4.8 pada lock terpasang. API panel middleware persistent, session authentication dan form diperiksa melalui Boost search-docs serta source terpasang. Session driver konfigurasi bawaan adalah database; tes checkpoint HTTP memakai driver testing yang ada. Tes storage sesudah persetujuan harus memakai session database nyata pada MySQL testing.
 
-## Kondisi sekarang dan pendekatan
+## Kondisi sebelum implementasi dan pendekatan
 
 Username unik/normalisasi dan hash telah tersedia pada F1-03/F1-06; UserPolicy mempunyai changePassword hanya untuk akun sendiri. Panel sudah memeriksa role/status/flag pada HTTP/Livewire. Belum ada form/service perubahan password, pemeriksaan forced change atau penanganan revokasi khusus F1-07.
 
@@ -89,10 +89,33 @@ Pengulangan setelah php vendor/laravel/pint/builds/pint --dirty --format agent (
 
 | Tahap | Reviewer/tanggal/revisi | Hasil | Bukti |
 |---|---|---|---|
-| Sebelum implementasi pengamanan sesi/forced routing | Belum tersedia / r1 | Menunggu persetujuan | Rancangan dan actual/expected tes negatif pada dokumen ini |
+| Sebelum implementasi pengamanan sesi/forced routing | Pengguna percakapan proyek / 13 November 2026 / r1 | Disetujui: "setuju", termasuk penolakan reuse password sementara saat forced | Rancangan dan actual/expected tes negatif pada dokumen ini; percakapan proyek |
 | Sebelum implementasi mutasi password/audit/locking | Belum tersedia | Tes negatif/bukti red tambahan dan review manusia belum dilakukan | Expected result pada rancangan; bukti eksekusi harus dilengkapi sebelum bagian ini diimplementasikan |
 | Sebelum Done F1-07 | Belum tersedia | Belum direview | Disiapkan setelah implementasi dan verifikasi |
 
-AGENTS.md: "Tanpa checkpoint terkait, jangan mulai implementasi kritis atau menandai tugas selesai; lanjutkan pekerjaan independen yang sudah diizinkan." Persetujuan akhir F1-06 hanya menutup F1-06. Belum ada perubahan kode produk, akun operasional, keputusan K-08, G0, deployment atau klaim lulus seluruh T-65.
+AGENTS.md: "Tanpa checkpoint terkait, jangan mulai implementasi kritis atau menandai tugas selesai; lanjutkan pekerjaan independen yang sudah diizinkan." Persetujuan awal F1-07 mengizinkan pengamanan sesi/forced routing. Tidak ada akun operasional, perubahan keputusan K-08/G0, deployment atau klaim lulus seluruh T-65; mutasi password/audit/locking belum diimplementasikan.
 
-Review independen rancangan dilakukan read-only tanpa tes/akses DB. Temuan batas checkpoint diselesaikan dengan memisahkan cakupan persetujuan awal dari mutasi/audit/locking yang belum memiliki bukti red. Review tidak menemukan blocker teknis lain; persetujuan usulan forced reuse tetap menjadi keputusan pengguna, bukan asumsi AI.
+Review independen rancangan dilakukan read-only tanpa tes/akses DB. Temuan batas checkpoint diselesaikan dengan memisahkan cakupan persetujuan awal dari mutasi/audit/locking yang belum memiliki bukti red. Review tidak menemukan blocker teknis lain. Pengguna kemudian menyetujui r1 melalui jawaban "setuju", termasuk usulan penolakan reuse password sementara saat forced; implementasinya menunggu checkpoint mutasi.
+
+## Rencana implementasi bagian sesi/forced routing
+
+For agentic workers: gunakan executing-plans secara inline. Goal: memenuhi batas HTTP/Livewire tanpa mengimplementasikan mutasi password sebelum checkpoint terkait. Spec: rancangan r1 pada dokumen ini, disetujui pengguna melalui "setuju" pada 13 November 2026. Tech stack: Laravel 13.39.0, Filament 5.11.1, Livewire 4.4.8, PHPUnit 12.5.43; MySQL testing saja. Architecture: middleware persistent memeriksa stamp guard terhadap akun DB terkini; Page Filament hanya menyediakan tujuan redirect aman sebelum mutasi disetujui.
+
+Files/interfaces: app/Http/Middleware/EnsureCurrentPasswordSession.php dengan handle(Request, Closure): Response; dua PanelProvider mengganti AuthenticateSession eager dengan middleware ini setelah Authenticate, isPersistent=true. app/Filament/Admin/Pages/ChangePassword.php dan app/Filament/Kader/Pages/ChangePassword.php memakai slug ubah-password, view Filament minimal, tanpa service/save password pada bagian pertama. tests/Feature/PasswordSecurityCheckpointTest.php untuk batas sesi; PanelAccessCheckpointTest fixture mendapat stamp sesuai login SessionGuard asli tanpa mengubah assertion izin.
+
+Global constraints: jangan mengubah PRD/schema_database/dependency atau membuat akun operasional; fitur Kader pribadi tetap K-08. Jangan mengimplementasikan Action mutasi/audit/locking sebelum checkpoint tambahan. Tidak memperbarui stamp secara otomatis pada request biasa; tidak menerima stamp raw hash/array/invalid. Logout dan login sah tetap berfungsi, tidak ada bypass berdasarkan URL query atau state klien.
+
+Review focus: akses JSON versus browser, cleanup logout gagal tetap unauthenticated, role/status berubah setelah halaman terbuka, bundle/snapshot Livewire, stamp akun lain/invalid dan route password/logout yang tepat. Uji tambahan ditulis red sebelum perilaku terkait diisi.
+
+- [x] Task 1: lengkapi negatif stamp invalid/browser/snapshot, forced logout dan route/password-page access; jalankan dan rekam actual red. Baseline sebelumnya 12 failed/48 passed dengan regresi panel, tidak dihapus.
+- [x] Task 2: buat middleware dan Page melalui Artisan; pin pemeriksaan ke ID original/fresh DB, authenticate lebih dahulu, allowlist route tepat. Jalankan PasswordSecurityCheckpointTest sampai green; perbaikan fixture autentikasi lama hanya merepresentasikan login asli.
+- [ ] Task 3: Pint, regresi sempit lalu suite penuh, review read-only dan tutup temuan dengan red-green; commit/push bagian green dan verifikasi CI. F1-07 tetap belum Done.
+- [ ] Task 4: siapkan kontrak dan tes negatif mutasi/audit/locking sebelum mengisi perilaku; checkpoint tambahan manusia dengan expected/actual yang jelas. Tidak mengklaim prasyarat API hilang sebagai bukti audit/locking yang sudah bekerja.
+
+Ledger: tetap bekerja inline pada branch fase/F1-07-password-security sesuai alur workspace yang telah dipakai bersama pengguna; tidak membuat worktree/direktori dasar baru atau menginstal ulang dependency. Persetujuan pengguna sudah mencakup eksekusi bagian sesi/forced routing; tidak meminta persetujuan rencana yang sama lagi. Penolakan reuse pada forced kini disetujui bersama r1, implementasinya menunggu checkpoint mutasi.
+
+Ledger actual sesi: perluasan sebelum isi middleware 20 failed, 12 passed/154 assertions, exit 1, 34.32s. Raw hash masih diterima; array stamp menyebabkan 500 dari middleware bawaan (bukan error setup). Sesudah implementasi 32 passed/164 assertions, exit 0, 29.97s; regresi PanelAccessCheckpointTest + PanelFoundationTest 44 passed/276 assertions, exit 0, 32.67s. Tambahan tes pernah mengalami salah kueri whereKey pada Query Builder (2 errors, 39 passed/207 assertions); diperbaiki menjadi where id, tidak dihitung sebagai bukti negatif fitur. Suite checkpoint diperluas termasuk bundle/cleanup: 47 passed/271 assertions, exit 0, 29.15s. Pint terakhir exit 0/result fixed (line endings fixture panel); belum mengimplementasikan save password.
+
+Review read-only sesi tidak menemukan Critical/Important konkret. Kekurangan bukti bundle dan cleanup ditutup dengan tes dua urutan bundle halaman password/dashboard untuk dua panel serta exception logout/session destroy; query parameter yang menyamar sebagai route tidak membypass allowlist. Snapshot checksum yang dimodifikasi bukan fitur baru pada r1; validasi checksum tetap mekanisme Livewire, sedangkan tes memakai snapshot sah dengan state akun DB berubah dan request dimodifikasi. Kedua Page hanya tujuan redirect aman/baca-saja, tanpa form/save password dan tanpa menu fitur pribadi Kader.
+
+Verifikasi suite penuh setelah Pint terakhir: php artisan test --compact menghasilkan **427 passed/2485 assertions**, exit 0, 128.97s. Keluaran difilter Select-String pada FAILED/Tests/Duration/exception dengan exit $LASTEXITCODE. Termasuk regresi F1-02 sampai F1-06 dan konkurensi provisioning MySQL. Tidak menjalankan mutasi password baru atau akun operasional. Bukti CI bagian green dicatat setelah push; checkpoint mutasi berikutnya disimpan terpisah dari commit implementasi green.

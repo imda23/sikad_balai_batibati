@@ -45,7 +45,7 @@ class PanelAccessCheckpointTest extends TestCase
         $user = $this->account($role, $active);
         config(['app.env' => $environment, 'balai.kader_panel_enabled' => $flag]);
 
-        $this->actingAs($user, 'web')->get($path)->assertForbidden();
+        $this->authenticate($user)->get($path)->assertForbidden();
 
         $this->assertSame($active, $user->fresh()->status_aktif);
         $this->assertSame($role, $user->fresh()->role);
@@ -72,7 +72,7 @@ class PanelAccessCheckpointTest extends TestCase
         $user = $this->account($role, true);
         config(['app.env' => $environment]);
 
-        $this->actingAs($user, 'web')->get($path)->assertOk();
+        $this->authenticate($user)->get($path)->assertOk();
     }
 
     /** @return array<string, array{string, string, string}> */
@@ -133,7 +133,7 @@ class PanelAccessCheckpointTest extends TestCase
     {
         $user = $this->account($role, true);
         config(['app.env' => 'local']);
-        $this->actingAs($user, 'web');
+        $this->authenticate($user);
         $snapshot = $this->dashboardSnapshot('/'.$role);
         DB::table('users')->where('id', $user->id)->update(['status_aktif' => false]);
 
@@ -147,7 +147,7 @@ class PanelAccessCheckpointTest extends TestCase
     {
         $user = $this->account($role, true);
         config(['app.env' => 'local']);
-        $this->actingAs($user, 'web');
+        $this->authenticate($user);
         $snapshot = $this->dashboardSnapshot('/'.$role);
         $newRole = $role === 'admin' ? 'kader' : 'admin';
         $kaderId = $newRole === 'kader' ? Kader::factory()->create()->id : null;
@@ -168,7 +168,7 @@ class PanelAccessCheckpointTest extends TestCase
     {
         $user = $this->account($role, true);
         config(['app.env' => 'local']);
-        $this->actingAs($user, 'web');
+        $this->authenticate($user);
         $snapshot = $this->dashboardSnapshot('/'.$role);
 
         $this->refreshSnapshot($snapshot)->assertOk();
@@ -180,7 +180,7 @@ class PanelAccessCheckpointTest extends TestCase
     {
         $user = $this->account('kader', true);
         config(['app.env' => 'local']);
-        $this->actingAs($user, 'web');
+        $this->authenticate($user);
         $snapshot = $this->dashboardSnapshot('/kader');
         config(['balai.kader_panel_enabled' => false]);
 
@@ -194,9 +194,9 @@ class PanelAccessCheckpointTest extends TestCase
         $admin = $this->account('admin', true);
         $kader = $this->account('kader', true);
         config(['app.env' => 'local']);
-        $this->actingAs($admin, 'web');
+        $this->authenticate($admin);
         $snapshot = $this->dashboardSnapshot('/admin');
-        $this->actingAs($kader, 'web');
+        $this->authenticate($kader);
 
         $this->refreshSnapshot($snapshot)->assertForbidden();
 
@@ -242,7 +242,7 @@ class PanelAccessCheckpointTest extends TestCase
         $admin = $this->account('admin', true);
         config(['balai.kader_panel_enabled' => false]);
 
-        $this->actingAs($admin, 'web')->get('/admin')->assertOk();
+        $this->authenticate($admin)->get('/admin')->assertOk();
     }
 
     #[DataProvider('invalidFlags')]
@@ -284,6 +284,13 @@ class PanelAccessCheckpointTest extends TestCase
         return $this->postJson(Livewire::getUpdateUri(), ['components' => [[
             'snapshot' => $snapshot, 'updates' => [], 'calls' => [['method' => '$refresh', 'params' => []]],
         ]]], ['X-Livewire' => 'true']);
+    }
+
+    private function authenticate(User $user): static
+    {
+        $stamp = $this->app['auth']->guard('web')->hashPasswordForCookie($user->getAuthPassword());
+
+        return $this->actingAs($user, 'web')->withSession(['password_hash_web' => $stamp]);
     }
 
     private function account(string $role, bool $active): User
