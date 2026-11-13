@@ -88,15 +88,20 @@ class ProvisionInitialAdmin
                     'email' => null, 'email_verified_at' => null, 'remember_token' => null,
                     'password' => Hash::make($password),
                 ]);
-                $user->save();
+                if (! $user->save()) {
+                    throw new InitialAdminProvisioningFailure(false);
+                }
                 $createdId = $user->id;
-                AuditLog::on($connectionName)->create([
+                $audit = AuditLog::on($connectionName)->create([
                     'user_id' => null, 'actor_username_snapshot' => 'system:bootstrap',
                     'aksi' => 'admin.initial_provisioned', 'nama_entitas' => 'users', 'id_entitas' => (string) $user->id,
                     'data_sebelum' => null,
                     'data_sesudah' => ['role' => 'admin', 'status_aktif' => true, 'wajib_ganti_password' => true],
                     'alasan' => 'Provisioning Admin awal melalui prosedur teknis.',
                 ]);
+                if (! $audit->exists || $audit->getKey() === null) {
+                    throw new InitialAdminProvisioningFailure(false);
+                }
                 $this->assertLockOwner($connection, $pdo, $lockName);
 
                 return new InitialAdminCredentials($user->id, $password);

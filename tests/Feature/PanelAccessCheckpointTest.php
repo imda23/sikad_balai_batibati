@@ -272,7 +272,16 @@ class PanelAccessCheckpointTest extends TestCase
         $response = $this->get($path)->assertOk();
         preg_match_all('/wire:snapshot="([^"]+)"/', $response->getContent(), $matches);
         $this->assertNotEmpty($matches[1]);
-        $snapshot = html_entity_decode($matches[1][0], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $snapshot = null;
+        foreach ($matches[1] as $encoded) {
+            $candidate = html_entity_decode($encoded, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $state = json_decode($candidate, true, flags: JSON_THROW_ON_ERROR);
+            if (str_ends_with(preg_replace('/[^a-z0-9]/', '', strtolower($state['memo']['name'])), 'dashboard')) {
+                $snapshot = $candidate;
+                break;
+            }
+        }
+        $this->assertNotNull($snapshot);
         $state = json_decode($snapshot, true, flags: JSON_THROW_ON_ERROR);
         $this->assertSame(trim($path, '/'), trim($state['memo']['path'], '/'));
 

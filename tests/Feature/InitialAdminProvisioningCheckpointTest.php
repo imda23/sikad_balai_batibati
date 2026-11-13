@@ -533,6 +533,31 @@ class InitialAdminProvisioningCheckpointTest extends TestCase
         return ['default connection' => [false], 'model connection' => [true]];
     }
 
+    #[DataProvider('vetoedWrites')]
+    public function test_cancelled_user_or_audit_write_cannot_provision_an_unaudited_admin(string $model): void
+    {
+        $action = $this->provisioner();
+        $event = $model === 'user' ? 'eloquent.saving: '.User::class : 'eloquent.creating: '.AuditLog::class;
+        Event::listen($event, static fn (mixed $record): bool => false);
+        try {
+            $action->handle('synthetic.admin');
+        } catch (InitialAdminProvisioningFailure $exception) {
+            $this->assertFalse($exception->mayHaveCommitted);
+            $this->assertDatabaseCount('users', 0);
+            $this->assertDatabaseCount('audit_logs', 0);
+
+            return;
+        }
+
+        $this->fail('Cancelled persistence must not provision an Admin without its audit.');
+    }
+
+    /** @return array<string, array{string}> */
+    public static function vetoedWrites(): array
+    {
+        return ['user' => ['user'], 'audit' => ['audit']];
+    }
+
     private function assertCommandAvailable(): void
     {
         $this->assertTrue(array_key_exists('balai:provision-admin', Artisan::all()), 'Reviewed initial Admin command has not been implemented.');

@@ -234,9 +234,7 @@ class PasswordSecurityCheckpointTest extends TestCase
         $account = $this->account('kader', true);
         $this->authenticateWithPasswordStamp($account);
         $response = $this->get('/kader/ubah-password')->assertOk();
-        preg_match_all('/wire:snapshot="([^"]+)"/', $response->getContent(), $matches);
-        $this->assertNotEmpty($matches[1]);
-        $snapshot = html_entity_decode($matches[1][0], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $snapshot = $this->componentSnapshot($response, 'changepassword');
         config(['balai.kader_panel_enabled' => false]);
 
         $this->get('/kader/ubah-password')->assertForbidden();
@@ -271,9 +269,7 @@ class PasswordSecurityCheckpointTest extends TestCase
         $this->authenticateWithPasswordStamp($account);
         $dashboard = $this->dashboardSnapshot($role);
         $response = $this->get('/'.$role.'/ubah-password')->assertOk();
-        preg_match_all('/wire:snapshot="([^"]+)"/', $response->getContent(), $matches);
-        $this->assertNotEmpty($matches[1]);
-        $password = html_entity_decode($matches[1][0], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $password = $this->componentSnapshot($response, 'changepassword');
         DB::table('users')->where('id', $account->id)->update(['wajib_ganti_password' => true]);
         $snapshots = $passwordFirst ? [$password, $dashboard] : [$dashboard, $password];
         $components = array_map(static fn (string $snapshot): array => [
@@ -333,13 +329,26 @@ class PasswordSecurityCheckpointTest extends TestCase
     private function dashboardSnapshot(string $role): string
     {
         $response = $this->get('/'.$role)->assertOk();
-        preg_match_all('/wire:snapshot="([^"]+)"/', $response->getContent(), $matches);
-        $this->assertNotEmpty($matches[1]);
-        $snapshot = html_entity_decode($matches[1][0], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $snapshot = $this->componentSnapshot($response, 'dashboard');
         $state = json_decode($snapshot, true, flags: JSON_THROW_ON_ERROR);
         $this->assertSame($role, trim($state['memo']['path'], '/'));
 
         return $snapshot;
+    }
+
+    private function componentSnapshot(TestResponse $response, string $suffix): string
+    {
+        preg_match_all('/wire:snapshot="([^"]+)"/', $response->getContent(), $matches);
+        $this->assertNotEmpty($matches[1]);
+        foreach ($matches[1] as $encoded) {
+            $snapshot = html_entity_decode($encoded, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $state = json_decode($snapshot, true, flags: JSON_THROW_ON_ERROR);
+            if (str_ends_with(preg_replace('/[^a-z0-9]/', '', strtolower($state['memo']['name'])), $suffix)) {
+                return $snapshot;
+            }
+        }
+
+        $this->fail('The expected root component snapshot was not found.');
     }
 
     private function refreshSnapshot(string $snapshot): TestResponse

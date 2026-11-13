@@ -95,3 +95,9 @@ Review manusia atas rancangan/tes negatif dilakukan sebelum implementasi area kr
 ## Kebijakan yang masih menunggu keputusan
 
 Kanal penyerahan password sementara, penanggung jawab pemulihan darurat, retensi tambahan selain Audit Log (K-11 usulan), dan keputusan K-08 perlu didokumentasikan bersama instansi sebelum produksi. Delegasi pengembangan tidak mengesampingkan kepemilikan data, kredensial dan proses UAT oleh instansi.
+
+## Implementasi keamanan password F1-07
+
+Rancangan r1 dan r1b disetujui pengguna pada 13 November 2026. Action perubahan password sendiri memakai policy, validasi server, User row lock dan satu PDO transaksi untuk password/forced flag/audit. Save atau audit create yang dibatalkan event diperlakukan sebagai kegagalan, bukan sukses. Sesi pelaku dirotasi/persist/read-back hanya sesudah commit; stamp HMAC kredensial pada setiap HTTP/Livewire menolak sesi lain/ID lama walau cleanup gagal. Payload rahasia tidak dikembalikan pada snapshot, flash, notifikasi, audit atau log.
+
+Hash baru Argon2id native mendukung frasa sandi panjang tanpa pemotongan bcrypt 72 byte. Verifikasi bcrypt lama tetap tersedia; auto-rehash login sengaja dimatikan karena dapat menimpa perubahan password dari model lama yang tertahan setelah validasi. Konversi hash melalui action yang dikunci/diaudit. [Bukti hasil dan batas](evidence/F1-07-final-review.md); review akhir manusia masih menunggu. Ini tidak menutup login/idle/remember-me F1-08, throttle F1-09, general audit F1-10 atau operasional/G0.

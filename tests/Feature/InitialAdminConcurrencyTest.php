@@ -98,6 +98,7 @@ class InitialAdminConcurrencyTest extends TestCase
             'DB_HOST' => (string) $connection['host'], 'DB_PORT' => (string) $connection['port'],
             'DB_DATABASE' => 'db_sikad_balai_testing', 'DB_USERNAME' => (string) $connection['username'],
             'DB_PASSWORD' => (string) $connection['password'], 'DB_URL' => '', 'BCRYPT_ROUNDS' => '4',
+            'ARGON_MEMORY' => '1024', 'ARGON_TIME' => '1', 'ARGON_THREADS' => '1',
         ];
 
         return new Process([PHP_BINARY, base_path('tests/Fixtures/initial_admin_worker.php'), $username, $mode], base_path(), $environment, $input, 30);

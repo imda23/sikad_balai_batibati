@@ -177,3 +177,9 @@ Prasyarat F1-01/F1-02: periksa sumber, versi, lisensi, struktur dan pemetaan kod
 Kode SIGA resmi, pilihan atribut PLKB, kecamatan/Desa operasional (dimajukan ke F0-10), vendor hosting (F0-09), domain, pemegang kredensial, perangkat minimum, K-08 dan persetujuan UAT. Delegasi proyek kepada pengembang tidak memindahkan kepemilikan aset ke pribadi pengembang.
 
 **Rujukan:** `PRD.md` untuk bisnis; `schema_database.md` skema; `security.md` kontrol; `testing.md` bukti.
+
+## Catatan implementasi F1-07
+
+PasswordPage bersama menjadi Page Filament Admin dan Page keamanan Kader berflag, tanpa fitur profil/identitas/riwayat pribadi. ChangeOwnPassword menyelesaikan target dari guard web, mengunci users dan mengaudit pada PinnedMySqlConnection; InitialAdminConnection mempertahankan API adapter yang sama. Exception sensitif disaring, kegagalan audit/veto rollback sebelum efek eksternal.
+
+PasswordSession hanya memperbarui ID/stamp pelaku setelah commit nyata, memverifikasi persistensi dengan Store read-back, dan membersihkan sesi lain akun terkait secara terarah. Middleware persistent memeriksa kredensial DB terkini, tanpa mengadopsi stamp baru pada request biasa. Rehash otomatis login tidak menulis hash dari principal lama; hash baru Argon2id dibuat melalui action password atomik. [Hasil aktual dan batas F1-07](evidence/F1-07-final-review.md); checkpoint akhir manusia masih menunggu, tugas keamanan/operasional lain tetap terpisah.
