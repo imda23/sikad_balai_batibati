@@ -203,4 +203,10 @@ UI login username/idle/remember-me F1-08, throttle F1-09, audit umum F1-10, reco
 
 ## F1-08: checkpoint login username dan sesi
 
-[Rancangan r1, expected/actual dan batas](docs/evidence/F1-08-login-security-checkpoint.md) disiapkan pada 13 November 2026. LoginSecurityCheckpointTest memakai MySQL testing, HTTP dan snapshot Livewire bertanda tangan. Setelah Pint, tes khusus **30 failed, 6 passed/320 assertions**, exit 1: kebutuhan login username, penolakan remember-me, idle 30 menit dan revokasi belum lengkap. Ini bukti sebelum implementasi; kode autentikasi produk belum diubah dan F1-08 belum dicentang. Implementasi keamanan menunggu checkpoint manusia sesuai AGENTS.md. CI green F1-07 tidak dilaporkan sebagai current suite green sesudah tes negatif baru ditambahkan.
+[Rancangan r1, expected/actual dan batas](docs/evidence/F1-08-login-security-checkpoint.md) disetujui pengguna 13 November 2026 melalui "Saya setujui rancangan r1 F1-08". Login kedua panel kini memakai username dan password dengan spasi bermakna. Field/password pada snapshot dibersihkan; email/reset email dan remember-me tidak tersedia sebagai jalur autentikasi. Guard web tetap session-backed melalui session-only; cookie recaller lama diabaikan dan logout menghapus token lama tanpa menerbitkan pengganti.
+
+Idle backend berakhir tepat >=30 menit sejak aktivitas sah server; baseline hilang/invalid tidak diadopsi. SESSION_LIFETIME lama tidak memperpanjang kebijakan tetap ini; contoh environment diselaraskan ke 30 tanpa mengubah .env lokal. Deployment sesi lama membutuhkan login ulang. Akun nonaktif teramati mencabut payload sesi akun terkait, termasuk saat penghapusan fisik gagal; akun lain tidak terdampak. Perubahan status/audit/revokasi atomik pada service akun tetap wajib F6-05. Throttle K-01 masih F1-09; rateLimit(5) bawaan Filament tetap ada sementara.
+
+[Hasil aktual, temuan tertutup dan batas](docs/evidence/F1-08-final-review.md) tersedia untuk checkpoint akhir. Hasil red 30 failed/6 passed merupakan riwayat sebelum implementasi. F1-08 tetap belum dicentang sampai persetujuan hasil akhir manusia dan bukti verifikasi terkait tersedia.
+
+Verifikasi lokal terakhir F1-08: Pint result passed/exit 0; `php artisan test --compact --no-ansi` **574 passed (4282 assertions)**, exit 0, 260.45s. CI implementasi dicatat setelah push, bukan diasumsikan dari CI F1-07.

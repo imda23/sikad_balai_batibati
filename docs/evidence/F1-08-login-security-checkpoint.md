@@ -1,7 +1,7 @@
 # F1-08 - Rancangan r1 dan checkpoint login/sesi
 
 Tanggal: 13 November 2026. Branch: fase/F1-08-username-login.
-Status: rancangan dan tes checkpoint disiapkan; implementasi autentikasi menunggu review manusia sesuai AGENTS.md. F1-08 belum dicentang.
+Status: rancangan r1 disetujui pengguna pada 13 November 2026 melalui "Saya setujui rancangan r1 F1-08". Implementasi diizinkan; review akhir manusia tetap wajib sebelum F1-08 dicentang.
 
 ## Tujuan dan acuan
 
@@ -63,6 +63,38 @@ Verifikasi bersama regresi: `php artisan test --compact --no-ansi tests/Feature/
 
 | Reviewer | Tanggal/revisi | Hasil | Bukti |
 |---|---|---|---|
-| Pengguna percakapan proyek | Belum tersedia / r1 | Menunggu persetujuan rancangan, expected/actual negatif dan batas cakupan | Dokumen ini dan LoginSecurityCheckpointTest |
+| Pengguna percakapan proyek | 13 November 2026 / r1 | Disetujui melalui "Saya setujui rancangan r1 F1-08" | Dokumen ini, LoginSecurityCheckpointTest dan percakapan proyek |
 
 Sesudah persetujuan r1, tulis rencana implementasi rinci; jalankan tes negatif tambahan sebelum perilakunya, implementasikan satu bagian setiap kali, Pint, regresi sempit lalu suite penuh MySQL, review kode/tes dan penutupan temuan, serta CI implementasi. Review akhir manusia wajib sebelum F1-08 dicentang. Artefak red checkpoint disimpan lokal; tidak dipakai untuk menyatakan CI green F1-07 sebagai current suite green.
+
+## Rencana implementasi dan ledger
+
+Goal: login username dua panel dan sesi tanpa persistensi sesuai r1. Architecture: Login Filament bersama, SessionOnlyGuard turunan SessionGuard, middleware persistent sebelum Authenticate dan pemeriksaan password F1-07. Tech stack: Laravel 13.39.0/Filament 5.11.1/Livewire 4.4.8/PHPUnit 12.5.43/MySQL nyata. Spec: dokumen ini. Eksekusi inline pada branch tugas yang telah ada; ledger disimpan di sini mengikuti pola proyek, tanpa direktori dasar/worktree baru.
+
+Constraints: guard tetap web, dua panel, Kader berflag; password tidak dinormalisasi; auto-rehash tetap mati; tidak mengubah PRD/skema/dependency; data sintetis saja; review akhir manusia sebelum Done. Tidak meminta ulang izin atas r1 atau metode eksekusi yang telah disepakati.
+
+Review focus: token/cookie lama; state/argumen/tipe palsu dan password dalam snapshot; timestamp hilang/masa depan/palsu; cleanup/logout gagal; interaksi forced change/bundle/role/status yang berubah.
+
+- [x] Task 1: negatif guard direct remember=true, cookie recaller lama, typed/unknown input serta update tanpa save. Isi SessionOnlyGuard/Page Login bersama dan dua provider, pertahankan rateLimit(5). Cookie dengan hash HMAC juga tidak dapat diproses karena recaller tidak pernah dikembalikan; tes transport aktual memakai format raw legacy yang didukung guard bawaan.
+- [x] Task 2: negatif baseline invalid/expiry/Livewire/password forced dan nonaktif lintas sesi. Isi EnsureActiveSession sebelum Authenticate, lifetime 30 dan baseline guard login. Reuse PasswordSession revoke; fixture lama mempunyai baseline eksplisit tanpa menghapus assertion keamanan. Regresi terkait 218 passed/2130 assertions, exit 0, 155.05s. Tambahan forced expiry/flag berubah 4 passed/49 assertions, exit 0, 20.84s.
+- [ ] Task 3: tambah negatif failure cleanup/persistence serta isolasi akun sebelum isi guard terkait; periksa source/library dan tutup temuan. Jalankan Pint --dirty --format agent, suite penuh MySQL, review independen read-only, perbaikan red-green, commit/push/CI. Catat perintah/hasil aktual dan batas pada hasil akhir/README/testing/tasks/CHANGELOG/security/architecture; checkbox F1-08 menunggu persetujuan hasil akhir manusia.
+
+Ledger actual: tambahan negatif guard direct remember dan snapshot update-only sebelum isi guard/Page **3 failed/28 assertions**, exit 1, 14.43s. Setelah guard session-only/Page bersama, filter login/remember/generic **27 passed/289 assertions**, exit 0, 107.09s. Tidak menonaktifkan rateLimit(5); unknown keys/argumen tidak menjadi kredensial.
+
+Negatif timestamp pertama sempat membaca Store baru tanpa ID tersimpan (lima false positive); fixture diperbaiki dengan setId dan assertion identitas dari payload sebelum timestamp dirusak. Run valid **5 failed/45 assertions**, exit 1, 15.15s. Dua negatif revokasi lintas perangkat/cleanup awal juga gagal 2 failed/5 passed/66 assertions sebelum perbaikan fixture timestamp; tidak dipakai sebagai green timestamp.
+
+Setelah isi middleware/lifetime, checkpoint **4 failed, 42 passed/478 assertions**, exit 1, 65.65s: hanya revokasi nonaktif yang belum terjangkau karena Laravel middleware priority memindahkan Authenticate mendahului middleware baru. Source SortedMiddleware/Kernel diperiksa; prependToPriorityList sebelum AuthenticatesRequests memperbaiki urutan. Filter inactive **6 passed/66 assertions**, exit 0, 32.58s.
+
+Ruling revokasi: kosongkan payload seluruh sesi user_id terkait sebelum best-effort physical delete. Jika delete/destroy gagal, payload yang tertinggal tidak membawa autentikasi. Akun lain tidak disentuh. Jika pengosongan payload sendiri gagal, request ditolak 503 dan sesi request diakhiri; jangan mengklaim revokasi durable saat DB tidak dapat ditulis. Service status F6-05 tetap wajib mengikat perubahan status/audit/revokasi, termasuk transisi tanpa request.
+
+Negatif persistence login **2 failed/18 assertions**, exit 1, 14.32s: write=false masih melaporkan login sukses; write throws menghasilkan 500. Tambahkan ensurePersisted read-back pada guard setelah parent authenticate sukses; catch kegagalan mengakhiri autentikasi dan memakai NullSessionHandler hanya untuk sisa request gagal agar penyimpanan ulang framework tidak membocorkan exception. Tidak mengganti driver/penyimpanan normal; sesi gagal harus login ulang.
+
+Fixture regresi actingAs/Store kini memberi auth_activity_web eksplisit sebagaimana login asli, termasuk tes stamp invalid agar tidak tertutup idle-check. Assertion konfigurasi guard berubah dari session ke session-only dan ditambah instanceof SessionGuard; guard tetap web dan password/role/ownership assertions dipertahankan.
+
+Temuan review independen Important: logout native memanggil cycleRememberToken sehingga token legacy non-null diganti token baru. Direproduksi **1 failed/10 assertions**, exit 1, 15.63s, lalu override cycleRememberToken menghapus token melalui provider tanpa membuat pengganti. Green **1 passed/11 assertions**, exit 0, 14.92s; reviewer read-only mengonfirmasi tertutup tanpa Critical/Important tambahan. Review AI tidak menggantikan checkpoint akhir manusia. Pint terakhir result passed, exit 0; suite penuh berjalan sesudahnya.
+
+Konfigurasi lifetime ditetapkan 30 untuk kebutuhan tetap MVP; SESSION_LIFETIME lama di environment tidak memperpanjang batas backend. .env.example diselaraskan ke 30 tanpa membaca/mengubah .env aktual. Sesi deployment lama tidak diadopsi tanpa baseline; membutuhkan login ulang. Tidak menjalankan migration/provisioning atau mengubah hashing F1-07.
+
+Suite penuh setelah fix logout/Pint pertama **566 passed/4198 assertions**, exit 0, 227.79s. Audit cakupan kemudian menambahkan login panjang 3/30 pada dua panel, penolakan panjang 31 dengan awalan cocok akun 30, serta cookie raw/HMAC. Filter tambahan **10 passed/100 assertions**, exit 0, 21.15s. Bantuan form menampilkan aturan username; Pint terakhir passed/exit 0 dan suite penuh final dijalankan ulang sesudah penambahan ini. Tidak memakai hasil 566 sebagai hitungan final setelah jumlah tes bertambah.
+
+Hasil final lokal sesudah Pint terakhir: `php artisan test --compact --no-ansi` **574 passed/4282 assertions**, exit 0, 260.45s. Termasuk seluruh regresi F1-02 sampai F1-07 dan dua proses MySQL password/provisioning. [Hasil akhir, perintah aktual dan batas](F1-08-final-review.md) tersedia; CI implementasi dilengkapi setelah push, checkpoint akhir manusia masih menunggu.

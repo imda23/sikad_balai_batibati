@@ -75,7 +75,7 @@ class PasswordSecurityCheckpointTest extends TestCase
     public function test_authenticated_session_without_a_credential_stamp_requires_login(string $role): void
     {
         $account = $this->account($role, false);
-        $this->actingAs($account, 'web')->withSession(['password_hash_web' => null]);
+        $this->actingAs($account, 'web')->withSession(['auth_activity_web' => now()->getTimestamp(), 'password_hash_web' => null]);
 
         $this->getJson('/'.$role)->assertUnauthorized();
     }
@@ -136,7 +136,7 @@ class PasswordSecurityCheckpointTest extends TestCase
             'different credential' => $this->app['auth']->guard('web')->hashPasswordForCookie(Hash::make(Str::random(40))),
             'empty' => '',
         };
-        $this->actingAs($account, 'web')->withSession(['password_hash_web' => $stamp]);
+        $this->actingAs($account, 'web')->withSession(['auth_activity_web' => now()->getTimestamp(), 'password_hash_web' => $stamp]);
 
         $this->getJson('/'.$role)->assertUnauthorized();
     }
@@ -145,7 +145,7 @@ class PasswordSecurityCheckpointTest extends TestCase
     public function test_missing_stamp_redirects_browser_to_the_correct_panel_login(string $role): void
     {
         $account = $this->account($role, false);
-        $this->actingAs($account, 'web')->withSession(['password_hash_web' => null]);
+        $this->actingAs($account, 'web')->withSession(['auth_activity_web' => now()->getTimestamp(), 'password_hash_web' => null]);
 
         $this->get('/'.$role)->assertRedirect('/'.$role.'/login');
     }
@@ -156,7 +156,7 @@ class PasswordSecurityCheckpointTest extends TestCase
         $account = $this->account($role, false);
         $this->authenticateWithPasswordStamp($account);
         $snapshot = $this->dashboardSnapshot($role);
-        $this->withSession(['password_hash_web' => null]);
+        $this->withSession(['auth_activity_web' => now()->getTimestamp(), 'password_hash_web' => null]);
 
         $this->refreshSnapshot($snapshot)->assertUnauthorized();
     }
@@ -187,7 +187,7 @@ class PasswordSecurityCheckpointTest extends TestCase
     {
         $account = $this->account($role, false);
         $this->authenticateWithPasswordStamp($account);
-        $this->withSession(['password_hash_web' => 'invalid']);
+        $this->withSession(['auth_activity_web' => now()->getTimestamp(), 'password_hash_web' => 'invalid']);
         $canary = bin2hex(random_bytes(20));
         Event::listen(CurrentDeviceLogout::class, static function (CurrentDeviceLogout $event) use ($canary): never {
             throw new RuntimeException($canary);
@@ -246,7 +246,7 @@ class PasswordSecurityCheckpointTest extends TestCase
     {
         $account = $this->account($role, false);
         $this->authenticateWithPasswordStamp($account);
-        $this->withSession(['password_hash_web' => 'invalid']);
+        $this->withSession(['auth_activity_web' => now()->getTimestamp(), 'password_hash_web' => 'invalid']);
         $session = $this->app['session.store'];
         $originalHandler = $session->getHandler();
         $canary = bin2hex(random_bytes(20));
@@ -323,7 +323,7 @@ class PasswordSecurityCheckpointTest extends TestCase
     private function authenticateWithPasswordStamp(User $account): void
     {
         $stamp = $this->app['auth']->guard('web')->hashPasswordForCookie($account->getAuthPassword());
-        $this->actingAs($account, 'web')->withSession(['password_hash_web' => $stamp]);
+        $this->actingAs($account, 'web')->withSession(['auth_activity_web' => now()->getTimestamp(), 'password_hash_web' => $stamp]);
     }
 
     private function dashboardSnapshot(string $role): string

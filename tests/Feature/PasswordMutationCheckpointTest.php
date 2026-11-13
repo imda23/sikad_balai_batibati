@@ -647,7 +647,7 @@ class PasswordMutationCheckpointTest extends TestCase
         try {
             $store = new Store('balai_test_device', new DatabaseSessionHandler(DB::connection(), 'sessions', 120, $this->app), serialization: 'json');
             $store->start();
-            $store->put([$guard->getName() => $account->id, 'password_hash_web' => $guard->hashPasswordForCookie($account->password)]);
+            $store->put(['auth_activity_web' => now()->getTimestamp(), $guard->getName() => $account->id, 'password_hash_web' => $guard->hashPasswordForCookie($account->password)]);
             $store->save();
             $this->assertTrue(DB::table('sessions')->where('id', $store->getId())->where('user_id', $account->id)->exists());
 
