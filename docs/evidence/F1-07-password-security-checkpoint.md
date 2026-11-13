@@ -1,7 +1,7 @@
 # F1-07 - Rancangan r1 dan checkpoint keamanan password
 
 Tanggal: 13 November 2026. Branch: fase/F1-07-password-security.
-Status: r1 disetujui pengguna pada 13 November 2026. Pengamanan sesi/forced routing telah diimplementasikan; mutasi password/audit/locking menunggu checkpoint terkait. F1-06 selesai; F1-07 belum dicentang.
+Status terkini: rancangan r1/r1b dan hasil akhir telah disetujui pengguna. Persetujuan akhir 13 November 2026: "Saya setujui hasil akhir F1-07"; F1-07 selesai dan dicentang. Ledger berikut mempertahankan riwayat checkpoint.
 
 Ruang persetujuan pertama: rancangan keseluruhan r1 serta implementasi pengamanan sesi/forced routing yang sudah memiliki bukti negatif di bawah. Mutasi password, audit dan locking belum mempunyai tes perilaku red; sebelum mengimplementasikan bagian itu, siapkan tes negatif dan bukti red lalu checkpoint manusia tambahan. Persetujuan awal tidak otomatis menutup checkpoint mutasi/audit/locking atau checkpoint akhir Done.
 
@@ -127,3 +127,6 @@ Task 4: [artefak checkpoint mutasi r1b](F1-07-password-mutation-checkpoint.md) s
 Pembaruan sesudah checkpoint r1b: pengguna menyatakan "setuju rancangan r1b" pada 13 November 2026. Form/service mutasi, audit/pin/locking dan handoff sesi telah diimplementasikan; temuan rehash race serta silent veto ditutup. Setelah Pint suite penuh 505 passed/3542 assertions, exit 0, 194.85s. [Bukti akhir](F1-07-final-review.md); review akhir manusia masih menunggu, F1-07 belum dicentang. Catatan kerangka kosong/hasil red sebelumnya merupakan sejarah checkpoint, bukan status kode terbaru.
 
 CI implementasi lengkap a8241a0: [run 43376864915](https://github.com/imda23/sikad_balai_batibati/actions/runs/43376864915) completed/success pada seluruh job, diverifikasi melalui API. Tidak menandai F1-07 Done sebelum checkpoint akhir manusia.
+
+
+Penutupan 13 November 2026: pengguna menyatakan "Saya setujui hasil akhir F1-07". Checkpoint akhir manusia terpenuhi; F1-07 dicentang. Status menunggu/belum Done dalam ledger sebelumnya merupakan riwayat. [Hasil akhir, temuan tertutup dan batas](F1-07-final-review.md). Pencatatan hanya dokumentasi, tanpa pengujian ulang aplikasi, akun operasional, merge atau deployment.

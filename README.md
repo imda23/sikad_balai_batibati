@@ -191,9 +191,9 @@ CI implementasi F1-05 9a05697: [run 43303244352](https://github.com/imda23/sikad
 
 Verifikasi F1-06: setelah Pint suite penuh **380 passed/2214 assertions**, exit 0. Implementasi 203ba3b: [CI run 43328005984](https://github.com/imda23/sikad_balai_batibati/actions/runs/43328005984) PHP formatting, Composer audit dan PHPUnit and assets semuanya success. Persetujuan hasil akhir hanya dicatat dalam dokumentasi; tidak ada pengujian ulang aplikasi.
 
-## F1-07: checkpoint keamanan password
+## F1-07 selesai: checkpoint akhir disetujui
 
-[Rancangan r1](docs/evidence/F1-07-password-security-checkpoint.md) dan [r1b](docs/evidence/F1-07-password-mutation-checkpoint.md) disetujui pengguna pada 13 November 2026. Form Filament/service password sendiri, forced change, password lama/baru minimal 12/konfirmasi, audit atomik dan locking tersedia. Sesi pelaku dirotasi/persist setelah commit; sesi lain/ID lama ditolak HTTP/Livewire walau cleanup gagal. Setelah Pint suite penuh **505 passed/3542 assertions**, exit 0. [Hasil aktual, penutupan temuan dan batas](docs/evidence/F1-07-final-review.md) disiapkan untuk checkpoint akhir manusia; F1-07 belum dicentang dan belum membuat akun operasional.
+[Rancangan r1](docs/evidence/F1-07-password-security-checkpoint.md) dan [r1b](docs/evidence/F1-07-password-mutation-checkpoint.md) disetujui pengguna pada 13 November 2026. Form Filament/service password sendiri, forced change, password lama/baru minimal 12/konfirmasi, audit atomik dan locking tersedia. Sesi pelaku dirotasi/persist setelah commit; sesi lain/ID lama ditolak HTTP/Livewire walau cleanup gagal. Setelah Pint suite penuh **505 passed/3542 assertions**, exit 0. [Hasil aktual, penutupan temuan dan batas](docs/evidence/F1-07-final-review.md) disetujui pengguna pada 13 November 2026 melalui "Saya setujui hasil akhir F1-07"; F1-07 selesai dan dicentang. Tidak membuat akun operasional.
 
 CI bagian sesi 5e2eeac: [run 43342081726](https://github.com/imda23/sikad_balai_batibati/actions/runs/43342081726) seluruh job success, diverifikasi melalui API. Tidak mencakup kontrak/tes mutasi yang disiapkan sesudah commit tersebut.
 

@@ -1,7 +1,7 @@
 # F1-07 - Hasil aktual untuk checkpoint akhir manusia
 
 Tanggal: 13 November 2026. Branch: fase/F1-07-password-security.
-Status: implementasi r1/r1b, verifikasi lokal dan CI tersedia untuk review akhir manusia. Checkpoint akhir belum disetujui; F1-07 belum dicentang.
+Status: checkpoint akhir disetujui pengguna pada 13 November 2026 melalui "Saya setujui hasil akhir F1-07". F1-07 selesai dan dicentang; batas hasil di bawah tetap berlaku.
 
 ## Dasar dan persetujuan
 
@@ -72,9 +72,9 @@ Tidak menjalankan akun/prosedur password operasional, migrasi development/stagin
 
 | Reviewer | Tanggal/revisi | Hasil | Bukti |
 |---|---|---|---|
-| Pengguna percakapan proyek | Belum tersedia / implementasi a8241a0 | Menunggu review kode/tes/hasil aktual dan penutupan temuan | Dokumen ini, r1/r1b dan bukti CI implementasi |
+| Pengguna percakapan proyek | 13 November 2026 / implementasi a8241a0, bukti CI 0b9a554 | Disetujui melalui "Saya setujui hasil akhir F1-07" setelah hasil kode/tes/CI dan penutupan temuan disajikan | Dokumen ini, r1/r1b, bukti CI implementasi dan persetujuan eksplisit dalam percakapan proyek |
 
-AGENTS.md mewajibkan review hasil akhir area forced change, audit dan locking sebelum Done. Checkbox F1-07 tetap kosong sampai hasil akhir disetujui, terpisah dari persetujuan rancangan r1/r1b.
+Checkpoint akhir manusia sesuai AGENTS.md telah terpenuhi, terpisah dari persetujuan rancangan r1/r1b. Checkbox F1-07 dicentang berdasarkan hasil aktual dan persetujuan di atas. Pencatatan penutupan ini hanya mengubah dokumentasi; tidak menjalankan ulang tes aplikasi, membuat akun operasional, merge atau deployment.
 
 ## Bukti CI
 

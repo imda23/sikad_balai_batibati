@@ -1,7 +1,7 @@
 # F1-07 - Checkpoint r1b mutasi password, audit dan locking
 
 Tanggal: 13 November 2026. Branch: fase/F1-07-password-security.
-Status: rancangan r1b disetujui pengguna melalui "setuju rancangan r1b" pada 13 November 2026; implementasi mutasi diizinkan. Bagian sesi/forced routing r1 sudah diimplementasikan pada 5e2eeac; F1-07 belum Done.
+Status terkini: rancangan r1/r1b dan hasil akhir telah disetujui pengguna. Persetujuan akhir 13 November 2026: "Saya setujui hasil akhir F1-07"; F1-07 selesai dan dicentang. Ledger berikut mempertahankan riwayat checkpoint.
 
 ## Dasar persetujuan dan batas pekerjaan
 
@@ -98,3 +98,6 @@ Review kode independen menemukan Important pada rehash_on_login default Laravel:
 Penutupan: race login 1 passed/18 assertions, exit 0, 25.42s; reviewer mengonfirmasi finding tertutup. Silent model veto juga direproduksi (password 2 failed/16; provisioning 1 failed, 1 passed/18), lalu guard hasil save/exists/key menghasilkan 4 passed/46 assertions. Perubahan provisioning hanya menguatkan invariant audit atomik F1-06 yang sudah disetujui; tidak menambah jalur akun. Tes individual protected fields/stale forced state 9 passed/110 assertions. Setelah Pint terakhir result passed/exit 0, suite penuh **505 passed/3542 assertions**, exit 0, 194.85s. [Hasil akhir dan batas](F1-07-final-review.md) disiapkan untuk checkpoint manusia; bukti CI lengkap menyusul sesudah push.
 
 CI implementasi lengkap a8241a0: [run 43376864915](https://github.com/imda23/sikad_balai_batibati/actions/runs/43376864915) seluruh job success, diverifikasi melalui API. Artefak kode/tes/hasil/penutupan temuan siap untuk checkpoint akhir manusia; F1-07 tetap belum dicentang. Pembaruan bukti CI hanya dokumentasi, bukan pengujian ulang lokal.
+
+
+Penutupan 13 November 2026: pengguna menyatakan "Saya setujui hasil akhir F1-07". Checkpoint akhir manusia terpenuhi; F1-07 dicentang. Status menunggu/belum Done dalam ledger sebelumnya merupakan riwayat. [Hasil akhir, temuan tertutup dan batas](F1-07-final-review.md). Pencatatan hanya dokumentasi, tanpa pengujian ulang aplikasi, akun operasional, merge atau deployment.
