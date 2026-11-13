@@ -1,7 +1,7 @@
 # F1-08 - Hasil aktual untuk checkpoint akhir manusia
 
 Tanggal: 13 November 2026. Branch: fase/F1-08-username-login.
-Status: implementasi, verifikasi suite MySQL penuh dan CI sukses tersedia untuk review akhir manusia. Review akhir manusia belum disetujui dan F1-08 belum dicentang.
+Status: checkpoint akhir disetujui pengguna pada 13 November 2026 melalui "ya setuju" sebagai jawaban atas persetujuan hasil akhir F1-08. F1-08 selesai dan dicentang; batas hasil tetap berlaku.
 
 ## Persetujuan dan cakupan
 
@@ -55,12 +55,12 @@ Sesi lama sebelum guard/baseline baru membutuhkan login ulang; tidak diadopsi ot
 
 | Reviewer | Tanggal/revisi | Hasil | Bukti |
 |---|---|---|---|
-| Pengguna percakapan proyek | Belum tersedia / implementasi 2e4372b | Menunggu review kode/tes/hasil aktual dan penutupan temuan | Dokumen ini, rancangan r1, draft PR dan bukti CI implementasi |
+| Pengguna percakapan proyek | 13 November 2026 / implementasi 2e4372b, bukti 459d5eb | Disetujui melalui "ya setuju" atas pertanyaan persetujuan hasil akhir F1-08 | Dokumen ini, rancangan r1, draft PR, bukti CI dan persetujuan eksplisit dalam percakapan proyek |
 
-AGENTS.md mewajibkan checkpoint akhir manusia sebelum Done. Checkbox F1-08 tetap kosong sampai hasil akhir disetujui. Persetujuan r1 bukan persetujuan otomatis terhadap hasil akhir.
+Checkpoint akhir manusia sesuai AGENTS.md telah terpenuhi, terpisah dari persetujuan rancangan r1. Checkbox F1-08 dicentang berdasarkan hasil aktual dan persetujuan akhir pengguna. Penutupan hanya dokumentasi, tanpa tes ulang aplikasi, perubahan kode, merge/deploy atau akun operasional.
 
 ## Bukti CI dan draft PR
 
 Implementasi commit **2e4372b371a3583d36122e488ab0b337476cebb4** berhasil di-push ke fase/F1-08-username-login. [Run 43386753288](https://github.com/imda23/sikad_balai_batibati/actions/runs/43386753288) completed/success untuk SHA tersebut, diverifikasi melalui GitHub API. Job PHP formatting, Composer audit dan PHPUnit and assets seluruhnya completed/success, termasuk build aset pada CI. Tidak mengklaim build lokal yang tidak dijalankan.
 
-[Draft PR #1](https://github.com/imda23/sikad_balai_batibati/pull/1) tersedia, base fase/F1-07-password-security agar diff hanya mencakup F1-08. PR tetap draft dan review akhir manusia menunggu; tidak merge/deploy atau memprovisikan akun. Pembaruan bukti CI sesudah commit implementasi hanya dokumentasi, tanpa perubahan kode atau pengujian ulang aplikasi.
+[Draft PR #1](https://github.com/imda23/sikad_balai_batibati/pull/1) tersedia, base fase/F1-07-password-security agar diff hanya mencakup F1-08. Review akhir manusia disetujui 13 November 2026; PR tetap draft dan belum digabung; tidak merge/deploy atau memprovisikan akun. Pembaruan bukti CI sesudah commit implementasi hanya dokumentasi, tanpa perubahan kode atau pengujian ulang aplikasi.

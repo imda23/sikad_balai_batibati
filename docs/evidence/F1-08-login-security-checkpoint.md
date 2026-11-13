@@ -1,7 +1,7 @@
 # F1-08 - Rancangan r1 dan checkpoint login/sesi
 
 Tanggal: 13 November 2026. Branch: fase/F1-08-username-login.
-Status: rancangan r1 disetujui pengguna pada 13 November 2026 melalui "Saya setujui rancangan r1 F1-08". Implementasi diizinkan; review akhir manusia tetap wajib sebelum F1-08 dicentang.
+Status terkini: rancangan r1 dan hasil akhir disetujui pengguna. Persetujuan akhir 13 November 2026 melalui "ya setuju" atas pertanyaan hasil akhir F1-08; F1-08 selesai dan dicentang. Ledger berikut mempertahankan riwayat checkpoint.
 
 ## Tujuan dan acuan
 
@@ -100,3 +100,6 @@ Suite penuh setelah fix logout/Pint pertama **566 passed/4198 assertions**, exit
 Hasil final lokal sesudah Pint terakhir: `php artisan test --compact --no-ansi` **574 passed/4282 assertions**, exit 0, 260.45s. Termasuk seluruh regresi F1-02 sampai F1-07 dan dua proses MySQL password/provisioning. [Hasil akhir, perintah aktual dan batas](F1-08-final-review.md) tersedia; CI implementasi dilengkapi setelah push, checkpoint akhir manusia masih menunggu.
 
 CI implementasi lengkap 2e4372b371a3583d36122e488ab0b337476cebb4: [run 43386753288](https://github.com/imda23/sikad_balai_batibati/actions/runs/43386753288) seluruh job completed/success, diverifikasi melalui API. [Draft PR #1](https://github.com/imda23/sikad_balai_batibati/pull/1) dibuat dengan base branch F1-07. Checkpoint akhir manusia masih menunggu; pencatatan bukti hanya dokumentasi tanpa tes ulang aplikasi atau merge/deploy.
+
+
+Penutupan 13 November 2026: pengguna menyatakan "ya setuju" atas pertanyaan persetujuan hasil akhir F1-08. Checkpoint akhir manusia terpenuhi dan checkbox F1-08 dicentang. Status menunggu dalam ledger sebelumnya adalah riwayat. [Hasil akhir dan batas](F1-08-final-review.md). Penutupan hanya dokumentasi tanpa tes ulang aplikasi, merge/deploy atau akun operasional.
