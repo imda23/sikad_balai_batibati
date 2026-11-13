@@ -110,7 +110,7 @@ Review focus: akses JSON versus browser, cleanup logout gagal tetap unauthentica
 - [x] Task 1: lengkapi negatif stamp invalid/browser/snapshot, forced logout dan route/password-page access; jalankan dan rekam actual red. Baseline sebelumnya 12 failed/48 passed dengan regresi panel, tidak dihapus.
 - [x] Task 2: buat middleware dan Page melalui Artisan; pin pemeriksaan ke ID original/fresh DB, authenticate lebih dahulu, allowlist route tepat. Jalankan PasswordSecurityCheckpointTest sampai green; perbaikan fixture autentikasi lama hanya merepresentasikan login asli.
 - [x] Task 3: Pint, regresi sempit lalu suite penuh, review read-only dan tutup temuan dengan red-green; commit/push bagian green dan verifikasi CI. F1-07 tetap belum Done.
-- [ ] Task 4: siapkan kontrak dan tes negatif mutasi/audit/locking sebelum mengisi perilaku; checkpoint tambahan manusia dengan expected/actual yang jelas. Tidak mengklaim prasyarat API hilang sebagai bukti audit/locking yang sudah bekerja.
+- [x] Task 4: siapkan kontrak dan tes negatif mutasi/audit/locking sebelum mengisi perilaku; checkpoint tambahan manusia dengan expected/actual yang jelas. R1b disetujui pengguna; implementasi dan [hasil akhir](F1-07-final-review.md) tersedia, persetujuan akhir masih menunggu.
 
 Ledger: tetap bekerja inline pada branch fase/F1-07-password-security sesuai alur workspace yang telah dipakai bersama pengguna; tidak membuat worktree/direktori dasar baru atau menginstal ulang dependency. Persetujuan pengguna sudah mencakup eksekusi bagian sesi/forced routing; tidak meminta persetujuan rencana yang sama lagi. Penolakan reuse pada forced kini disetujui bersama r1, implementasinya menunggu checkpoint mutasi.
 
@@ -125,3 +125,5 @@ CI bagian sesi/forced routing: commit 5e2eeace86e686d133f56a9bd5ea3129dfbcb0ec b
 Task 4: [artefak checkpoint mutasi r1b](F1-07-password-mutation-checkpoint.md) sudah siap pada commit lokal. Kontrak callable body kosong tanpa UI caller; tes final bersama regresi sesi 26 failed, 48 passed/489 assertions, exit 1, 44.82s. Tidak menutup Task 4/persetujuan mutasi atau seluruh F1-07 sebelum jawaban manusia. CI 5e2eeac tetap bukti bagian sesi sebelum artefak red baru ini.
 
 Pembaruan sesudah checkpoint r1b: pengguna menyatakan "setuju rancangan r1b" pada 13 November 2026. Form/service mutasi, audit/pin/locking dan handoff sesi telah diimplementasikan; temuan rehash race serta silent veto ditutup. Setelah Pint suite penuh 505 passed/3542 assertions, exit 0, 194.85s. [Bukti akhir](F1-07-final-review.md); review akhir manusia masih menunggu, F1-07 belum dicentang. Catatan kerangka kosong/hasil red sebelumnya merupakan sejarah checkpoint, bukan status kode terbaru.
+
+CI implementasi lengkap a8241a0: [run 43376864915](https://github.com/imda23/sikad_balai_batibati/actions/runs/43376864915) completed/success pada seluruh job, diverifikasi melalui API. Tidak menandai F1-07 Done sebelum checkpoint akhir manusia.

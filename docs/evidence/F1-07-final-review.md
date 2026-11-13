@@ -1,7 +1,7 @@
 # F1-07 - Hasil aktual untuk checkpoint akhir manusia
 
 Tanggal: 13 November 2026. Branch: fase/F1-07-password-security.
-Status: implementasi r1/r1b dan verifikasi lokal tersedia; bukti CI sedang dilengkapi. Checkpoint akhir manusia belum disetujui; F1-07 belum dicentang.
+Status: implementasi r1/r1b, verifikasi lokal dan CI tersedia untuk review akhir manusia. Checkpoint akhir belum disetujui; F1-07 belum dicentang.
 
 ## Dasar dan persetujuan
 
@@ -72,6 +72,10 @@ Tidak menjalankan akun/prosedur password operasional, migrasi development/stagin
 
 | Reviewer | Tanggal/revisi | Hasil | Bukti |
 |---|---|---|---|
-| Pengguna percakapan proyek | Belum tersedia / hasil akhir F1-07 | Menunggu review kode/tes/hasil aktual dan penutupan temuan | Dokumen ini, r1/r1b dan bukti CI implementasi |
+| Pengguna percakapan proyek | Belum tersedia / implementasi a8241a0 | Menunggu review kode/tes/hasil aktual dan penutupan temuan | Dokumen ini, r1/r1b dan bukti CI implementasi |
 
 AGENTS.md mewajibkan review hasil akhir area forced change, audit dan locking sebelum Done. Checkbox F1-07 tetap kosong sampai hasil akhir disetujui, terpisah dari persetujuan rancangan r1/r1b.
+
+## Bukti CI
+
+Implementasi commit a8241a081022a9b6d7a6b245dcda1d8f1bafcb1a berhasil di-push ke fase/F1-07-password-security. [GitHub Actions run 43376864915](https://github.com/imda23/sikad_balai_batibati/actions/runs/43376864915) completed/success, diverifikasi melalui API untuk SHA tersebut. PHP formatting, Composer audit dan PHPUnit and assets semuanya completed/success, termasuk build aset dan tes MySQL pada job terakhir. Tidak merge atau deployment. Pencatatan bukti setelah commit implementasi hanya dokumentasi, tanpa perubahan kode atau pengujian ulang lokal.
