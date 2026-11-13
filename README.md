@@ -194,3 +194,5 @@ Verifikasi F1-06: setelah Pint suite penuh **380 passed/2214 assertions**, exit 
 ## F1-07: checkpoint keamanan password
 
 [Rancangan r1 dan progres](docs/evidence/F1-07-password-security-checkpoint.md) disetujui pengguna melalui "setuju" pada 13 November 2026. Middleware persistent kini menolak stamp sesi hilang/raw/invalid atau tidak cocok dengan password DB terkini, dan membatasi forced change ke halaman password serta logout. Pengujian khusus **47 passed/271 assertions**; setelah Pint suite penuh **427 passed/2485 assertions**, exit 0. Halaman password baru adalah tujuan redirect baca-saja; form/save, transaksi password+audit dan regenerasi sesi pelaku belum diimplementasikan dan memerlukan checkpoint mutasi terkait. F1-07 belum selesai; tidak membuat akun operasional atau mengklaim T-65 lulus.
+
+CI bagian sesi 5e2eeac: [run 43342081726](https://github.com/imda23/sikad_balai_batibati/actions/runs/43342081726) seluruh job success, diverifikasi melalui API. Tidak mencakup kontrak/tes mutasi yang disiapkan sesudah commit tersebut.
