@@ -614,3 +614,24 @@ CI F1-08 implementasi **2e4372b371a3583d36122e488ab0b337476cebb4**: [run 4338675
 ### F1-08 - Persetujuan akhir manusia dan penutupan
 
 13 November 2026: pengguna menjawab "ya setuju" atas pertanyaan persetujuan [hasil akhir F1-08](evidence/F1-08-final-review.md). Review kode/tes/hasil aktual dan penutupan temuan disetujui; checkpoint akhir AGENTS.md terpenuhi dan checkbox F1-08 dicentang. Bukti implementasi 2e4372b: suite MySQL setelah Pint 574 passed/4282 assertions, exit 0; CI 43386753288 seluruh job success. Status menunggu sebelumnya merupakan riwayat. Penutupan hanya dokumentasi tanpa tes ulang aplikasi, perubahan kode, merge/deploy atau akun operasional. Draft PR #1 tetap belum digabung; batas F6-05/K-01/G0 dan tugas berikutnya tetap berlaku.
+
+
+### F1-09 - Checkpoint throttle K-01 sebelum implementasi
+
+13 November 2026: [rancangan r1 dan expected/actual](evidence/F1-09-login-throttle-checkpoint.md) disiapkan. LoginThrottleCheckpointTest dibuat melalui Artisan; HTTP login/snapshot Livewire asli, cache/session database MySQL testing terpisah, IP dan akun sintetis, waktu terkendali serta guard truncate/cleanup. Run awal 12 failed, 6 passed/1024 assertions, exit 1, 80.99s. Batas username lintas IP/panel, cooldown dan IP30 belum terpenuhi; native rateLimit(5) menghitung semua percobaan/IP/60 detik termasuk sukses. Pint fixed/exit 0 hanya line ending. Kode produk/PRD/skema/dependency belum diubah; implementasi kritis dan checkbox F1-09 menunggu persetujuan r1. Counter saat blokir, atomic lock dan seluruh batas bukti dijelaskan eksplisit pada rancangan. Tidak mengklaim concurrency/cache-failure/CI baru sudah diuji.
+
+Verifikasi sesudah Pint: `php artisan test --compact --no-ansi tests/Feature/LoginThrottleCheckpointTest.php tests/Feature/LoginSecurityCheckpointTest.php tests/Feature/PanelFoundationTest.php` menghasilkan **12 failed, 78 passed/1784 assertions**, exit 1, 140.23s. Seluruh 72 regresi login/sesi F1-08 dan fondasi panel lulus; failure hanya checkpoint F1-09, enam kontrol checkpoint juga lulus. Tidak menjalankan suite penuh/CI atau mengubah kode produk sebelum persetujuan r1.
+
+
+### F1-09 - Implementasi setelah persetujuan r1
+
+13 November 2026: pengguna menyatakan "saya setujui" atas rancangan r1 F1-09. LoginThrottle bersama, state window/cooldown database, dua lock urut, wrapper native authenticate dan config K-01 tersedia. Native 5 percobaan/IP/60 detik diselaraskan hanya dalam private scope. Dua Important (lock connection outer transaction dan explicit reconnect counter) direproduksi red lalu ditutup dengan validasi koneksi dan pin PDO yang sudah ada; reviewer mengonfirmasi tanpa Critical/Important tersisa. State + dua worker 19 passed/191 assertions; HTTP + F1-08 87 passed/1765 assertions; late cache failure 1 passed/14 assertions. Mutation tanpa locking gagal, source restored True. [Hasil aktual, perintah, batas dan ledger](evidence/F1-09-final-review.md). Suite penuh/CI dicatat setelah selesai dan checkpoint akhir manusia masih menunggu; tidak mengubah PRD/skema/dependency, memprovisikan akun atau memproses data nyata.
+
+Verifikasi final lokal F1-09 setelah Pint dan perubahan terakhir: `php artisan test --compact --no-ansi` **614 passed/5551 assertions**, exit 0, 334.00s. Termasuk seluruh regresi F1-02 sampai F1-08 dan dua proses MySQL K-01/password/provisioning. CI implementasi dicatat setelah push; checkpoint akhir manusia masih menunggu dan F1-09 belum dicentang.
+
+CI F1-09 implementasi **50d501a1b399ad734fce5ce690da84316ed0d562**: [run 43395651903](https://github.com/imda23/sikad_balai_batibati/actions/runs/43395651903) completed/success untuk PHP formatting, Composer audit dan PHPUnit and assets, diverifikasi melalui GitHub API. [Draft PR #2](https://github.com/imda23/sikad_balai_batibati/pull/2), base fase/F1-08-username-login, tersedia. Checkpoint akhir manusia masih menunggu dan F1-09 belum dicentang. Pembaruan bukti CI hanya dokumentasi tanpa tes ulang aplikasi, merge/deploy atau akun operasional.
+
+
+### F1-09 - Persetujuan akhir manusia dan penutupan
+
+13 November 2026: pengguna menjawab "setuju" atas pertanyaan persetujuan [hasil akhir F1-09](evidence/F1-09-final-review.md). Review kode/tes/hasil aktual dan penutupan temuan disetujui; checkpoint akhir AGENTS.md terpenuhi dan checkbox F1-09 dicentang. Bukti implementasi 50d501a: suite MySQL setelah formatter 614 passed/5551 assertions, exit 0; CI 43395651903 seluruh job success. Status menunggu sebelumnya merupakan riwayat. Penutupan hanya dokumentasi tanpa tes ulang aplikasi, perubahan kode, merge/deploy atau akun operasional. Draft PR #2 tetap belum digabung; batas hosting/UAT/audit umum/G0 dan tugas berikutnya tetap berlaku.
