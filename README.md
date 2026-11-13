@@ -209,4 +209,4 @@ Idle backend berakhir tepat >=30 menit sejak aktivitas sah server; baseline hila
 
 [Hasil aktual, temuan tertutup dan batas](docs/evidence/F1-08-final-review.md) tersedia untuk checkpoint akhir. Hasil red 30 failed/6 passed merupakan riwayat sebelum implementasi. F1-08 tetap belum dicentang sampai persetujuan hasil akhir manusia dan bukti verifikasi terkait tersedia.
 
-Verifikasi lokal terakhir F1-08: Pint result passed/exit 0; `php artisan test --compact --no-ansi` **574 passed (4282 assertions)**, exit 0, 260.45s. CI implementasi dicatat setelah push, bukan diasumsikan dari CI F1-07.
+Verifikasi lokal terakhir F1-08: Pint result passed/exit 0; `php artisan test --compact --no-ansi` **574 passed (4282 assertions)**, exit 0, 260.45s. [CI implementasi 2e4372b](https://github.com/imda23/sikad_balai_batibati/actions/runs/43386753288) completed/success untuk PHP formatting, Composer audit dan PHPUnit and assets, diverifikasi melalui API. [Draft PR #1](https://github.com/imda23/sikad_balai_batibati/pull/1) tersedia; checkpoint akhir manusia masih menunggu. Pembaruan bukti CI hanya dokumentasi, tanpa pengujian ulang aplikasi.
