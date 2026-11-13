@@ -85,7 +85,7 @@ F1-06 bukan aktivasi operasional F8-04, bukan pemulihan F1-12, forced-change UI/
 | Checkpoint | Reviewer/tanggal/revisi | Hasil | Bukti |
 |---|---|---|---|
 | Sebelum implementasi provisioning/locking/audit bootstrap | Pengguna percakapan proyek / 13 November 2026 / r1 | Disetujui: "setuju" | Rancangan, expected result dan batas red pada dokumen ini |
-| Sebelum Done F1-06 | Belum tersedia | Belum direview | Kode/tes/hasil aktual disiapkan setelah implementasi |
+| Sebelum Done F1-06 | Pengguna percakapan proyek / 13 November 2026 / implementasi 203ba3b | Disetujui: "setuju" | [Kode/tes/hasil aktual, penutupan temuan dan CI](F1-06-final-review.md); percakapan proyek |
 
 AGENTS.md: "Tanpa checkpoint terkait, jangan mulai implementasi kritis atau menandai tugas selesai; lanjutkan pekerjaan independen yang sudah diizinkan." Persetujuan akhir F1-05 tidak otomatis menyetujui rancangan F1-06.
 
@@ -95,7 +95,7 @@ Spec: rancangan r1 pada dokumen ini. Implementasi inline di fase/F1-06-initial-a
 
 - [x] Langkah 1: lengkapi tes terminal, rahasia, lock/reconnect dan dua worker dengan guard DB testing; rekam red sebelum isi perilaku.
 - [x] Langkah 2: action dan command, helper terminal, credential privat sekali-konsumsi serta exception metadata commit. Pin PDO pemilik lock; verifikasi identitas PDO dan IS_USED_LOCK sebelum penulisan. Jangan memakai query lock yang dapat reconnect otomatis ke session baru. Release memakai PDO pemilik asli.
-- [x] Langkah 3: tes sempit/konkurensi, Pint, suite penuh, review kode/temuan dan perbaikan red-green. Commit/push green, periksa CI, siapkan checkpoint akhir manusia sebelum Done. [Hasil aktual](F1-06-final-review.md): 380 passed/2214 assertions; CI implementasi 203ba3b run 43328005984 seluruh job success. Checkpoint akhir manusia tetap menunggu.
+- [x] Langkah 3: tes sempit/konkurensi, Pint, suite penuh, review kode/temuan dan perbaikan red-green. Commit/push green, periksa CI, siapkan checkpoint akhir manusia sebelum Done. [Hasil aktual](F1-06-final-review.md): 380 passed/2214 assertions; CI implementasi 203ba3b run 43328005984 seluruh job success. Checkpoint akhir disetujui pengguna melalui jawaban "setuju" pada 13 November 2026.
 
 Review focus: original PDO/lock lifetime, nested transaction dan after-commit failure, username collision sebelum password dibuat, audit sink failure tanpa akun parsial, tidak ada exception previous yang membocorkan hash/password, DTO debug/serialisasi/clone, terminal output sesudah commit dan kemampuan terminal diperiksa ulang, worker stdout hanya status/ID sintetis. Detail pin PDO melaksanakan syarat koneksi yang sama dan reconnect fail-closed pada r1, bukan perubahan cakupan.
 

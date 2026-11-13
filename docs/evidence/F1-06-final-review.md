@@ -1,7 +1,7 @@
 # F1-06 - Hasil aktual untuk checkpoint akhir manusia
 
 Tanggal: 13 November 2026. Branch: fase/F1-06-initial-admin.
-Status: implementasi tersedia; checkpoint akhir manusia belum disetujui dan F1-06 belum dicentang.
+Status: checkpoint akhir disetujui pengguna pada 13 November 2026; F1-06 selesai dan checkbox dicentang.
 
 ## Dasar dan persetujuan
 
@@ -55,9 +55,9 @@ Flag wajib_ganti_password=true adalah data akun; enforcement forced change F1-07
 
 | Reviewer | Tanggal/revisi | Hasil | Bukti |
 |---|---|---|---|
-| Pengguna percakapan proyek | Belum tersedia / hasil F1-06 | Menunggu review kode/tes/hasil aktual dan penyelesaian temuan | Dokumen ini dan checkpoint r1 |
+| Pengguna percakapan proyek | 13 November 2026 / implementasi 203ba3b | Disetujui: "setuju" | Percakapan proyek; kode, tes, hasil aktual, penutupan temuan dan CI pada dokumen ini |
 
-AGENTS.md mewajibkan checkpoint akhir area provisioning/locking/audit sebelum Done. Checkbox F1-06 tetap kosong sampai hasil akhir disetujui; persetujuan r1 tidak menggantikannya.
+Jawaban pengguna "setuju" atas pertanyaan persetujuan hasil akhir melengkapi checkpoint rancangan r1 dan checkpoint akhir kode/tes/hasil aktual menurut AGENTS.md. F1-06 ditandai selesai pada 13 November 2026. Pencatatan persetujuan hanya dokumentasi tanpa pengujian ulang aplikasi; tidak menutup F1-07 dan tugas keamanan berikutnya, F8-04 atau gerbang G0.
 
 ## Bukti CI
 
