@@ -557,3 +557,10 @@ CI F1-08 implementasi **2e4372b371a3583d36122e488ab0b337476cebb4**: [run 4338675
 ### F1-08 - Persetujuan akhir manusia dan penutupan
 
 13 November 2026: pengguna menjawab "ya setuju" atas pertanyaan persetujuan [hasil akhir F1-08](evidence/F1-08-final-review.md). Review kode/tes/hasil aktual dan penutupan temuan disetujui; checkpoint akhir AGENTS.md terpenuhi dan checkbox F1-08 dicentang. Bukti implementasi 2e4372b: suite MySQL setelah Pint 574 passed/4282 assertions, exit 0; CI 43386753288 seluruh job success. Status menunggu sebelumnya merupakan riwayat. Penutupan hanya dokumentasi tanpa tes ulang aplikasi, perubahan kode, merge/deploy atau akun operasional. Draft PR #1 tetap belum digabung; batas F6-05/K-01/G0 dan tugas berikutnya tetap berlaku.
+
+
+### F1-09 - Checkpoint throttle K-01 sebelum implementasi
+
+13 November 2026: [rancangan r1 dan expected/actual](evidence/F1-09-login-throttle-checkpoint.md) disiapkan. LoginThrottleCheckpointTest dibuat melalui Artisan; HTTP login/snapshot Livewire asli, cache/session database MySQL testing terpisah, IP dan akun sintetis, waktu terkendali serta guard truncate/cleanup. Run awal 12 failed, 6 passed/1024 assertions, exit 1, 80.99s. Batas username lintas IP/panel, cooldown dan IP30 belum terpenuhi; native rateLimit(5) menghitung semua percobaan/IP/60 detik termasuk sukses. Pint fixed/exit 0 hanya line ending. Kode produk/PRD/skema/dependency belum diubah; implementasi kritis dan checkbox F1-09 menunggu persetujuan r1. Counter saat blokir, atomic lock dan seluruh batas bukti dijelaskan eksplisit pada rancangan. Tidak mengklaim concurrency/cache-failure/CI baru sudah diuji.
+
+Verifikasi sesudah Pint: `php artisan test --compact --no-ansi tests/Feature/LoginThrottleCheckpointTest.php tests/Feature/LoginSecurityCheckpointTest.php tests/Feature/PanelFoundationTest.php` menghasilkan **12 failed, 78 passed/1784 assertions**, exit 1, 140.23s. Seluruh 72 regresi login/sesi F1-08 dan fondasi panel lulus; failure hanya checkpoint F1-09, enam kontrol checkpoint juga lulus. Tidak menjalankan suite penuh/CI atau mengubah kode produk sebelum persetujuan r1.
