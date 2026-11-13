@@ -1,7 +1,7 @@
 # F1-09 - Rancangan r1 dan checkpoint throttle K-01
 
 Tanggal: 13 November 2026. Branch: fase/F1-09-login-throttle.
-Status: r1 disetujui pengguna pada 13 November 2026 melalui "saya setujui" atas pertanyaan persetujuan rancangan F1-09. Implementasi diizinkan; checkpoint akhir manusia tetap wajib sebelum F1-09 dicentang.
+Status terkini: rancangan r1 dan hasil akhir disetujui pengguna. Persetujuan akhir 13 November 2026 melalui "setuju" atas pertanyaan hasil akhir F1-09; F1-09 selesai dan dicentang. Ledger berikut mempertahankan riwayat checkpoint.
 
 ## Dasar dan kondisi sekarang
 
@@ -86,3 +86,6 @@ Mutation-check menghapus acquisition dan ownership checks sementara: tes worker 
 Verifikasi final setelah Pint dan semua perubahan terakhir: `php artisan test --compact --no-ansi` **614 passed/5551 assertions**, exit 0, 334.00s. Termasuk seluruh regresi F1-02 sampai F1-08 dan konkurensi nyata MySQL. [Hasil aktual, review dan batas](F1-09-final-review.md) siap untuk checkpoint akhir manusia; CI implementasi dilengkapi setelah push. Tidak membuat akun operasional atau mengubah PRD/skema/dependency.
 
 CI implementasi lengkap 50d501a1b399ad734fce5ce690da84316ed0d562: [run 43395651903](https://github.com/imda23/sikad_balai_batibati/actions/runs/43395651903) seluruh job completed/success, diverifikasi melalui API. [Draft PR #2](https://github.com/imda23/sikad_balai_batibati/pull/2), base branch F1-08, tersedia. Pembaruan bukti hanya dokumentasi, tanpa tes ulang aplikasi; checkpoint akhir manusia masih menunggu.
+
+
+Penutupan 13 November 2026: pengguna menyatakan "setuju" atas pertanyaan persetujuan hasil akhir F1-09. Checkpoint akhir manusia terpenuhi dan checkbox F1-09 dicentang. Status menunggu pada ledger sebelumnya merupakan riwayat. [Hasil akhir dan batas](F1-09-final-review.md). Penutupan hanya dokumentasi tanpa tes ulang aplikasi, merge/deploy atau akun operasional.

@@ -1,7 +1,7 @@
 # F1-09 - Hasil aktual untuk checkpoint akhir manusia
 
 Tanggal: 13 November 2026. Branch: fase/F1-09-login-throttle.
-Status: implementasi, suite MySQL penuh dan CI sukses tersedia untuk review akhir manusia. Checkpoint akhir manusia belum disetujui; F1-09 belum dicentang.
+Status: checkpoint akhir disetujui pengguna pada 13 November 2026 melalui "setuju" atas pertanyaan persetujuan hasil akhir F1-09. F1-09 selesai dan dicentang; batas hasil tetap berlaku.
 
 ## Persetujuan dan hasil
 
@@ -58,12 +58,12 @@ Cache clear/APP_KEY rotation mengubah state/namespace limiter dan memerlukan pro
 
 | Reviewer | Tanggal/revisi | Hasil | Bukti |
 |---|---|---|---|
-| Pengguna percakapan proyek | Belum tersedia / implementasi 50d501a | Menunggu review kode/tes/hasil aktual dan penutupan temuan | Dokumen ini, r1, draft PR dan bukti CI implementasi |
+| Pengguna percakapan proyek | 13 November 2026 / implementasi 50d501a, bukti 5f1ef74 | Disetujui melalui "setuju" atas pertanyaan persetujuan hasil akhir F1-09 | Dokumen ini, r1, draft PR, bukti CI dan persetujuan eksplisit dalam percakapan proyek |
 
-AGENTS.md mewajibkan checkpoint akhir manusia sebelum Done. Checkbox F1-09 tetap kosong sampai hasil akhir disetujui.
+Checkpoint akhir manusia sesuai AGENTS.md telah terpenuhi, terpisah dari persetujuan rancangan r1. Checkbox F1-09 dicentang berdasarkan hasil aktual dan persetujuan pengguna. Penutupan hanya dokumentasi, tanpa tes ulang aplikasi, perubahan kode, merge/deploy atau akun operasional.
 
 ## Bukti CI dan draft PR
 
 Implementasi **50d501a1b399ad734fce5ce690da84316ed0d562** berhasil di-push ke fase/F1-09-login-throttle. [Run 43395651903](https://github.com/imda23/sikad_balai_batibati/actions/runs/43395651903) completed/success untuk SHA tersebut, diverifikasi melalui GitHub API. PHP formatting, Composer audit dan PHPUnit and assets seluruhnya completed/success; build aset diverifikasi di CI, bukan diklaim berjalan lokal.
 
-[Draft PR #2](https://github.com/imda23/sikad_balai_batibati/pull/2) memakai base fase/F1-08-username-login agar diff hanya F1-09. PR tetap draft, tidak merge/deploy atau membuat akun operasional. Pembaruan bukti CI sesudah commit implementasi hanya dokumentasi tanpa pengujian ulang aplikasi; checkpoint akhir manusia tetap menunggu.
+[Draft PR #2](https://github.com/imda23/sikad_balai_batibati/pull/2) memakai base fase/F1-08-username-login agar diff hanya F1-09. Checkpoint akhir manusia disetujui pada 13 November 2026; PR tetap draft dan belum digabung. Pembaruan bukti/penutupan hanya dokumentasi tanpa pengujian ulang aplikasi, merge/deploy atau akun operasional.
