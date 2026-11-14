@@ -2,11 +2,11 @@
 
 namespace App\Actions;
 
+use App\AuditService;
 use App\CoreIdentifierValidator;
 use App\InitialAdminConnection;
 use App\InitialAdminCredentials;
 use App\InitialAdminProvisioningFailure;
-use App\Models\AuditLog;
 use App\Models\User;
 use App\Username;
 use DomainException;
@@ -92,13 +92,9 @@ class ProvisionInitialAdmin
                     throw new InitialAdminProvisioningFailure(false);
                 }
                 $createdId = $user->id;
-                $audit = AuditLog::on($connectionName)->create([
-                    'user_id' => null, 'actor_username_snapshot' => 'system:bootstrap',
-                    'aksi' => 'admin.initial_provisioned', 'nama_entitas' => 'users', 'id_entitas' => (string) $user->id,
-                    'data_sebelum' => null,
-                    'data_sesudah' => ['role' => 'admin', 'status_aktif' => true, 'wajib_ganti_password' => true],
-                    'alasan' => 'Provisioning Admin awal melalui prosedur teknis.',
-                ]);
+                $audit = app(AuditService::class)->record($user, 'admin.initial_provisioned', null,
+                    ['role' => 'admin', 'status_aktif' => true, 'wajib_ganti_password' => true],
+                    'Provisioning Admin awal melalui prosedur teknis.', systemActor: 'system:bootstrap');
                 if (! $audit->exists || $audit->getKey() === null) {
                     throw new InitialAdminProvisioningFailure(false);
                 }

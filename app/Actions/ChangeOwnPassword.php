@@ -2,7 +2,7 @@
 
 namespace App\Actions;
 
-use App\Models\AuditLog;
+use App\AuditService;
 use App\Models\User;
 use App\PasswordChangeFailure;
 use App\PasswordSession;
@@ -87,13 +87,10 @@ class ChangeOwnPassword
                 if (! $current->forceFill(['password' => $newHash, 'wajib_ganti_password' => false])->save()) {
                     throw new PasswordChangeFailure(false);
                 }
-                $audit = AuditLog::on($alias)->create([
-                    'user_id' => $current->id, 'actor_username_snapshot' => $current->username,
-                    'aksi' => 'account.password_changed', 'nama_entitas' => 'users', 'id_entitas' => (string) $current->id,
-                    'data_sebelum' => ['wajib_ganti_password' => $wasForced],
-                    'data_sesudah' => ['wajib_ganti_password' => false, 'mode' => $wasForced ? 'forced' : 'normal'],
-                    'alasan' => 'Pengguna mengubah password sendiri.',
-                ]);
+                $audit = app(AuditService::class)->record($current, 'account.password_changed',
+                    ['wajib_ganti_password' => $wasForced],
+                    ['wajib_ganti_password' => false, 'mode' => $wasForced ? 'forced' : 'normal'],
+                    'Pengguna mengubah password sendiri.', $actor);
                 if (! $audit->exists || $audit->getKey() === null) {
                     throw new PasswordChangeFailure(false);
                 }

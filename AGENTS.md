@@ -148,6 +148,12 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 
 # Instruksi AI Coding Agent (v0.8)
 
+## Override alur kerja pengguna — 14 November 2026
+
+Mulai F1-10, pengguna secara eksplisit mendelegasikan penyelesaian satu task penuh kepada agen tanpa review/persetujuan manusia tambahan. Instruksi percakapan ini mengesampingkan gerbang review manusia pada aturan di bawah dan PRD §15.2 untuk alur pengerjaan agen. Agen tetap wajib merancang, menulis/membuktikan tes negatif sebelum implementasi kritis, menjalankan pengujian/formatter/CI, melakukan review teknis dan menutup temuan, memperbarui dokumen serta melaporkan hasil aktual sebelum mencentang task. Jangan mengarang persetujuan manusia; catat delegasi ini sebagai dasar alur kerja.
+
+Delegasi ini tidak menutup G0/persetujuan formal Balai, tidak mengizinkan data pribadi nyata sebelum G0, dan tidak mengubah cakupan MVP, K-08, kepemilikan sistem atau prasyarat hosting. Jangan menulis ulang riwayat Git atau melakukan merge/deployment tanpa instruksi terkait.
+
 ## Hierarki sumber kebenaran
 1. `docs/PRD.md` menentukan kebutuhan, role, cakupan MVP, keputusan K-01..K-11 dan batas verifikasi lapangan.
 2. `docs/schema_database.md` menentukan skema/relasi data; cocokkan dengan PRD sebelum migration.

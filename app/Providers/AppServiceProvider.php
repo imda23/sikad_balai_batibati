@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\AccountAuthorization;
+use App\AuditLogManager;
 use App\Models\AuditLog;
 use App\Models\DesaKelurahan;
 use App\Models\KabupatenKota;
@@ -32,7 +33,10 @@ use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
-    public function register(): void {}
+    public function register(): void
+    {
+        $this->app->singleton('log', static fn (Application $app): AuditLogManager => new AuditLogManager($app));
+    }
 
     public function boot(): void
     {
