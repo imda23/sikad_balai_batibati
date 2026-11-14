@@ -1,0 +1,58 @@
+<?php
+
+namespace App;
+
+use App\Models\AuditLog;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Model;
+use SensitiveParameter;
+
+class AuditService
+{
+    /** @param array<string, mixed>|null $before
+     * @param  array<string, mixed>|null  $after
+     */
+    public function record(Model $subject, string $action, #[SensitiveParameter] ?array $before, #[SensitiveParameter] ?array $after, #[SensitiveParameter] ?string $reason, ?User $actor = null, ?string $systemActor = null): AuditLog
+    {
+        try {
+            $connection = $subject->getConnection();
+            if (! $connection instanceof PinnedMySqlConnection || $connection->transactionLevel() < 1 || ! $connection->getPdo()->inTransaction() || ! $subject->exists || $subject->isDirty($subject->getKeyName())) {
+                throw new AuditFailure;
+            }
+            if (! preg_match('/^[a-z][a-z0-9_.-]{0,99}$/D', $action)) {
+                throw new AuditFailure;
+            }
+            $principal = auth('web')->user();
+            $current = null;
+            if ($actor !== null) {
+                if ($systemActor !== null || ! $principal instanceof User || ! $actor->exists || $actor->isDirty($actor->getKeyName()) || $principal->isDirty($principal->getKeyName()) || $actor->getKey() !== $principal->getKey()) {
+                    throw new AuditFailure;
+                }
+                $current = User::on($connection->getName())->whereKey($actor->getKey())->lockForUpdate()->first();
+                if ($current === null || ! $current->status_aktif || ! in_array($current->role, ['admin', 'kader'], true)) {
+                    throw new AuditFailure;
+                }
+                if ($current->role === 'kader' && ($action !== 'account.password_changed' || ! $subject instanceof User || $subject->getKey() !== $current->getKey())) {
+                    throw new AuditFailure;
+                }
+            } elseif ($systemActor !== 'system:bootstrap' || ! app()->runningInConsole() || $principal !== null || $action !== 'admin.initial_provisioned' || ! $subject instanceof User || $subject->role !== 'admin') {
+                throw new AuditFailure;
+            }
+            $audit = new AuditLog;
+            $audit->setConnection($connection->getName());
+            $audit->fill([
+                'user_id' => $current?->getKey(), 'actor_username_snapshot' => $current?->username ?? $systemActor,
+                'aksi' => $action, 'nama_entitas' => $subject->getTable(), 'id_entitas' => (string) $subject->getKey(),
+                'data_sebelum' => $before, 'data_sesudah' => $after, 'alasan' => $reason, 'created_at' => now(),
+            ])->withRedactionContext(array_replace($subject->getRawOriginal(), $subject->getAttributes()));
+            $pdo = $connection->getPdo();
+            if (! $audit->save() || ! $audit->exists || $audit->getKey() === null || $connection->getPdo() !== $pdo || ! $pdo->inTransaction()) {
+                throw new AuditFailure;
+            }
+
+            return $audit;
+        } catch (\Throwable) {
+            throw new AuditFailure;
+        }
+    }
+}

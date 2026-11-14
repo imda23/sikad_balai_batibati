@@ -578,3 +578,16 @@ CI F1-09 implementasi **50d501a1b399ad734fce5ce690da84316ed0d562**: [run 4339565
 ### F1-09 - Persetujuan akhir manusia dan penutupan
 
 13 November 2026: pengguna menjawab "setuju" atas pertanyaan persetujuan [hasil akhir F1-09](evidence/F1-09-final-review.md). Review kode/tes/hasil aktual dan penutupan temuan disetujui; checkpoint akhir AGENTS.md terpenuhi dan checkbox F1-09 dicentang. Bukti implementasi 50d501a: suite MySQL setelah formatter 614 passed/5551 assertions, exit 0; CI 43395651903 seluruh job success. Status menunggu sebelumnya merupakan riwayat. Penutupan hanya dokumentasi tanpa tes ulang aplikasi, perubahan kode, merge/deploy atau akun operasional. Draft PR #2 tetap belum digabung; batas hosting/UAT/audit umum/G0 dan tugas berikutnya tetap berlaku.
+
+
+## Fondasi F1-10 - Audit Service (14 November 2026)
+
+Alur kerja mulai F1-10 mengikuti delegasi pengguna yang dicatat pada AGENTS.md/CHANGELOG: red-green dan review teknis tetap dilakukan, tanpa gerbang review/persetujuan manusia tambahan. Ini tidak menutup G0 atau verifikasi operasional Balai.
+
+AuditService menulis sinkron pada PDO MySQL terpin dalam transaksi domain, menurunkan actor/entitas server-side dan menolak write di luar transaksi, actor palsu/inaktif/guest serta silent veto. Provisioning Admin awal dan perubahan password yang sudah tersedia memakai writer bersama; regresi HTTP/Livewire/konkurensi tetap diuji. T-57 modul/create/reset/import yang belum tersedia tetap wajib diuji pada task masing-masing, bukan dibuat sekaligus pada F1-10.
+
+T-35/T-59 fondasi mencakup masked/versioned NIK HMAC (tanpa fallback, terpisah APP_KEY), rotasi independen APP_KEY, penolakan key invalid + rollback; phone/address Kader/PLKB/ketua kelompok dibandingkan sebelum masking, NULL/omission/whitespace/zero/false, same-mask changed, secret/metadata/reason/log/event/emergency dan HMAC palsu. Domain asli sintetis tetap utuh; tidak ada endpoint untuk membuka audit lengkap. UI CRUD/audit dan SDK pelacak error langsung diuji pada task terkait saat tersedia.
+
+T-38 fondasi: model instance menolak update/delete/quiet/increment; trigger MySQL menolak raw update/delete/upsert/replace. Probe akun runtime sintetis sementara membuktikan INSERT/SELECT diizinkan, UPDATE/DELETE/TRUNCATE/ALTER/DROP TABLE/DROP TRIGGER ditolak; akun probe dibersihkan. Reverse/reinstall migration diverifikasi pada DB testing. Identitas operasional hosting target, pemisahan akun migration/restore, custody kunci dan retensi/restore T-73 tetap F7/F8 sebelum produksi. Ini bukan passed model-only atau klaim hosting sudah diverifikasi.
+
+[Bukti perintah, hasil aktual, temuan red-green dan batas F1-10](evidence/F1-10-audit-service.md). Suite penuh lokal sebelum tambahan unit zero-normalization: **661 passed/6000 assertions**, exit 0, 504.28s; hasil paket akhir/CI dicatat di ledger tersebut. Seluruh pengujian memakai data sintetis dan guard MySQL db_sikad_balai_testing.

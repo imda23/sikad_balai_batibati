@@ -218,3 +218,12 @@ Verifikasi lokal terakhir F1-08: Pint result passed/exit 0; `php artisan test --
 Pembatas native authenticate 5 percobaan/IP/60 detik dilewati hanya di private scope K-01; metode lain/MFA tidak dihapus. Pernyataan pembatas sementara pada catatan F1-08 merupakan riwayat sebelum F1-09. State diproteksi dua lock dan transaksi PDO terpin; cache/config/state/lease gagal menolak login secara aman. Hasil red 12 failed/6 passed merupakan riwayat checkpoint sebelum implementasi. [Hasil aktual, review dan batas](docs/evidence/F1-09-final-review.md) disetujui pengguna 13 November 2026 melalui "setuju" atas pertanyaan hasil akhir F1-09. F1-09 selesai dan dicentang.
 
 Verifikasi lokal F1-09 sesudah formatter terakhir: `php artisan test --compact --no-ansi` **614 passed (5551 assertions)**, exit 0, 334.00s. [CI implementasi 50d501a](https://github.com/imda23/sikad_balai_batibati/actions/runs/43395651903) completed/success untuk PHP formatting, Composer audit dan PHPUnit and assets, diverifikasi melalui API. [Draft PR #2](https://github.com/imda23/sikad_balai_batibati/pull/2) tersedia; checkpoint akhir manusia F1-09 disetujui pada 13 November 2026. Pembaruan bukti hanya dokumentasi tanpa tes ulang aplikasi.
+
+
+## F1-10 - Audit Service
+
+Fondasi audit menggunakan writer sinkron dalam transaksi/PDO domain, aktor dari autentikasi/DB, snapshot tersaring dan histori tanpa update/delete. NIK memakai masker 6 awal + 6 bintang + 4 akhir dan HMAC dengan ID versi; telepon maksimal empat digit akhir, alamat terisi disamarkan, boolean perubahan dihitung sebelum masking. Secret/metadata liar tidak disimpan. Log termasuk event/emergency disaring; detail hasil dan batas tersedia pada [bukti F1-10](docs/evidence/F1-10-audit-service.md).
+
+Sediakan `AUDIT_HMAC_KEY` dan `AUDIT_HMAC_KEY_VERSION` melalui penyimpanan rahasia Balai sebelum mutasi NIK; contoh environment sengaja kosong, tanpa fallback APP_KEY. [Deployment](docs/deployment_guide.md) dan [backup/rotasi](docs/backup_recovery.md) menjelaskan format, grant runtime audit SELECT/INSERT, pemisahan migration/restore dan retensi minimum dua tahun. Pengujian menggunakan MySQL/data sintetis; hosting target dan custody operasional tetap diverifikasi sebelum produksi. Halaman Audit Log read-only tetap F1-14.
+
+Mulai F1-10 task diselesaikan satu per satu tanpa persetujuan manusia tambahan sesuai delegasi pengguna. Red-green, review teknis, formatter dan bukti pengujian tetap wajib; persetujuan kelembagaan/data nyata G0 tidak digantikan.

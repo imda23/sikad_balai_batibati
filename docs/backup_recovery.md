@@ -47,3 +47,16 @@
 
 ## Keputusan terbuka
 Vendor storage, jadwal harian spesifik, mekanisme alert, frekuensi restore drill, keputusan K-11 dan pemegang kunci cadangan ditentukan saat kesiapan produksi.
+
+
+## F1-10: retensi audit dan pemulihan versi kunci
+
+Retensi audit minimum dua tahun sesuai PRD, terpisah dari retensi backup harian tujuh hari. Aplikasi tidak menyediakan purge/update/delete histori; jangan memangkas audit hanya karena backup tua dihapus. Pemeriksaan usia dua tahun dan restore end-to-end tetap F7-03/F8-06/T-73.
+
+Kunci HMAC audit, APP_KEY dan kunci enkripsi backup disimpan sebagai rahasia berbeda di bawah kendali Balai. Gunakan ID versi non-rahasia untuk menunjuk versi audit; daftar versi, waktu aktivasi dan custodian disimpan di inventaris operasional tanpa nilai kunci. Sebelum produksi, Balai menetapkan petugas utama/cadangan dan akses least privilege; nama petugas/lokasi secret manager belum ditentukan dan tidak dikarang sebagai keputusan instansi.
+
+Rotasi: simpan versi lama secara aman, buat kunci audit baru secara independen, tetapkan ID versi baru yang belum dipakai, jalankan uji sintetis determinisme/masking/rollback lalu aktifkan konfigurasi baru secara terkoordinasi (termasuk refresh cache konfigurasi dan restart proses panjang). Audit baru memakai versi baru; audit lama tidak ditulis ulang. Rotasi APP_KEY tidak mengganti HMAC audit bila kunci audit tetap, tetapi dampak APP_KEY terhadap sesi/enkripsi aplikasi harus ditangani dalam prosedur terpisah. Jangan menggunakan ID lama untuk kunci berbeda.
+
+Pertahankan akses aman ke versi lama selama audit yang memakai versi tersebut masih dipertahankan (sekurangnya dua tahun) dan selama salinan backup/restore berizin yang masih berlaku membutuhkannya; jangan menghapus versi hanya karena tujuh backup harian berganti. Penghapusan kunci membutuhkan pemeriksaan seluruh retensi aktif dan keputusan pemegang sistem; tidak ada penghapusan otomatis baru. Jika audit/kunci berisiko kompromi, bekukan mutasi terkait dan ikuti prosedur insiden, tanpa mengganti histori atau membocorkan nilai rahasia.
+
+Restore menggunakan akun khusus, bukan akun runtime. Pulihkan audit historis beserta actor snapshot/metadata versi tanpa modifikasi, pulihkan akses rahasia dari penyimpanan Balai yang terpisah dari repo/berkas backup publik, lalu verifikasi trigger/grant runtime kembali. Bila kunci yang dibutuhkan hilang/invalid, mutasi NIK tetap ditolak; jangan melakukan fallback APP_KEY/hash tanpa kunci. Bukti restore target, custody, pilihan vendor dan pemisahan kunci backup operasional tetap checklist F8 sebelum data nyata/go-live, bukan hasil uji F1-10.

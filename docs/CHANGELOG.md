@@ -635,3 +635,15 @@ CI F1-09 implementasi **50d501a1b399ad734fce5ce690da84316ed0d562**: [run 4339565
 ### F1-09 - Persetujuan akhir manusia dan penutupan
 
 13 November 2026: pengguna menjawab "setuju" atas pertanyaan persetujuan [hasil akhir F1-09](evidence/F1-09-final-review.md). Review kode/tes/hasil aktual dan penutupan temuan disetujui; checkpoint akhir AGENTS.md terpenuhi dan checkbox F1-09 dicentang. Bukti implementasi 50d501a: suite MySQL setelah formatter 614 passed/5551 assertions, exit 0; CI 43395651903 seluruh job success. Status menunggu sebelumnya merupakan riwayat. Penutupan hanya dokumentasi tanpa tes ulang aplikasi, perubahan kode, merge/deploy atau akun operasional. Draft PR #2 tetap belum digabung; batas hosting/UAT/audit umum/G0 dan tugas berikutnya tetap berlaku.
+
+
+### Delegasi alur kerja mulai F1-10 - 14 November 2026
+
+Pengguna secara eksplisit meminta task berikutnya diselesaikan satu per satu tanpa review/persetujuan manusia lagi dan hasil dilaporkan setelah selesai. Instruksi percakapan terbaru ini mengesampingkan gerbang review manusia lama untuk alur kerja agen; bukan persetujuan formal Balai atau penutupan G0. Tetap wajib red-green, pengujian/formatter/CI, review teknis, penyelesaian temuan dan bukti sebelum checkbox. Override dicatat pada AGENTS.md; PRD/schema_database tidak diubah. Scope MVP/K-08/data sintetis/kepemilikan sistem tetap berlaku; tidak melakukan merge/deploy. [Rancangan dan ledger F1-10](evidence/F1-10-audit-service.md).
+
+
+### F1-10 - Implementasi audit service (14 November 2026)
+
+AuditRedactor/AuditService bersama tersedia; dua aksi akun existing memakai audit sinkron dalam transaksi/PDO terpin. Boundary model final sesudah event creating memvalidasi metadata, menyaring snapshot/reason, menolak secret/metadata liar/forged-HMAC dan menyamarkan NIK actor; model/trigger MySQL menjaga histori. HMAC memakai kunci audit terpisah/versioned tanpa fallback; nomor telepon/alamat memiliki boolean berubah pre-mask, NULL/omission dibedakan dan zero/false dipertahankan. LogManager menyaring handler/event, channel on-demand/emergency dan salinan metadata bertingkat/context-extra. Probe runtime sintetis serta reverse/reinstall migration diuji; tidak memprovisikan akun operasional, mengubah PRD/schema atau menambah UI F1-14.
+
+Seluruh temuan review teknis ditutup dengan red-green termasuk kompatibilitas prefix username. Suite lokal 661 passed/6000 assertions, exit 0 sebelum tambahan unit zero; paket akhir 31 passed/277 assertions, exit 0. [Rancangan, perintah, hasil dan batas](evidence/F1-10-audit-service.md). Formatter/CI akhir dicatat sesudah verifikasi commit; checkbox F1-10 belum ditutup sebelum bukti CI. Runbook deployment/backup merinci kunci/custody/retensi minimum dua tahun dan akun migration/restore terpisah. Hosting target/G0/kunci backup operasional dan restore tetap F7/F8, bukan klaim produksi siap.
