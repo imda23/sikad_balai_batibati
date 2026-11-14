@@ -1,8 +1,8 @@
 # Sistem Informasi Balai Penyuluhan KB Kecamatan
 
-Status terkini (14 November 2026): **F1-10 Audit Service selesai**; CI penuh 662 passed/6005 assertions dan seluruh job success. Hosting F0-09 serta permintaan bukti kelembagaan F0-11 tetap terbuka; G0 belum ditutup.
+Status terkini (14 November 2026): **F1-12 pemulihan Admin darurat selesai**; CI penuh 679 passed/6199 assertions dan seluruh job success. Hosting F0-09 serta permintaan bukti kelembagaan F0-11 tetap terbuka; G0 belum ditutup.
 
-**Versi dokumen:** 0.8 | **Status:** fondasi Laravel/Filament dan keamanan sampai task F1-10 tersedia untuk prototipe sintetis; belum siap produksi. Status/bukti per task mengikuti docs/tasks.md.
+**Versi dokumen:** 0.8 | **Status:** fondasi Laravel/Filament dan keamanan sampai task F1-12 tersedia untuk prototipe sintetis; belum siap produksi. Status/bukti per task mengikuti docs/tasks.md.
 
 ## Ringkasan
 Aplikasi internal satu Balai, dua role (Admin/Kader), mengelola wilayah, PLKB, Kader, penugasan, kelompok BKB/BKR/BKL/UPPKA/PIK-R, Dallap Register read-only, dashboard dan audit. Bukan integrasi SIGA nasional.
@@ -46,7 +46,7 @@ Frontend cocok dengan package-lock.json: Tailwind/@tailwindcss/vite 4.3.4, Vite 
 
 ## Memulai dan perintah yang tersedia
 
-Task terkini F1-10 selesai pada branch fase/F1-10-audit-service dengan [PR #3](https://github.com/imda23/sikad_balai_batibati/pull/3). Riwayat hasil F0/F1 sebelumnya tetap tersedia pada bagian bukti masing-masing. Hosting dan persetujuan kelembagaan/data nyata belum ditutup. Pada Windows gunakan npm.cmd saat npm.ps1 diblokir; operasi Git host dipakai bila sandbox menolak ownership, dengan konfigurasi safe.directory tetap milik pengguna. Origin repository tetap privat sesuai verifikasi F0-03.
+Task terkini F1-12 selesai pada branch fase/F1-12-admin-recovery; hasil pengujian dan batas tersedia pada [ledger F1-12](docs/evidence/F1-12-admin-recovery.md). Riwayat hasil F0/F1 sebelumnya tetap tersedia pada bagian bukti masing-masing. Hosting dan persetujuan kelembagaan/data nyata belum ditutup. Pada Windows gunakan npm.cmd saat npm.ps1 diblokir; operasi Git host dipakai bila sandbox menolak ownership, dengan konfigurasi safe.directory tetap milik pengguna. Origin repository tetap privat sesuai verifikasi F0-03.
 
 Perintah berikut berasal dari manifest dan AGENTS.md; status eksekusinya dicatat pada bukti F0 terkait. F0-05 menjalankan suite fondasi/formatter; F0-06 membuktikan build statis dan server HTTP. Status tiap perintah dibedakan di bawah:
 
@@ -60,7 +60,7 @@ Perintah berikut berasal dari manifest dan AGENTS.md; status eksekusinya dicatat
 | Server uji lokal | `php artisan serve --env=testing --host=127.0.0.1 --port=8001 --tries=1 --no-reload --no-interaction` | F0-06: server berjalan; dua login HTTP 200 saat flag Kader aktif |
 | Tes melalui skrip | `composer test` | Membersihkan cache konfigurasi lalu menjalankan `php artisan test` |
 | Tes terarah | `php artisan test --compact tests/Feature/DatabaseConnectionTest.php` | F0-04: 1 passed, 6 assertions |
-| Suite saat ini | `php artisan test --compact` | F1-10 CI: 662 passed, 6005 assertions, exit 0 pada Laravel 13.40.0 |
+| Suite saat ini | `php artisan test --compact` | F1-12 CI: 679 passed, 6199 assertions, exit 0 pada Laravel 13.40.0 |
 | Runner langsung (Windows) | `php vendor/phpunit/phpunit/phpunit` | PHPUnit; runner vendor/bin/phpunit tersedia sesuai AGENTS.md |
 | Gate format CI (Windows) | `php vendor/laravel/pint/builds/pint --repair --format agent` | F0-07: passed, exit 0; perbaikan format akan menghasilkan exit 1 |
 | Audit dependency | `composer audit --locked --no-interaction --format=json` | F1-10: advisories/abandoned/filter/cooldown kosong, exit 0 |
@@ -233,3 +233,8 @@ Bukti CI versi akhir F1-10: `php artisan test --compact` **662 passed (6005 asse
 
 
 F1-10 selesai dan checkbox dicentang berdasarkan delegasi pengguna serta bukti di atas. Regresi MySQL lokal setelah update framework: **173 passed (2770 assertions)**, exit 0, 261.23s. Pemulihan vendor lokal selesai; artefak recovery/temp dibersihkan. Tidak ada persetujuan manusia tambahan yang diminta atau dikarang.
+
+
+## F1-12 - Pemulihan Admin darurat
+
+Command `php artisan balai:recover-admin USERNAME_ADMIN` tersedia untuk Admin aktif existing melalui terminal aman dengan rujukan dan konfirmasi pemeriksaan persetujuan tertulis offline Pimpinan Balai. Password sementara diserahkan sekali sesudah commit audit; seluruh sesi lama ditolak termasuk Livewire/halaman password, sedangkan Admin lain tetap tidak terdampak. [Runbook operasional](docs/deployment_guide.md#f1-12-pemulihan-admin-darurat-melalui-terminal) dan [bukti pengujian/CI](docs/evidence/F1-12-admin-recovery.md). Pengujian memakai akun dan persetujuan sintetis; otorisasi operasional/G0 tetap berlaku.
