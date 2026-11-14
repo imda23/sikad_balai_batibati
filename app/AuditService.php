@@ -35,7 +35,7 @@ class AuditService
                 if ($current->role === 'kader' && ($action !== 'account.password_changed' || ! $subject instanceof User || $subject->getKey() !== $current->getKey())) {
                     throw new AuditFailure;
                 }
-            } elseif ($systemActor !== 'system:bootstrap' || ! app()->runningInConsole() || $principal !== null || $action !== 'admin.initial_provisioned' || ! $subject instanceof User || $subject->role !== 'admin') {
+            } elseif (! app()->runningInConsole() || $principal !== null || ! $subject instanceof User || $subject->role !== 'admin' || ! in_array([$systemActor, $action], [['system:bootstrap', 'admin.initial_provisioned'], ['system:recovery', 'account.emergency_recovered']], true)) {
                 throw new AuditFailure;
             }
             $audit = new AuditLog;
