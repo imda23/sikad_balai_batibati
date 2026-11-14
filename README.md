@@ -1,8 +1,8 @@
 # Sistem Informasi Balai Penyuluhan KB Kecamatan
 
-Status terkini F0-07: selesai; run 43166518872 pada a18748a berhasil untuk seluruh job. Catatan kegagalan/pending di bawah adalah riwayat sebelum perbaikan.
+Status terkini (14 November 2026): **F1-10 Audit Service selesai**; CI penuh 662 passed/6005 assertions dan seluruh job success. Hosting F0-09 serta permintaan bukti kelembagaan F0-11 tetap terbuka; G0 belum ditutup.
 
-**Versi dokumen:** 0.8 | **Status:** scaffold Laravel dan Filament tersedia; F0-01 sampai F0-08 selesai pada 12 November 2026; fase F0 belum lulus. Belum siap produksi.
+**Versi dokumen:** 0.8 | **Status:** fondasi Laravel/Filament dan keamanan sampai task F1-10 tersedia untuk prototipe sintetis; belum siap produksi. Status/bukti per task mengikuti docs/tasks.md.
 
 ## Ringkasan
 Aplikasi internal satu Balai, dua role (Admin/Kader), mengelola wilayah, PLKB, Kader, penugasan, kelompok BKB/BKR/BKL/UPPKA/PIK-R, Dallap Register read-only, dashboard dan audit. Bukan integrasi SIGA nasional.
@@ -30,13 +30,13 @@ Laravel 13 + Filament 5 (Livewire, Tailwind CSS 4) dengan **dua panel** `/admin`
 
 ## Kondisi proyek saat ini
 
-Scaffold Laravel dan dependency sudah tersedia. Fondasi F0-05 mendaftarkan AdminPanelProvider di /admin dan KaderPanelProvider di /kader hanya saat KADER_PANEL_ENABLED=true. Discovery Admin memakai App\Filament\Admin; Kader hanya Pages/Widgets di App\Filament\Kader, tanpa Resources. Konfigurasi flag berada di config/balai.php dengan default false; User dan login masih scaffold bawaan, belum pengamanan F1. [Bukti fondasi panel](docs/evidence/F0-05-panels.md).
+Fondasi dua panel tersedia: Admin di /admin dan Kader di /kader ketika KADER_PANEL_ENABLED aktif, dengan discovery terpisah. Fondasi keamanan mencakup policy backend, username, provisioning Admin awal, forced password change, sesi/idle/logout, throttle K-01 serta Audit Service sinkron dengan redaksi dan perlindungan histori database. Cakupan fitur Kader tetap mengikuti K-08. Bukti terbaru terdapat pada [F1-10](docs/evidence/F1-10-audit-service.md) dan [checklist tugas](docs/tasks.md); halaman Audit Log dan modul domain berikutnya tetap tugas terkait.
 
-Versi berikut cocok antara composer.lock dan paket terpasang pada F0-02. Pemeriksaan platform berhasil; Artisan dan runner PHPUnit berjalan. Lihat [bukti stack lokal](docs/evidence/F0-02-stack.md). Ini belum membuktikan kompatibilitas hosting atau fitur MVP:
+Versi aktif mengacu pada composer.lock/paket terpasang. Laravel 13.40.0 diverifikasi setelah perbaikan keamanan F1-10; paket lain tidak berubah pada pembaruan tersebut. [Inventaris F0-02](docs/evidence/F0-02-stack.md) merupakan bukti historis, sedangkan [ledger F1-10](docs/evidence/F1-10-audit-service.md) memuat verifikasi terbaru. Kecocokan hosting dan seluruh fitur MVP tetap mengikuti task/gerbang masing-masing:
 
 | Paket | Versi terkunci |
 |---|---|
-| Laravel | v13.39.0 |
+| Laravel | v13.40.0 |
 | Filament | v5.11.1 |
 | Livewire | v4.4.8 |
 | PHPUnit | 12.5.43 |
@@ -46,7 +46,7 @@ Frontend cocok dengan package-lock.json: Tailwind/@tailwindcss/vite 4.3.4, Vite 
 
 ## Memulai dan perintah yang tersedia
 
-F0-01 sampai F0-06 sudah selesai. F0-07 sudah di-push ke branch tugas; run pertama gagal pada langkah PHPUnit, sementara formatter/audit berhasil. Log pengguna mengungkap flag Kader ditimpa saat bootstrap ulang; baseline server variable di phpunit.xml sudah diperbaiki dan diuji lokal (6 passed/29 assertions) dengan flag false dalam file environment. Run GitHub setelah perbaikan masih diperlukan. Pertahankan scaffold yang ada; tidak perlu menghapus atau membuat ulang aplikasi. Status selesai F0-01 kini memakai bukti baru, bukan catatan lama yang kehilangan berkas bukti. Tugas F0 lain tetap menunggu bukti sesuai cakupannya. PowerShell memblokir npm.ps1; gunakan npm.cmd (misalnya `npm.cmd run build`) tanpa mengubah execution policy. Git di sandbox melaporkan dubious ownership akibat perbedaan identitas; Git host berhasil tanpa perubahan safe.directory. Branch kerja kini fase/F0-07-ci. Origin mengarah ke https://github.com/imda23/sikad_balai_batibati.git; metadata GitHub terautentikasi mengonfirmasi private pada 12 November 2026. Lihat [bukti F0-03](docs/evidence/F0-03-repository.md).
+Task terkini F1-10 selesai pada branch fase/F1-10-audit-service dengan [PR #3](https://github.com/imda23/sikad_balai_batibati/pull/3). Riwayat hasil F0/F1 sebelumnya tetap tersedia pada bagian bukti masing-masing. Hosting dan persetujuan kelembagaan/data nyata belum ditutup. Pada Windows gunakan npm.cmd saat npm.ps1 diblokir; operasi Git host dipakai bila sandbox menolak ownership, dengan konfigurasi safe.directory tetap milik pengguna. Origin repository tetap privat sesuai verifikasi F0-03.
 
 Perintah berikut berasal dari manifest dan AGENTS.md; status eksekusinya dicatat pada bukti F0 terkait. F0-05 menjalankan suite fondasi/formatter; F0-06 membuktikan build statis dan server HTTP. Status tiap perintah dibedakan di bawah:
 
@@ -60,17 +60,17 @@ Perintah berikut berasal dari manifest dan AGENTS.md; status eksekusinya dicatat
 | Server uji lokal | `php artisan serve --env=testing --host=127.0.0.1 --port=8001 --tries=1 --no-reload --no-interaction` | F0-06: server berjalan; dua login HTTP 200 saat flag Kader aktif |
 | Tes melalui skrip | `composer test` | Membersihkan cache konfigurasi lalu menjalankan `php artisan test` |
 | Tes terarah | `php artisan test --compact tests/Feature/DatabaseConnectionTest.php` | F0-04: 1 passed, 6 assertions |
-| Suite saat ini | `php artisan test --compact` | F0-05: 6 passed, 29 assertions (termasuk 3 tes fondasi panel) |
+| Suite saat ini | `php artisan test --compact` | F1-10 CI: 662 passed, 6005 assertions, exit 0 pada Laravel 13.40.0 |
 | Runner langsung (Windows) | `php vendor/phpunit/phpunit/phpunit` | PHPUnit; runner vendor/bin/phpunit tersedia sesuai AGENTS.md |
 | Gate format CI (Windows) | `php vendor/laravel/pint/builds/pint --repair --format agent` | F0-07: passed, exit 0; perbaikan format akan menghasilkan exit 1 |
-| Audit dependency | `composer audit --locked --no-interaction --format=json` | F0-07 lokal: advisories/abandoned kosong, exit 0 |
-| Format PHP (Windows) | `php vendor/laravel/pint/builds/pint --dirty --format agent` | F0-04/F0-05: exit 0; provider/config/tes diformat; setara vendor/bin/pint sesuai AGENTS.md |
+| Audit dependency | `composer audit --locked --no-interaction --format=json` | F1-10: advisories/abandoned/filter/cooldown kosong, exit 0 |
+| Format PHP (Windows) | `php vendor/bin/pint --dirty --format agent` | F1-10: exit 0; source/test diformat dan tes terkait diulang |
 
 Acuan tes adalah **PHPUnit**, mengikuti AGENTS.md. Development memakai db_sikad_balai dan testing memakai db_sikad_balai_testing pada MySQL 8.0.30 lokal. .env development dipertahankan; .env.testing menyimpan kredensial lokal dan key testing tersendiri, diabaikan Git. phpunit.xml menetapkan APP_ENV/DB_CONNECTION/DB_DATABASE/DB_URL melalui server variables; ini mencegah nilai proses yang diwarisi mengalahkan target Laravel testing.
 
 Untuk checkout baru, salin .env.testing.example ke .env.testing hanya bila belum ada, isi kredensial MySQL lokal, siapkan database testing terpisah dengan nama db_sikad_balai_testing dan buat key testing dengan `php artisan key:generate --env=testing --no-interaction`. Perintah key:generate diverifikasi melalui --help; pada sesi ini key testing dibuat langsung tanpa menampilkan nilainya. Jangan memakai key atau database produksi. Setelah perubahan konfigurasi yang pernah di-cache, jalankan `php artisan config:clear --no-interaction` sebelum tes.
 
-[Bukti F0-04](docs/evidence/F0-04-mysql.md) mencatat kegagalan awal SQLite, perbaikan prioritas environment dan hasil suite. Pada akhir F0-04 database testing masih kosong; kelompok F1-02 kini menjalankan migration referensi di database testing dan fixture sintetis melalui tes. Uji domain/konkurensi tetap tugas terkait. Default database collation lokal bukan keputusan FK dataset wilayah F1. Tes contoh dan koneksi bukan bukti penerimaan fitur MVP. Workflow CI F0-07 sudah dijalankan; tes gagal pada run pertama dan diagnosis masih pending.
+[Bukti F0-04](docs/evidence/F0-04-mysql.md) mencatat kegagalan awal SQLite, perbaikan prioritas environment dan hasil suite. Pada akhir F0-04 database testing masih kosong; kelompok F1-02 kini menjalankan migration referensi di database testing dan fixture sintetis melalui tes. Uji domain/konkurensi tetap tugas terkait. Default database collation lokal bukan keputusan FK dataset wilayah F1. Tes contoh dan koneksi bukan bukti penerimaan fitur MVP. Kegagalan awal CI F0-07 merupakan riwayat yang sudah ditutup; CI F1-10 terbaru meluluskan seluruh job sebagaimana ledger terkait.
 
 ## Menjalankan hasil build di Laragon Windows
 
@@ -227,3 +227,9 @@ Fondasi audit menggunakan writer sinkron dalam transaksi/PDO domain, aktor dari 
 Sediakan `AUDIT_HMAC_KEY` dan `AUDIT_HMAC_KEY_VERSION` melalui penyimpanan rahasia Balai sebelum mutasi NIK; contoh environment sengaja kosong, tanpa fallback APP_KEY. [Deployment](docs/deployment_guide.md) dan [backup/rotasi](docs/backup_recovery.md) menjelaskan format, grant runtime audit SELECT/INSERT, pemisahan migration/restore dan retensi minimum dua tahun. Pengujian menggunakan MySQL/data sintetis; hosting target dan custody operasional tetap diverifikasi sebelum produksi. Halaman Audit Log read-only tetap F1-14.
 
 Mulai F1-10 task diselesaikan satu per satu tanpa persetujuan manusia tambahan sesuai delegasi pengguna. Red-green, review teknis, formatter dan bukti pengujian tetap wajib; persetujuan kelembagaan/data nyata G0 tidak digantikan.
+
+
+Bukti CI versi akhir F1-10: `php artisan test --compact` **662 passed (6005 assertions)**, exit 0, 72.81s; [CI SHA 423e69d](https://github.com/imda23/sikad_balai_batibati/actions/runs/43555871985) seluruh job success (formatter, Composer audit, PHPUnit/assets). Laravel dikunci ke **13.40.0** untuk menutup advisori keamanan framework; manifest/constraint dan paket lain tetap. [PR #3](https://github.com/imda23/sikad_balai_batibati/pull/3) memakai base F1-09; merge/deployment mengikuti pekerjaan terkait.
+
+
+F1-10 selesai dan checkbox dicentang berdasarkan delegasi pengguna serta bukti di atas. Regresi MySQL lokal setelah update framework: **173 passed (2770 assertions)**, exit 0, 261.23s. Pemulihan vendor lokal selesai; artefak recovery/temp dibersihkan. Tidak ada persetujuan manusia tambahan yang diminta atau dikarang.

@@ -21,9 +21,9 @@ Versi: Laravel13.39.0, Filament5.11.1, PHPUnit12.5.43, Pint1.32.1, Monolog3.12.1
 
 Constraints: hanya data sintetis; tanpa dependency/PRD/schema baru; tanpa Resource UI F1-14, operasi akun atau deployment. Gunakan struktur app/tests/docs yang ada dan Artisan untuk class/test/migration. Review teknis agen tidak disebut review manusia; hasil akhir task ditentukan bukti tes sesuai delegasi pengguna.
 
-- [ ] Task 1: negatif redaksi/model/log/kunci dan SQL mutation dahulu; buktikan red. Isi AuditFailure/Redactor/config dan boundary insert; tambah Monolog processor. Uji NULL/whitespace/omission, same-mask changed, versi/APP_KEY independen, secret/nested/forged-HMAC/reason/log.
-- [ ] Task 2: negatif service/transaksi/actor/silent veto/rollback, integrasikan kedua aksi akun yang ada; pertahankan test HTTP/Livewire/konkurensi/afterCommit/reconnect sebelumnya. Tidak mengendurkan test atau membuat domain mutasi baru.
-- [ ] Task 3: trigger migration, raw SQL/bulk/quiet mutation dan runtime least-privilege probe nyata, cleanup dan rollback migration; dokumen deployment/retensi kunci/backup. Pint, suite MySQL penuh, review independen/read-only, tutup temuan red-green, commit/push/CI dan PR kecil. Centang hanya setelah bukti tersedia, tanpa gerbang persetujuan manusia baru.
+- [x] Task 1: negatif redaksi/model/log/kunci dan SQL mutation dahulu; buktikan red. Isi AuditFailure/Redactor/config dan boundary insert; tambah Monolog processor. Uji NULL/whitespace/omission, same-mask changed, versi/APP_KEY independen, secret/nested/forged-HMAC/reason/log.
+- [x] Task 2: negatif service/transaksi/actor/silent veto/rollback, integrasikan kedua aksi akun yang ada; pertahankan test HTTP/Livewire/konkurensi/afterCommit/reconnect sebelumnya. Tidak mengendurkan test atau membuat domain mutasi baru.
+- [x] Task 3: trigger migration, raw SQL/bulk/quiet mutation dan runtime least-privilege probe nyata, cleanup dan rollback migration; dokumen deployment/retensi kunci/backup. Pint, suite MySQL penuh, review independen/read-only, tutup temuan red-green, commit/push/CI dan PR kecil. Centang hanya setelah bukti tersedia, tanpa gerbang persetujuan manusia baru.
 
 ## Ledger dan hasil aktual
 
@@ -70,3 +70,20 @@ Percobaan update aktual menulis lock 13.40 namun exit 1 saat penghapusan file te
 
 - Pemulihan Windows: setelah percobaan dist/update/source-update/sinkronisasi filesystem tetap gagal pada file yang berbeda, direktori paket parsial dipindah secara native ke dua direktori recovery khusus di bawah vendor/laravel. Source/destination absolut diverifikasi tetap di workspace sebelum Move-Item. Fresh `composer install --prefer-source --no-scripts --no-interaction --no-progress` kemudian melakukan sync/clone source resmi ref 1449bf2410 dan mencapai optimized autoload. Tidak menonaktifkan antivirus, tidak menghapus seluruh vendor dan tidak menjalankan migration/scripts.
 - `composer audit --locked --no-interaction --format=json` pada lock 13.40 -> advisories [], abandoned [], filter [], cooldown [], exit 0; `composer validate --no-check-publish --no-interaction` -> valid, exit 0. composer.json/constraint tetap; hanya Laravel framework yang diperbarui.
+
+- Fresh source install selesai **exit 0**; `php artisan --version` -> Laravel Framework 13.40.0 dan `composer show laravel/framework --no-ansi` -> v13.40.0. Runtime CLI teramati PHP 8.5.11 (tetap major PHP 8.5). Direktori recovery hanya sementara dan dibersihkan setelah verifikasi.
+- Commit keamanan `423e69db33c88fe7fb9c31226c10fec403e04d29`: [CI push 43555871985](https://github.com/imda23/sikad_balai_batibati/actions/runs/43555871985) dan [CI PR 43555876733](https://github.com/imda23/sikad_balai_batibati/actions/runs/43555876733) **completed/success**, diverifikasi API pada SHA yang tepat. Ketiga job (PHP formatting, Composer audit, PHPUnit and assets) success pada kedua run.
+- Log job PHPUnit 132328472927 mengonfirmasi download/install Laravel 13.40.0 dan `php artisan test --compact` -> **662 passed (6005 assertions)**, **72.81s**, exit 0. MySQL nyata CI, assets build dan audit dependensi ikut lulus; ini bukti versi akhir setelah perbaikan normalisasi dan update framework, bukan reuse suite 661 versi sebelumnya.
+
+
+### Penutupan F1-10 - 14 November 2026
+
+Regresi lokal setelah Laravel 13.40 benar-benar terpasang:
+
+`php artisan test --compact --no-ansi tests/Feature/AuditServiceTest.php tests/Feature/AuditProtectionTest.php tests/Feature/AuditRedactionTest.php tests/Feature/InitialAdminProvisioningCheckpointTest.php tests/Feature/PasswordMutationCheckpointTest.php tests/Feature/LoginThrottleCheckpointTest.php tests/Feature/LoginThrottleStateTest.php tests/Feature/LoginThrottleConcurrencyTest.php tests/Unit/AuditRedactorValueTest.php`
+
+Hasil: **173 passed (2770 assertions)**, exit 0, **261.23s**. Audit/SQL/probe runtime, provisioning, password, throttle dan konkurensi tetap lulus pada MySQL lokal; suite penuh CI versi sama **662 passed/6005 assertions**, exit 0.
+
+Enam direktori recovery/temp khusus F1-10 berhasil dihapus melalui native PowerShell (exit 0) sesudah target absolut diverifikasi tetap di workspace, bukan paket aktif dan bukan reparse point. Paket aktif/DB/app source tidak ikut dihapus; cache Git Composer standar dipertahankan. Tidak ada env/credential/data nyata/backup operasional yang dibuat atau di-commit.
+
+Seluruh temuan teknis terselesaikan, formatter/audit/build/tests dan CI commit 423e69d lulus; F1-10 ditutup dan checkbox dicentang berdasarkan bukti serta delegasi pengguna, tanpa meminta persetujuan manusia baru. PR #3 tetap terpisah dari merge/deployment. Integrasi audit modul masa depan, UI F1-14/monitoring F1-15, grant/custody/restore target serta G0 tetap task/gerbang terkait, bukan klaim sudah lulus produksi. Pembaruan penutupan berikut hanya dokumentasi; tidak mengulang pengujian aplikasi untuk perubahan dokumen saja.
