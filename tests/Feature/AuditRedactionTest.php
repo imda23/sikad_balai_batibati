@@ -68,6 +68,7 @@ class AuditRedactionTest extends TestCase
     #[DataProvider('contacts')]
     public function test_contact_changes_are_compared_before_masking(string $field, string $before, string $after, string $masked): void
     {
+        $this->travelTo('2026-11-15 08:12:00');
         $audit = AuditLog::factory()->create(['data_sebelum' => [$field => $before], 'data_sesudah' => [$field => $after],
             'alasan' => 'Koreksi '.$before.' menjadi '.$after]);
 
@@ -75,7 +76,7 @@ class AuditRedactionTest extends TestCase
         $this->assertTrue(is_array($stored));
         $this->assertSame($masked, $stored['nilai']);
         $this->assertTrue($stored['berubah']);
-        $raw = json_encode($audit->fresh()->toArray(), JSON_THROW_ON_ERROR);
+        $raw = json_encode($audit->fresh()->only(['data_sebelum', 'data_sesudah', 'alasan']), JSON_THROW_ON_ERROR);
         $this->assertFalse(str_contains($raw, $before), 'Before value must not leak.');
         $this->assertFalse(str_contains($raw, $after), 'After value must not leak.');
     }

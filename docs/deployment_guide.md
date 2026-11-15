@@ -79,6 +79,36 @@ Sebelum deployment, ulangi probe memakai **identitas runtime target**, bukan roo
 Penyaring log terpasang pada LogManager untuk channel terkonfigurasi, on-demand dan emergency, sebelum handler serta event MessageLogged. Object/exception context tidak diserialisasi mentah; secret fields disamarkan, nilai PII terstruktur disaring termasuk salinannya dalam metadata bertingkat. Tetap jangan memasukkan data pribadi/rahasia ke pesan bebas. Integrasi pelacak error langsung di luar pipeline Laravel, tujuan log dan alert produksi harus diuji tersendiri pada F1-15/F8; jangan mengklaim sanitasi SDK pihak ketiga yang belum dipasang.
 
 
+## F1-15: log, pelacakan error dan uptime
+
+Pelacakan error memakai feed JSON harian bawaan Monolog, tanpa SDK/dependensi tambahan. Collector milik hosting/instansi membaca `storage/logs/errors-*.log` melalui akses server terbatas dan mengirimkannya ke layanan log terpusat; jangan membuka file log melalui web. Pengadaan/aktivasi collector, akun layanan, penerima alert dan monitor eksternal menunggu hosting F7/F8. F1-15 menyiapkan aplikasi dan prosedur, bukan membuktikan layanan eksternal sudah aktif.
+
+Pada **masing-masing** staging dan produksi, gunakan konfigurasi berikut di environment server (staging memakai `APP_ENV=staging`):
+
+```dotenv
+APP_ENV=production
+APP_DEBUG=false
+LOG_CHANNEL=stack
+LOG_STACK=daily,errors
+LOG_LEVEL=warning
+LOG_DAILY_DAYS=14
+```
+
+Perbarui environment lama secara eksplisit: perubahan `.env.example` tidak mengubah `.env` existing. Jalankan `php artisan config:cache --no-interaction` setelah konfigurasi server diperbarui, lalu restart worker/proses berumur panjang sesuai provider. `daily` menerima warning ke atas; `errors` hanya error ke atas, satu objek JSON per baris. Keduanya berotasi harian dengan maksimum 14 file per channel, bukan retensi audit dua tahun. File baru meminta mode `0600` serta locking; verifikasi permission/ACL efektif pada target, direktori nonpublik, ruang disk, dan akses collector terotorisasi. Permission file existing tidak otomatis diperbaiki. Pisahkan sumber, label environment, storage dan kredensial staging/produksi.
+
+Exception yang dilaporkan melalui handler Laravel menghasilkan pesan tetap `Application exception` dengan `exception_type`, `file` relatif proyek dan `line`. Jangan kirim pesan exception mentah, previous exception, trace/argumen, SQL/bindings, request, header/cookie, identitas pengguna atau `context()` exception. Kelas/file/baris menjadi kunci pengelompokan error; beri label environment dan versi rilis dari konfigurasi collector, tanpa data pengguna. Diagnostik ini sengaja tidak menyimpan isi pesan/stack trace; investigasi memakai kode rilis dan reproduksi sintetis. Jangan memasang SDK/reporter langsung yang melewati handler ini tanpa review dan tes redaksi baru. Laravel tetap mengabaikan exception yang tidak perlu dilaporkan, seperti kegagalan validasi biasa.
+
+Log eksplisit aplikasi tetap melewati penyaring F1-10 (NIK/kontak/alamat/secret dan objek). Gunakan pesan tetap dan metadata teknis yang diizinkan; jangan log isi form, nama, tanggal lahir, email atau dump request. Penyaring teks bukan pendeteksi semua PII dalam kalimat bebas. Konfigurasi collector agar hanya membaca feed yang sudah disaring, tanpa enrichment request, local variables, attachment atau pengumpulan data pengguna. Batasi akses dashboard dan retensi layanan; jangan mengirim data operasional ke layanan yang belum disetujui instansi.
+
+Siapkan monitor HTTPS eksternal terpisah untuk setiap environment, GET `/up`, header `Accept: application/json`, tanpa login/cookie/token/query data. Baseline teknis: interval 60 detik, timeout 10 detik, sukses hanya HTTP 200 dengan JSON `{"status":"up"}`, alert setelah dua kegagalan berturut-turut dan notifikasi pemulihan ke penanggung jawab yang ditetapkan. Non-200, timeout, masalah DNS/TLS atau body berbeda dianggap gagal; jangan menerima redirect/login sebagai sehat. Angka ini konfigurasi awal developer, bukan SLA Balai. Endpoint hanya membuktikan aplikasi boot; tidak menguji DB, queue, cron atau backup. Kegagalan backup tetap harus dipantau pada task backup terkait.
+
+Sebelum mengaktifkan pemakaian target, operator berizin wajib:
+
+1. Verifikasi environment non-debug, konfigurasi cache, lokasi file dan permission. Hubungkan collector baca-saja dan atur pengelompokan berdasarkan jenis/file/baris serta environment/rilis, alert error baru dan kegagalan pengiriman/collector. Jangan menganggap file lokal sudah berarti alert terkirim.
+2. Lakukan smoke sintetis di terminal target: `php artisan tinker --execute 'report(new \RuntimeException("F1-15 synthetic probe"));'`. Periksa satu event `Application exception` pada file harian **dan** layanan terpusat, serta penerimaan alert oleh operator. Jangan memasukkan PII/secret ke probe. Perintah ini hanya untuk operator target, belum dijalankan pada layanan eksternal oleh F1-15.
+3. Buktikan `/up` sukses dari luar server. Di staging, simulasi downtime terjadwal lalu pemulihan; verifikasi alert gagal/pulih beserta waktunya. Jangan mematikan produksi untuk pengujian ini.
+4. Catat tanggal, environment/rilis, identitas layanan non-rahasia, penerima yang bertanggung jawab, hasil redaksi/alert dan rujukan bukti di arsip berizin. Hosting/collector/monitor belum tersedia berarti verifikasi operasional masih pending F7/F8, bukan produksi siap. Tidak ada akun, secret layanan atau data nyata yang dibuat oleh persiapan ini.
+
 ## F1-12: pemulihan Admin darurat melalui terminal
 
 Prosedur ini hanya untuk Admin aktif existing oleh petugas teknis berwenang dengan akses server/terminal tepercaya. Periksa persetujuan tertulis offline Pimpinan Balai yang menunjuk Admin dan environment/database target. Simpan dokumen asli serta bukti pemeriksaan pada arsip Balai dengan akses terbatas, bukan repo/log/percakapan. Delegasi pengerjaan agen bukan persetujuan operasional instansi; G0 tetap berlaku untuk data nyata.

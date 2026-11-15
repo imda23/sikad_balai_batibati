@@ -1,5 +1,13 @@
 # CHANGELOG dokumen
 
+## 15 November 2026 - F1-15 observabilitas tanpa SDK tambahan
+
+- Melanjutkan berdasarkan instruksi pengguna sampai selesai: pelacakan error menggunakan feed JSON harian yang dibaca collector log terpusat, tanpa perubahan dependensi. Stack contoh `daily,errors`, feed minimal error, retensi maksimum 14 file per channel, locking dan permission file baru `0600`.
+- Pelaporan exception Laravel hanya menyimpan pesan tetap dan jenis/file/baris; pesan mentah, trace/argumen, custom context serta request tidak dikirim. Log eksplisit tetap wajib tanpa PII bebas dan melewati penyaring existing. Diagnostik disederhanakan untuk mencegah bocornya form/SQL/secret.
+- Runbook deployment memuat konfigurasi staging/produksi, collector/alert, monitor HTTPS `/up`, smoke sintetis, simulasi gagal/pulih staging serta batas bukti. Hosting/layanan belum tersedia: tidak mengklaim collector/monitor aktif, SLA, kesiapan produksi, penutupan G0 atau task backup.
+- Bukti pengujian dan batas verifikasi dicatat pada bagian F1-15 di `testing.md`; tidak melakukan deployment, membuat kredensial operasional, commit atau push.
+- Suite MySQL final setelah formatter: **688 passed (6297 assertions)**, exit 0, 398.84s; F1-15 dicentang. False positive tes kontak pendek pada timestamp direproduksi lalu diperbaiki tanpa mengubah redaktor produksi; review teknis terpisah tanpa temuan. Aktivasi layanan target tetap F7/F8.
+
 ## 12 November 2026 - F0-07 dipublikasikan; tes CI gagal dan akses log tertahan
 
 - Setelah persetujuan pengguna, membuat tujuh commit per tugas F0-01 sampai F0-07 dan push branch fase/F0-07-ci, tanpa merge main. Head publikasi ddef531; .env/.env.testing tidak dimasukkan. Normalisasi LF/spasi akhir bukti serta staging template diperbaiki sebelum commit, tanpa menulis ulang riwayat.
