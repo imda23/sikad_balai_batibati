@@ -1,6 +1,6 @@
 # Implementation Tasks — Sistem Informasi Balai Penyuluhan KB
 
-**Versi:** 0.8 | **Tanggal baseline:** 27 Oktober 2026 | **Status terkini 14 November 2026:** F1-12 selesai dengan bukti CI/lokal; F0-09 hosting, F0-11 bukti permintaan kelembagaan dan task berikutnya tetap terbuka. Prototipe hanya memakai data sintetis; G0 belum ditutup.
+**Versi:** 0.8 | **Tanggal baseline:** 27 Oktober 2026 | **Status terkini 14 November 2026:** F1-13 selesai dengan verifikasi suite MySQL lokal; F0-09 hosting, F0-11 bukti permintaan kelembagaan dan task berikutnya tetap terbuka. Prototipe hanya memakai data sintetis; G0 belum ditutup.
 **Basis:** `PRD.md` §15–§16, `architecture.md`, `schema_database.md`, `security.md`, `testing.md`; stack Laravel 13 + Filament 5 dua panel + MySQL + Laragon Windows.
 
 ## Cara menggunakan checklist
@@ -79,7 +79,8 @@
 - [x] **F1-12** — Uji pemulihan Admin darurat melalui prosedur offline terotorisasi tanpa halaman publik atau akun Pimpinan.
   Setelah akun+audit commit, cabut semua sesi lama Admin terkait (seluruh perangkat/Livewire), login ulang dengan password sementara dan forced change sebelum fitur; password lama ditolak, akun lain tidak terdampak. Audit gagal rollback tanpa revokasi. Sesi lama tetap ditolak bila pembersihan storage gagal; forced change tidak boleh menjadi akses sesi lama ke form password. Review rancangan revokasi/session driver dan tes negatif sebelum implementasi; T-64 serta checkpoint sebelum Done.
   Selesai 14 November 2026: command interaktif `balai:recover-admin`, transaksi/audit sinkron dan revokasi seluruh sesi lama tersedia; review teknis ditutup. [Bukti tes lokal, suite penuh CI dan batas operasional](evidence/F1-12-admin-recovery.md); [runbook](deployment_guide.md#f1-12-pemulihan-admin-darurat-melalui-terminal). Pengujian sintetis tidak menggantikan persetujuan tertulis offline atau menjalankan recovery akun operasional.
-- [ ] **F1-13** — Jalankan tes negatif, session revocation, throttling, forced change, audit/log redaction di MySQL dan kedua panel. Fixture sintetis wajib membuktikan flag aktif/mati dan akses silang HTTP/Livewire (T-41/T-49).
+- [x] **F1-13** — Jalankan tes negatif, session revocation, throttling, forced change, audit/log redaction di MySQL dan kedua panel. Fixture sintetis wajib membuktikan flag aktif/mati dan akses silang HTTP/Livewire (T-41/T-49).
+  Selesai 14 November 2026: suite MySQL lokal `php artisan test --compact --no-ansi` **679 passed (6199 assertions)**, exit 0, 594.48s. Menggunakan tes sintetis existing tanpa perubahan PHP/dependensi atau tes duplikat. [Pemetaan cakupan, review teknis dan batas bukti](testing.md#f1-13---regresi-keamanan-dua-panel-14-november-2026). Hosting, SDK pelacak error dan modul mendatang tetap task terkait; bukan penutupan seluruh fase F1/G0.
 - [ ] **F1-14** — Halaman Audit Log Admin dasar (read-only, daftar + pagination) agar audit dapat diperiksa sejak modul pertama.
 - [ ] **F1-15** — Konfigurasi log dan pelacak error dengan penyaringan PII/secret; pemantauan uptime sederhana disiapkan untuk staging/produksi.
 - [ ] **F1-16** `[P1]` — Verifikasi dukungan autentikasi dua faktor Filament 5 untuk Admin; aktifkan bila memungkinkan dan catat keputusan.
