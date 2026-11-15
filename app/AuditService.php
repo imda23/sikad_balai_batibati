@@ -3,6 +3,8 @@
 namespace App;
 
 use App\Models\AuditLog;
+use App\Models\PenugasanPlkb;
+use App\Models\Plkb;
 use App\Models\Provinsi;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
@@ -39,16 +41,22 @@ class AuditService
             } elseif (! app()->runningInConsole() || $principal !== null || ! (
                 ($subject instanceof User && $subject->role === 'admin' && in_array([$systemActor, $action], [['system:bootstrap', 'admin.initial_provisioned'], ['system:recovery', 'account.emergency_recovered']], true))
                 || ($subject instanceof Provinsi && $systemActor === 'system:reference-import' && $action === 'wilayah.imported')
+                || ($systemActor === 'system:import' && (($subject instanceof Plkb && in_array($action, ['plkb.created', 'plkb.updated'], true)) || ($subject instanceof PenugasanPlkb && $action === 'plkb.assignment_created')))
             )) {
                 throw new AuditFailure;
             }
             $audit = new AuditLog;
             $audit->setConnection($connection->getName());
+            $context = array_replace($subject->getRawOriginal(), $subject->getAttributes());
+            if ($subject instanceof PenugasanPlkb) {
+                $identity = Plkb::on($connection->getName())->lockForUpdate()->findOrFail($subject->plkb_id);
+                $context = array_replace($identity->only(['nik', 'no_hp', 'alamat']), $context);
+            }
             $audit->fill([
                 'user_id' => $current?->getKey(), 'actor_username_snapshot' => $current?->username ?? $systemActor,
                 'aksi' => $action, 'nama_entitas' => $subject->getTable(), 'id_entitas' => (string) $subject->getKey(),
                 'data_sebelum' => $before, 'data_sesudah' => $after, 'alasan' => $reason, 'created_at' => now(),
-            ])->withRedactionContext(array_replace($subject->getRawOriginal(), $subject->getAttributes()));
+            ])->withRedactionContext($context);
             $pdo = $connection->getPdo();
             if (! $audit->save() || ! $audit->exists || $audit->getKey() === null || $connection->getPdo() !== $pdo || ! $pdo->inTransaction()) {
                 throw new AuditFailure;

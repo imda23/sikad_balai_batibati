@@ -15,7 +15,8 @@ class AuditRedactor
         'status_kepegawaian', 'pendidikan_terakhir', 'tanggal_mulai_tugas', 'kode_kelompok', 'nama_kelompok',
         'jenis_kelompok', 'desa_kelurahan_kode', 'rw_id', 'rt_id', 'tanggal_pembentukan', 'nama_ketua',
         'nama_pembina', 'keterangan', 'provinsi_domisili_kode', 'kabupaten_kota_domisili_kode',
-        'kecamatan_domisili_kode', 'desa_kelurahan_domisili_kode', 'rw_domisili', 'rt_domisili'];
+        'kecamatan_domisili_kode', 'desa_kelurahan_domisili_kode', 'rw_domisili', 'rt_domisili',
+        'plkb_id', 'tanggal_mulai', 'tanggal_berakhir', 'dibatalkan_at', 'alasan_berakhir', 'alasan_pembatalan'];
 
     /** @param array<string, mixed>|null $before
      * @param  array<string, mixed>|null  $after
@@ -40,15 +41,33 @@ class AuditRedactor
                 }
             } elseif (in_array($field, self::FIELDS, true)) {
                 if ($old !== null) {
-                    $old[$field] = $this->scalar($left, $known);
+                    $old[$field] = $this->dateValue($field, $left) ? $left : $this->scalar($left, $known);
                 }
                 if ($new !== null) {
-                    $new[$field] = $this->scalar($right, $known);
+                    $new[$field] = $this->dateValue($field, $right) ? $right : $this->scalar($right, $known);
                 }
             }
         }
 
         return ['before' => $old, 'after' => $new, 'reason' => $reason === null ? null : $this->text($reason, $known)];
+    }
+
+    private function dateValue(string $field, mixed $value): bool
+    {
+        if (! is_string($value)) {
+            return false;
+        }
+        $format = match ($field) {
+            'tanggal_lahir', 'tanggal_mulai_tugas', 'tanggal_pembentukan', 'tanggal_mulai', 'tanggal_berakhir' => 'Y-m-d',
+            'dibatalkan_at' => 'Y-m-d\TH:i:s.u\Z',
+            default => null,
+        };
+        if ($format === null) {
+            return false;
+        }
+        $date = \DateTimeImmutable::createFromFormat('!'.$format, $value);
+
+        return $date !== false && $date->format($format) === $value;
     }
 
     /** @return array{nilai: ?string, berubah: bool, hmac?: ?string, key_version?: ?string} */

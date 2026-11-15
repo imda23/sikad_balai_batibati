@@ -34,6 +34,21 @@ UTF-8, pemisah koma, baris pertama header, tanggal `YYYY-MM-DD`, boolean `1`/`0`
 
 Kolom wajib mengikuti PRD (K-02 PLKB, K-03 kelompok, K-06 Kader). Pilihan jabatan/status/pangkat PLKB mengikuti daftar yang ditinjau Balai; sampai tersedia, teks tervalidasi. Kode SIGA diisi dari sumber resmi Balai, tidak dibuat sistem.
 
+## Command PLKB (F3)
+
+Gunakan header persis dan urutan kolom template di atas. Impor identitas terlebih dahulu, kemudian penugasan. Perintah berikut tersedia untuk berkas sintetis lokal; pemrosesan sumber nyata tetap menunggu G0 dan prosedur Balai.
+
+```powershell
+php artisan balai:import-plkb plkb "lokasi/plkb.csv" --no-interaction
+php artisan balai:import-plkb penugasan "lokasi/penugasan_plkb.csv" --no-interaction
+```
+
+Keduanya default **dry-run**, memvalidasi melalui service domain dan rollback transaksi termasuk audit. Tambahkan `--commit` hanya untuk menyimpan seluruh berkas valid. Baris invalid membatalkan seluruh berkas; laporan hanya nomor baris dan nama field yang perlu diperiksa, tanpa nilai identitas/kontak. Audit commit menggunakan `system:import` dengan alasan `impor data awal`; command tidak membuat akun.
+
+Identitas dicocokkan berdasarkan NIK; pengulangan identik tidak menambah identitas/audit. Penugasan dicocokkan berdasarkan PLKB, Desa dan tanggal mulai; riwayat sah identik dilewati, sedangkan perubahan periode/alasan rekaman yang sama ditolak untuk ditangani melalui alur administratif. Periode baru tetap divalidasi terhadap seluruh histori sah. Pemetaan `nik_plkb` → identitas PLKB dan `desa_kode` → `desa_kelurahan_kode` mengikuti template. Alasan backdating memakai alasan impor di atas; tanggal masa depan tetap ditolak.
+
+Daftar resmi jabatan/status/pangkat/pendidikan dan kesesuaian sumber Balai tetap **pending Balai**. Format template adalah kontrak prototipe, bukan pengesahan format sumber operasional.
+
 ## Prosedur
 1. Minta data sumber dari Balai (setelah G0) dan petakan ke template; Balai menandatangani kesesuaian peta kolom.
 2. Jalankan dry-run per berkas; tinjau laporan: jumlah baris valid/invalid/duplikat, alasan penolakan.

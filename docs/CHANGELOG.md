@@ -1,5 +1,14 @@
 # CHANGELOG dokumen
 
+## 15 November 2026 - F3-01 sampai F3-07 selesai; keputusan Balai pending
+
+- Pengguna mengonfirmasi cakupan F3-01–F3-07 dan mendelegasikan pengerjaan berurutan hingga selesai tanpa menunggu instruksi antar-task. Implementasi memakai fondasi model/constraint/policy/audit F1: CRUD PLKB halaman penuh, penugasan M:N bertanggal, akhir/batal beralasan, perlindungan nonaktif/delete dan histori yang tetap utuh.
+- Command `balai:import-plkb` untuk identitas dan penugasan memakai service domain, dry-run default, commit seluruh berkas valid, matching idempoten, laporan nomor baris/field tanpa nilai pribadi serta aktor audit `system:import`. Cara pakai/pemetaan prototipe dicatat di `import_data_awal.md`; tidak memproses identitas nyata atau membuat akun development.
+- Checkpoint integrasi **729 passed/6913 assertions**, satu browser opt-in dilewati; Chrome lokal terpisah **1 passed/10 assertions** dan screenshot desktop/mobile/fokus diperiksa. Setelah temuan feedback dialog terakhir diperbaiki, paket regresi F3 **22 passed/365 assertions**; Pint eksplisit dan build aset exit 0. [Bukti per-task, perintah, review dan batas](testing.md#f3---plkb-dan-penugasan-desa-15-november-2026).
+- Review menutup pembacaan snapshot lama MySQL pada impor, konteks redaksi parent dan feedback dialog error/konflik. Mutasi/audit tetap atomik; dialog yang sudah mounted mencapai validasi backend terkini, tanpa memperluas hak akses. Tidak ada temuan Important/Critical tersisa pada review akhir.
+- **Pending Balai:** daftar resmi jabatan/status kepegawaian/pangkat/pendidikan, konfirmasi baseline K-02/K-04 dan kesesuaian sumber/peta kolom operasional setelah G0. Teks tervalidasi mengikuti baseline; tidak membuat enum resmi atau menganggap fixture sintetis sebagai data sumber.
+- DG-1/K-08/metrik adopsi, G0/F0-11, hosting F0-09 dan keputusan operasional tetap terbuka. DG-2 menunggu F4. Tidak ada migration/dependensi baru, CI baru, commit/push atau deployment.
+
 ## 15 November 2026 - F2-01 sampai F2-06 selesai; DG-1 pending Balai
 
 - Importer checksum/idempotent, referensi nasional baca-saja, CRUD RW/RT tervalidasi/audit dan pengujian MySQL/Livewire selesai. Suite penuh final **709 passed/6567 assertions**, Pint fallback eksplisit dan build aset exit 0. Impor development dua kali pada 15 November 2026 mempertahankan **91.599 referensi**; audit impor 1 → 2, akun tetap 0. [Bukti per-task, perintah, hasil dan batas](testing.md#f2---wilayah-nasional-dan-rwrt-15-november-2026).

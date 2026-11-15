@@ -48,8 +48,8 @@ Matriks ini adalah indeks tunggal kebutuhan/US → tugas → rencana tes → buk
 | FR-03 / US-03 | Satu tugas aktif per Kader dan target, atomik | F1-03, F4-03, F4-04, F4-05, F4-07, F4-08 | T-04, T-20, T-34, T-48; F-10 | Planned; constraint/konkurensi MySQL nyata | Belum ada |
 | FR-03 / US-04 | Ganti/akhiri/koreksi/batalkan tugas, tanggal, alasan, histori | F4-05, F4-06, F4-07, F4-08, F4-09 | T-05, T-28, T-34, T-37, T-44, T-45, T-46, T-47, T-50, T-51, T-57 | Planned; review dua checkpoint dan uji kedua urutan lock | Belum ada |
 | FR-04 / US-05 | Satu Poktan aktif, transfer/histori/pembatalan | F5-05, F5-06, F5-07, F5-08, F5-09 | T-06, T-20, T-29, T-39, T-50, T-51, T-52, T-57, T-78 | Planned; Wilayah + Poktan bersamaan tetap valid | Belum ada |
-| FR-05 / US-06 | PLKB dan penugasan Desa M:N, NIK/NIP, field wajib | F3-01, F3-02, F3-03, F3-05, F3-06, F3-07 | T-07, T-20, T-24, T-25, T-29, T-39, T-53, T-60; T-67, T-68, T-78 | Planned; AC T-24/T-25 merinci validasi/CRUD, T-67/T-68 histori dan pengakhiran | Belum ada |
-| FR-05 / US-07 | Akhiri tugas PLKB, alasan/aktor, nonaktif terkontrol | F3-03, F3-04, F3-05, F3-07 | T-08, T-29, T-50, T-51, T-53, T-57; prosedur F3-05; T-67, T-68 | Planned; pengakhiran aktual dan perlindungan delete dirinci terpisah dari pembatalan | Belum ada |
+| FR-05 / US-06 | PLKB dan penugasan Desa M:N, NIK/NIP, field wajib | F3-01, F3-02, F3-03, F3-05, F3-06, F3-07 | T-07, T-20, T-24, T-25, T-29, T-39, T-53, T-60; T-67, T-68, T-78 | Implementasi dan tes lokal F3; pengesahan daftar/sumber operasional tetap pending Balai | [Bukti F3](#f3---plkb-dan-penugasan-desa-15-november-2026) |
+| FR-05 / US-07 | Akhiri tugas PLKB, alasan/aktor, nonaktif terkontrol | F3-03, F3-04, F3-05, F3-07 | T-08, T-29, T-50, T-51, T-53, T-57; prosedur F3-05; T-67, T-68 | Domain/Livewire/MySQL F3; akhir dan batal berbeda, audit atomik, nonaktif terkontrol | [Bukti F3](#f3---plkb-dan-penugasan-desa-15-november-2026) |
 | FR-06 / US-08 | Lima jenis kelompok, kode manual unik, hierarki lokasi | F1-03, F5-01, F5-02, F5-03, F5-07 | T-09, T-26, T-27, T-60, T-62, T-78; F-09 | Planned; composite FK/CHECK MySQL dan manipulasi jenis Livewire | Belum ada |
 | FR-06 / US-09 | Histori kelompok, nonaktif/delete, koreksi kode beralasan | F5-04, F5-07 | T-10, T-17, T-26, T-57; T-67, T-69, T-70 | Planned; koreksi kode+audit dan race anggota/nonaktif memiliki AC MySQL rinci | Belum ada |
 | FR-07 / US-10 | Register baca-saja, filter, kolom/periode, urutan | F6-01, F6-06 | T-11, T-11a, T-11b; F-08 | Planned; semua filter mengecualikan batal, bukan status akun | Belum ada |
@@ -85,14 +85,14 @@ Matriks ini adalah indeks tunggal kebutuhan/US → tugas → rencana tes → buk
 | Keputusan/gerbang | Tugas/penerimaan | Rencana tes/prosedur | Syarat penerapan dan fase | Bukti hasil/keputusan |
 |---|---|---|---|---|
 | K-01 | F1-09, F1-13, F7-02 | T-19, T-21, T-22, T-23, T-54; F-07 | Planned; dua pembatas/jendela/cooldown/kunci dua panel | [Regresi fondasi F1-13](#f1-13---regresi-keamanan-dua-panel-14-november-2026); cakupan mendatang tetap task terkait |
-| K-02 | F3-01, F3-05, DG-2 | T-24, T-25, T-60; T-67, T-68 | Baseline teknis; AC CRUD/pengakhiran/histori rinci, pilihan resmi PLKB tetap konfirmasi Balai | Belum ada |
+| K-02 | F3-01, F3-05, DG-2 | T-24, T-25, T-60; T-67, T-68 | Baseline teknis diuji F3; daftar resmi dan konfirmasi wajib/opsional tetap pending Balai | [Bukti F3](#f3---plkb-dan-penugasan-desa-15-november-2026) |
 | K-03 | F5-01, F5-02, F5-03, F5-04, F5-07, DG-3 | T-09, T-26, T-27, T-60, T-62; F-09; T-69, T-70 | Baseline kode manual; tes koreksi dan race rinci, tidak mengarang format SIGA | Belum ada |
 | K-04 | F3-03, F3-07, F4-05, F4-06, F4-08, F4-09, F5-06, F5-09, DG-2 | T-05, T-28, T-29, T-34, T-37, T-45, T-47, T-50, T-51, T-52, T-53 | Planned; periode/pembatalan tetap diuji per relasi | Belum ada |
 | K-05 | F7-05, F7-06, F7-11, F8-06, F8-07, F8-09, F8-10 | T-30, T-31, T-32; profil benchmark berversi dan restore/UAT | Baseline uji, bukan SLA; benchmark F7, operasional/restore/UAT F8 | Belum ada |
 | K-06 | F4-01, F4-07, DG-2 | T-33, T-60 | Baseline wajib/opsional; tidak mengubah daftar field | Belum ada |
 | K-07 | F6-03, F6-04, K08-01 | T-14, T-16, T-40, T-58, T-65; F-04; T-66 | Planned bersyarat K-08; NIK tersamar dan akses tanpa tugas aktif tetap dijaga | Belum ada |
 | K-08 | DG-1, F0-05, F0-08, F1-04, F1-13, F1-11, F6-03, F6-04, F6-05, K08-01, F7-04 | T-41, T-49; T-12, T-13, T-14, T-16, T-40, T-58 bersyarat; T-66, T-71 | Keputusan terbuka Balai; fitur pribadi/akun bersyarat, fondasi F0/F1 dan penolakan flag mati tetap wajib | [Regresi fondasi F1-13](#f1-13---regresi-keamanan-dua-panel-14-november-2026); cakupan mendatang tetap task terkait |
-| K-09 | F3-06, F4-10, F5-08, F8-08 | T-39, T-50, T-51, T-57, T-60; import_data_awal.md; T-78 | Planned; parameterisasi tiap template dirinci, keputusan pemetaan/backdating belum lengkap tetap blocker; data nyata setelah G0 | Belum ada |
+| K-09 | F3-06, F4-10, F5-08, F8-08 | T-39, T-50, T-51, T-57, T-60; import_data_awal.md; T-78 | PLKB/penugasan sintetis diuji F3; template modul lain tetap task terkait, sumber nyata setelah G0 | [Bukti F3](#f3---plkb-dan-penugasan-desa-15-november-2026) |
 | K-10 | F0-12, F4-09 | T-37, T-50, T-51; F-11 tanggal | Parsial F0-12: WITA dikonfirmasi, helper batas tanggal teruji; transaksi/validasi/tampilan domain masih planned | [Helper, konfigurasi dan CI](evidence/F0-12-timezone.md) |
 | K-11 | F8-05, DG-4 | T-18 bersyarat tambahan; backup_recovery.md | Tetap usulan retensi mingguan/bulanan; minimum NFR-04 wajib | Belum ada |
 | G0 | F0-11 (permintaan), checklist G0, F8-08, F8-12 | Pemeriksaan berita acara lengkap PRD §16.1; T-79 | Permintaan bukan G0; pemeriksaan berita acara/privasi sebelum data nyata/F8, bukti berizin di luar repo | Belum ada |
@@ -116,8 +116,8 @@ Seluruh T-01–T-79, termasuk T-11a/T-11b, masih **planned/belum dijalankan**. P
 | T-04 | US-03 | Dua PPKBD aktif per Desa / dua Sub PPKBD aktif per RW / dua penugasan Wilayah aktif per Kader ditolak | P0 | Belum dijalankan |
 | T-05 | US-04 | Pergantian atomik, alasan dan histori tetap, overlap ditolak | P0 | Belum dijalankan |
 | T-06 | US-05 | Maksimal satu Poktan aktif/Kader; transfer lintas jenis menyimpan histori | P0 | Belum dijalankan |
-| T-07 | US-06 | PLKB M:N Desa; pasangan aktif duplikat ditolak | P0 | Belum dijalankan |
-| T-08 | US-07 | Nonaktif PLKB ditolak jika masih ada tugas aktif | P0 | Belum dijalankan |
+| T-07 | US-06 | PLKB M:N Desa; pasangan aktif duplikat ditolak | P0 | Lulus lokal F3; [bukti](#f3---plkb-dan-penugasan-desa-15-november-2026) |
+| T-08 | US-07 | Nonaktif PLKB ditolak jika masih ada tugas aktif | P0 | Lulus lokal F3; [bukti](#f3---plkb-dan-penugasan-desa-15-november-2026) |
 | T-09 | US-08 | Kelompok per jenis: kode SIGA manual unik, Desa wajib, RT mensyaratkan RW | P0 | Belum dijalankan |
 | T-10 | US-09 | Nonaktif kelompok ditolak jika anggota aktif; delete historis ditolak | P0 | Belum dijalankan |
 | T-11 | US-10 | Register mengecualikan entri batal pada semua filter; bawaan hanya akhir NULL; filter Berakhir hanya akhir non-NULL; Semua memuat kedua status sah, reset kembali Aktif. Satu baris per periode keanggotaan; histori kelompok nonaktif tetap ada; status akun tidak menyaring keanggotaan. Semua filter tetap sesuai jenis submenu dan sumber master, termasuk request Livewire dimodifikasi; Kader/non-Admin dan seluruh upaya mutasi ditolak backend | P0 | Belum dijalankan |
@@ -135,8 +135,8 @@ Seluruh T-01–T-79, termasuk T-11a/T-11b, masih **planned/belum dijalankan**. P
 | T-21 | K-01 | Username sama gagal sampai ambang per-identitas dalam jendela waktu → Percobaan berikutnya ditunda selama cooldown; pulih otomatis | P0 | Belum dijalankan |
 | T-22 | K-01 | Gagal lintas username dari IP sama sampai ambang per-IP → IP ditunda, termasuk username tak dikenal | P0 | Belum dijalankan |
 | T-23 | K-01 | Login sukses, IP bersama, dan nama pengguna berbeda → Reset hanya counter identitas sukses; tidak ada enumerasi akun | P0 | Belum dijalankan |
-| T-24 | K-02 | PLKB tanpa NIP dan dua PLKB dengan NIP sama → Tanpa NIP diterima; NIP non-null duplikat ditolak | P0 | Belum dijalankan |
-| T-25 | K-02 | Hilangkan satu per satu field wajib PLKB → Semua input tidak valid ditolak backend | P0 | Belum dijalankan |
+| T-24 | K-02 | PLKB tanpa NIP dan dua PLKB dengan NIP sama → Tanpa NIP diterima; NIP non-null duplikat ditolak | P0 | Lulus lokal F3; [bukti](#f3---plkb-dan-penugasan-desa-15-november-2026) |
+| T-25 | K-02 | Hilangkan satu per satu field wajib PLKB → Semua input tidak valid ditolak backend | P0 | Lulus lokal F3; [bukti](#f3---plkb-dan-penugasan-desa-15-november-2026) |
 | T-26 | K-03 | Kode SIGA sama, kode berawalan nol, kode >100 karakter → Duplikat ditolak; nol depan dipertahankan; >100 ditolak | P0 | Belum dijalankan |
 | T-27 | K-03 | Nama kelompok sama namun kode berbeda → Boleh simpan dengan peringatan; RT tanpa RW ditolak | P0 | Belum dijalankan |
 | T-28 | K-04 | Fixture historis: penugasan lama mulai H, pengganti mulai H+1 dengan H+1 tidak melewati hari ini zona Balai → berhasil dengan akhir lama H. Pengganti mulai H yang sama ditolak pada alur ganti otomatis; backdating tetap diperiksa dan overlap ditolak. H bukan otomatis hari ini; tanggal masa depan ditolak sesuai T-50 | P0 | Belum dijalankan |
@@ -682,3 +682,42 @@ Dry-run exit **0**. Kedua impor exit **0**, dengan waktu aktual **15 November 20
 Review teknis AI terpisah membaca layanan, importer, transaksi, audit dan UI: temuan pencarian RT ditutup; review lanjutan tidak menemukan defect penting tersisa dan meminta tes principal impor, yang sudah ditambahkan/lulus. Penutupan mengikuti mandat pengguna, bukan klaim review/persetujuan formal Balai. Tidak menjalankan CI baru, browser visual/keyboard/mobile, benchmark hosting atau deployment; pemeriksaan tersebut tetap fase terkait.
 
 **Pending Balai / DG-1:** demo belum dilakukan, keputusan tertulis K-08 dan metrik adopsi belum tersedia; verifikasi referensi resmi sebelum operasional tetap pending. Konfirmasi F0 atas kecamatan/14 desa dan WITA dipertahankan, untuk dikonfirmasi kembali saat demo. G0, F0-09/F0-11 serta keputusan operasional lain tetap terbuka. Tidak memproses identitas nyata atau membuat akun Admin baru. Import CSV RW/RT/data awal K-09 belum tersedia pada F2; jalur itu kelak harus menggunakan aturan service yang sama. Validasi pilihan RW/RT pada modul PLKB/Kader/kelompok dan cakupan T-67 di luar RW/RT tetap diuji pada F3–F5, bukan dinyatakan lulus dari F2.
+
+## F3 - PLKB dan penugasan Desa (15 November 2026)
+
+### Cakupan dan delegasi
+
+Pengguna meminta F3-01 sampai F3-07 diselesaikan berurutan tanpa menunggu instruksi antar-task, lalu mengonfirmasi koreksi ID rentang. Review teknis, tes negatif dan bukti aktual tetap wajib mengikuti delegasi sejak F1-10. Ini tidak menutup persetujuan Balai/G0. Model, FK, CHECK dan generated UNIQUE dari F1 digunakan kembali; tidak ada migration/dependensi baru atau impor identitas nyata.
+
+| Task | Implementasi dan pemeriksaan |
+|---|---|
+| F3-01 | Resource PLKB create/edit halaman penuh, pencarian/filter/paginasi, NIK tersamar pada daftar, field K-02 tervalidasi di service, NIP nullable-unique dan alasan koreksi NIK/NIP. Omission update dipertahankan; pengosongan opsional menjadi NULL. |
+| F3-02 | Histori penugasan PLKB–Desa melalui model relasional, tanggal mulai/akhir, alasan dan label Aktif/Berakhir/Dibatalkan. Satu PLKB dapat membina beberapa Desa dan satu Desa memiliki beberapa PLKB. |
+| F3-03 | Pembuatan/pengakhiran memakai transaksi MySQL dan lock PLKB lalu Desa; konflik pasangan memakai interval inklusif serta current locking read. Tanggal maksimal hari ini WITA, backdating beralasan; penugasan ulang setelah akhir lama diterima. |
+| F3-04 | Nonaktif ditolak jika masih ada tugas sah aktif; pembatalan tidak dihitung aktif. Hard-delete PLKB tanpa histori diaudit; yang memiliki histori tetap ditolak policy/FK. |
+| F3-05 | Policy fondasi digunakan, status/role/forced-change dibaca ulang di service, payload asing ditolak, mutasi/audit pada koneksi pinned yang sama. Audit gagal me-rollback identitas, penugasan, akhir, batal dan delete. |
+| F3-06 | `balai:import-plkb {plkb\|penugasan} {path}` memakai template K-09 dan service yang sama. Default dry-run rollback termasuk audit; `--commit` menyimpan seluruh berkas valid, idempoten dan laporan penolakan tanpa nilai pribadi. Aktor `system:import`, alasan `impor data awal`; sumber/laporan sintetis temporary dihapus oleh tes. |
+| F3-07 | Pembatalan Admin beralasan mempertahankan ID/relasi/tanggal, tanpa edit/delete/restore histori; pengganti melalui pembuatan biasa. Constraint F1 dan pengujian MySQL dipakai kembali. |
+
+### Pengujian dan review
+
+- Tes awal menunjukkan metode domain belum tersedia; dua tes halaman juga gagal saat scaffold belum memiliki schema/handler. Kesalahan fixture role diperbaiki terpisah dan tidak dihitung sebagai bukti penolakan domain.
+- Paket F3 sebelum dua penambahan terakhir: `php artisan test --compact --no-ansi tests/Feature/PlkbTest.php tests/Feature/PlkbImportTest.php tests/Feature/PlkbPageTest.php tests/Feature/PlkbConcurrencyTest.php`: **18 passed (316 assertions)**, exit **0**, **63.09s**. Setelah tes tanggal WITA/tampilan Januari Indonesia: paket domain+halaman **9 passed (188 assertions)**, exit **0**, **38.56s**.
+- Lima kasus dua proses MySQL memakai Admin berbeda, barrier dan `performance_schema.data_lock_waits`; proses kedua terbukti menunggu induk PLKB. Dua pembuatan konflik tepat satu sukses; pembatalan dahulu memungkinkan pengganti; pembuatan yang diperiksa saat konflik ditolak; kedua urutan penonaktifan/pembuatan tidak menghasilkan tugas aktif pada PLKB nonaktif. Histori/audit dan hasil akhir diperiksa; timeout/deadlock bukan hasil domain yang diterima.
+- Review teknis terpisah menemukan risiko snapshot REPEATABLE READ pada impor banyak baris. Pemeriksaan konflik/dependensi/matching dan konteks redaksi parent kini memakai current locking read. Regresi dua koneksi membuat snapshot lama lalu commit histori/tugas aktif pesaing sebelum baris berikutnya: histori overlap dan nonaktif keliru ditolak, seluruh baris impor/audit di-rollback. Kedua temuan review dinyatakan tertutup pada pemeriksaan ulang; tidak ada temuan Important/Critical tambahan.
+- Redaksi mempertahankan tanggal domain valid sebagai tanggal, bukan nomor telepon. Tes negatif awal membuktikan tanggal audit sebelumnya tersamar keliru. NIK, telepon dan alamat tetap tersamar, termasuk alamat parent PLKB yang diketik pada alasan pembatalan; nilai operasional tidak diubah.
+- `php vendor/bin/pint --dirty --format agent` tertahan ownership Git. Fallback formatter dengan seluruh file/direktori PHP F3 secara eksplisit exit **0**; konfigurasi global/ownership Git tidak diubah. `npm.cmd run build` exit **0**, **61 modul**, **9.12s**. Route-list mengonfirmasi PLKB index/create/edit dan penugasan index/create, tanpa route edit/delete/restore histori.
+- Checkpoint integrasi sesudah formatter: `php artisan test --compact --no-ansi` **729 passed (6913 assertions), 1 skipped**, exit **0**, **687.16s**. Yang dilewati hanya browser opt-in, yang dijalankan terpisah di bawah.
+- Setelah checkpoint integrasi, dua tes feedback dialog tambahan mereproduksi **2 failed (18 assertions)**: error tanggal dari service tidak memakai path schema dialog, dan dialog pembatalan kedaluwarsa tidak memberi notifikasi. Callback kini memetakan error field ke state path schema, memberi notifikasi konflik lalu halt untuk error rekaman, dan mempertahankan aksi yang sudah mounted agar dapat mencapai validasi backend terkini; aksi normal pada histori terminal tetap disembunyikan. Otorisasi/transaksi service tidak dilonggarkan. Tes feedback **2 passed (23 assertions)**, exit **0**, **18.61s**, kemudian formatter dan paket regresi akhir seluruh F3 **22 passed (365 assertions)**, exit **0**, **72.31s**. Perintah akhir menambahkan `tests/Feature/PlkbActionFeedbackTest.php` ke empat file paket F3 di atas. Review terpisah menutup temuan feedback/visibility tanpa temuan Important/Critical tersisa. Suite integrasi penuh di atas mendahului perubahan feedback UI terakhir; paket F3 terakhir menguji perubahan itu beserta seluruh domain/impor/konkurensi F3.
+
+### Pemeriksaan browser lokal
+
+`SIKAD_BROWSER_CHECK=1` lalu `php artisan test --compact tests/Feature/PlkbBrowserTest.php`: **1 passed (10 assertions)**, exit **0**, **102.51s**. Browser bawaan tidak menyediakan tool eksekusi di sesi ini; fallback memakai Chrome **157.0.8103.51** terpasang dan CDP native Node, tanpa dependensi tambahan, dengan profil temporary tersendiri. Percobaan koneksi awal tertahan sebelum halaman; percobaan berikutnya menemukan selector fixture login yang keliru. Keduanya diperbaiki sebelum run lulus di luar sandbox.
+
+Screenshot sementara `sikad-f3-browser-desktop.png`, `sikad-f3-browser-focus.png`, `sikad-f3-browser-mobile.png` diperiksa langsung: daftar Admin **1440×1000**, form **390×844**, NIK daftar tersamar/status teks, label/wajib terlihat, lima perpindahan Tab menuju kontrol berlabel dan fokus terlihat pada input tanggal, tanpa luapan horizontal root pada viewport tersebut. Ini pemeriksaan dasar alur PLKB Admin dengan data sintetis, bukan sertifikasi aksesibilitas, pengujian semua perangkat atau UI pribadi Kader. Tes browser opt-in terpisah dari suite otomatis/CI; tidak memprovisikan akun development.
+
+### Pending Balai dan batas
+
+- Daftar resmi jabatan, status kepegawaian, pangkat/golongan dan pendidikan; konfirmasi baseline wajib/opsional K-02 dan periode K-04 pada demo terkait. Sementara memakai teks tervalidasi, tanpa enum resmi buatan.
+- Pemetaan/kesesuaian sumber operasional dan berita acara impor tetap memerlukan Balai setelah G0. Template/prototipe sintetis bukan pengesahan sumber nyata.
+- DG-1/K-08/metrik adopsi, G0/F0-11, hosting F0-09 dan verifikasi produksi tetap pending sesuai task masing-masing. DG-2 menunggu kelompok F4; tidak mengklaim demo/UAT, benchmark target, CI baru, commit/push atau deployment.

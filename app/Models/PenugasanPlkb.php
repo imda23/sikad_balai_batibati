@@ -6,6 +6,7 @@ use Database\Factories\PenugasanPlkbFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -15,6 +16,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Table('penugasan_plkb')]
 class PenugasanPlkb extends Model
 {
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->whereNull('tanggal_berakhir')->whereNull('dibatalkan_at');
+    }
+
     /** @use HasFactory<PenugasanPlkbFactory> */
     use HasFactory;
 

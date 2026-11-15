@@ -1,6 +1,6 @@
 # Implementation Tasks — Sistem Informasi Balai Penyuluhan KB
 
-**Versi:** 0.8 | **Tanggal baseline:** 27 Oktober 2026 | **Status terkini 15 November 2026:** F1-01 sampai F1-10 dan F1-12 sampai F1-15 selesai berdasarkan bukti pada masing-masing task; F1-11 mengikuti kelompok K-08 dan F1-16 masih terbuka; F2-01 sampai F2-06 selesai dengan bukti pada testing.md; DG-1 pending Balai. F0-09 hosting, F0-11 bukti permintaan kelembagaan dan task berikutnya tetap terbuka. Prototipe hanya memakai data sintetis; G0 belum ditutup.
+**Versi:** 0.8 | **Tanggal baseline:** 27 Oktober 2026 | **Status terkini 15 November 2026:** F1-01 sampai F1-10 dan F1-12 sampai F1-15 selesai berdasarkan bukti pada masing-masing task; F1-11 mengikuti kelompok K-08 dan F1-16 masih terbuka; F2-01 sampai F2-06 dan F3-01 sampai F3-07 selesai dengan bukti pada testing.md; DG-1 dan keputusan PLKB pending Balai. F0-09 hosting, F0-11 bukti permintaan kelembagaan dan task berikutnya tetap terbuka. Prototipe hanya memakai data sintetis; G0 belum ditutup.
 **Basis:** `PRD.md` §15–§16, `architecture.md`, `schema_database.md`, `security.md`, `testing.md`; stack Laravel 13 + Filament 5 dua panel + MySQL + Laragon Windows.
 
 ## Prioritas pengerjaan website - 15 November 2026
@@ -137,13 +137,15 @@ F0-09 dan F0-11/G0 tetap terbuka sesuai bukti; konfirmasi hosting dilakukan keti
 
 **Rujukan:** FR-05; US-06/07; K-02. **Dependensi:** F0–F2.
 
-- [ ] **F3-01** — Implementasi model/form/table CRUD PLKB dengan field wajib sesuai K-02; NIP opsional unik, tidak mengarang pilihan enum resmi.
-- [ ] **F3-02** — Buat relasi penugasan PLKB–Desa many-to-many bertanggal, reason dan histori.
-- [ ] **F3-03** — Buat service atomic buat/akhiri penugasan, tolak overlap pasangan PLKB–Desa; lock pada DB MySQL (kunci baris induk).
-- [ ] **F3-04** — Implementasi nonaktif PLKB hanya jika semua penugasan aktif selesai; proteksi hard-delete histori.
-- [ ] **F3-05** — Tambahkan policy, audit perubahan sensitif dan uji validasi, race condition, penugasan ulang, serta akses silang.
-- [ ] **F3-07** — Pembatalan penugasan PLKB keliru khusus Admin (FR-05): alasan wajib, kolom pembatalan, generated UNIQUE pasangan aktif akhir NULL dan batal NULL; lock PLKB lalu Desa, audit atomik. Histori Dibatalkan tanpa edit relasi/delete/restore; pengganti lewat alur biasa. Batal dikecualikan dari konflik/agregat aktif dan pemeriksaan nonaktif PLKB. Tes negatif T-53 dahulu, buktikan gagal tanpa implementasi, review manusia sebelum implementasi; constraint/konkurensi memakai MySQL nyata.
-- [ ] **F3-06** — Command impor PLKB dan penugasan PLKB–Desa dari CSV (K-09): dry-run default, aturan domain via Services, laporan baris ditolak, idempoten.
+- [x] **F3-01** — Implementasi model/form/table CRUD PLKB dengan field wajib sesuai K-02; NIP opsional unik, tidak mengarang pilihan enum resmi.
+- [x] **F3-02** — Buat relasi penugasan PLKB–Desa many-to-many bertanggal, reason dan histori.
+- [x] **F3-03** — Buat service atomic buat/akhiri penugasan, tolak overlap pasangan PLKB–Desa; lock pada DB MySQL (kunci baris induk).
+- [x] **F3-04** — Implementasi nonaktif PLKB hanya jika semua penugasan aktif selesai; proteksi hard-delete histori.
+- [x] **F3-05** — Tambahkan policy, audit perubahan sensitif dan uji validasi, race condition, penugasan ulang, serta akses silang.
+- [x] **F3-07** — Pembatalan penugasan PLKB keliru khusus Admin (FR-05): alasan wajib, kolom pembatalan, generated UNIQUE pasangan aktif akhir NULL dan batal NULL; lock PLKB lalu Desa, audit atomik. Histori Dibatalkan tanpa edit relasi/delete/restore; pengganti lewat alur biasa. Batal dikecualikan dari konflik/agregat aktif dan pemeriksaan nonaktif PLKB. Tes negatif T-53 dahulu, buktikan gagal tanpa implementasi, review manusia sebelum implementasi; constraint/konkurensi memakai MySQL nyata.
+- [x] **F3-06** — Command impor PLKB dan penugasan PLKB–Desa dari CSV (K-09): dry-run default, aturan domain via Services, laporan baris ditolak, idempoten.
+
+  Bukti F3-01–F3-07: [catatan pelaksanaan dan batas cakupan](testing.md#f3---plkb-dan-penugasan-desa-15-november-2026). Checkpoint integrasi 729 passed/6913 assertions, 1 browser opt-in skipped; browser terpisah 1 passed/10 assertions. Sesudah perbaikan feedback dialog terakhir, paket regresi seluruh F3 22 passed/365 assertions; formatter/build berhasil. Daftar resmi atribut PLKB, konfirmasi baseline dan pengesahan sumber operasional tetap pending Balai; G0 tidak ditutup.
 
 **Exit criteria:** PLKB dan penugasan valid, histori/konkurensi/akses diuji; impor diuji dengan CSV sintetis.
 
@@ -264,7 +266,7 @@ ID asal dipertahankan untuk keterlacakan; penempatan di kelompok ini menentukan 
 ## Dependency map dan penundaan eksplisit
 
 Ketentuan tanggal akhir untuk tugas penugasan/keanggotaan terkait: service menolak tanggal akhir melewati hari ini di zona Balai pada pengakhiran, koreksi dan impor; tanggal akhir tidak sebelum mulai dan alasan tetap wajib. Verifikasi dengan T-51, tanpa menandai tugas selesai sebelum bukti tes ada.
-Ketentuan lintas tugas F3-03/F3-06, F4-03/F4-05/F4-06/F4-08/F4-10 dan F5-05/F5-06/F5-08: validasi tanggal mulai maksimal hari ini di zona Balai pada service, termasuk koreksi dan impor (PRD K-04, T-50). Tambahkan tes negatif sebelum implementasi area kritis; belum ada bukti tes dan tidak ada checkbox yang ditandai selesai.
+Ketentuan lintas tugas F3-03/F3-06, F4-03/F4-05/F4-06/F4-08/F4-10 dan F5-05/F5-06/F5-08: validasi tanggal mulai maksimal hari ini di zona Balai pada service, termasuk koreksi dan impor (PRD K-04, T-50). Tambahkan tes negatif sebelum implementasi area kritis. Bukti implementasi/pengujian PLKB tercatat pada F3 di testing.md; cakupan F4/F5 tetap terbuka sesuai task masing-masing.
 
 `F0 → F1 → F2 → DG-1 → F3/F4 → DG-2 → F5 → DG-3 → F6 Admin → kelompok fitur [K-08] (atau ditunda tertulis) → DG-4 → F7 → F8`. F3 dan F4 boleh dikerjakan paralel **hanya** jika F1/F2 selesai dan migrasi stabil; F5 bergantung pada Kader serta wilayah.
 
@@ -295,7 +297,7 @@ Masalah, keputusan, tindak lanjut:
 | F0 | Berjalan; F0-01 sampai F0-08 selesai | [Inventaris](evidence/F0-01-environment.md), [stack lokal](evidence/F0-02-stack.md), [repository private](evidence/F0-03-repository.md), [MySQL terpisah](evidence/F0-04-mysql.md), [fondasi panel](evidence/F0-05-panels.md), [build/server](evidence/F0-06-assets.md); [CI terbaru berhasil setelah perbaikan baseline flag](evidence/F0-07-ci.md); exit fase F0 belum terpenuhi |
 | F1 | Berjalan; F1-01 sampai F1-10 dan F1-12 sampai F1-15 selesai; F1-16 terbuka, F1-11 pada kelompok K-08 | [Hasil F1-09](evidence/F1-09-final-review.md); tugas F1 berikutnya dan exit fase belum selesai |
 | F2 + DG-1 | F2-01 sampai F2-06 selesai; DG-1 pending Balai | [Bukti importer, CRUD, MySQL/Livewire dan suite penuh](testing.md#f2---wilayah-nasional-dan-rwrt-15-november-2026); keputusan pada CHANGELOG |
-| F3 | Belum dimulai | — |
+| F3 | F3-01 sampai F3-07 selesai; keputusan resmi PLKB pending Balai | [Bukti CRUD, penugasan, impor, MySQL/Livewire/browser dan regresi](testing.md#f3---plkb-dan-penugasan-desa-15-november-2026) |
 | F4 + DG-2 | Belum dimulai | — |
 | F5 + DG-3 | Belum dimulai | — |
 | F6 + DG-4 | Belum dimulai | — |
