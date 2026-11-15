@@ -3,6 +3,7 @@
 namespace App;
 
 use App\Models\AuditLog;
+use App\Models\Provinsi;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use SensitiveParameter;
@@ -35,7 +36,10 @@ class AuditService
                 if ($current->role === 'kader' && ($action !== 'account.password_changed' || ! $subject instanceof User || $subject->getKey() !== $current->getKey())) {
                     throw new AuditFailure;
                 }
-            } elseif (! app()->runningInConsole() || $principal !== null || ! $subject instanceof User || $subject->role !== 'admin' || ! in_array([$systemActor, $action], [['system:bootstrap', 'admin.initial_provisioned'], ['system:recovery', 'account.emergency_recovered']], true)) {
+            } elseif (! app()->runningInConsole() || $principal !== null || ! (
+                ($subject instanceof User && $subject->role === 'admin' && in_array([$systemActor, $action], [['system:bootstrap', 'admin.initial_provisioned'], ['system:recovery', 'account.emergency_recovered']], true))
+                || ($subject instanceof Provinsi && $systemActor === 'system:reference-import' && $action === 'wilayah.imported')
+            )) {
                 throw new AuditFailure;
             }
             $audit = new AuditLog;

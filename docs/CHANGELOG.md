@@ -1,5 +1,20 @@
 # CHANGELOG dokumen
 
+## 15 November 2026 - F2-01 sampai F2-06 selesai; DG-1 pending Balai
+
+- Importer checksum/idempotent, referensi nasional baca-saja, CRUD RW/RT tervalidasi/audit dan pengujian MySQL/Livewire selesai. Suite penuh final **709 passed/6567 assertions**, Pint fallback eksplisit dan build aset exit 0. Impor development dua kali pada 15 November 2026 mempertahankan **91.599 referensi**; audit impor 1 → 2, akun tetap 0. [Bukti per-task, perintah, hasil dan batas](testing.md#f2---wilayah-nasional-dan-rwrt-15-november-2026).
+- Pengguna mendelegasikan F2-01 sampai F2-06 untuk dikerjakan berurutan hingga selesai tanpa checkpoint tambahan; tes negatif, review teknis dan bukti aktual tetap wajib. Ini bukan persetujuan formal Balai/G0.
+- Snapshot referensi prototipe tetap c2eff0881e3c75b8822f8c84ea9d23affc11aadb, checksum SQL c4c3396d9380d4edee072af1d9dff83573b574d7cd00a6562cf82e200e954031. Ketidaksesuaian metadata keputusan resmi pada README/header SQL tidak diselesaikan dengan asumsi; verifikasi kesesuaian referensi resmi sebelum impor operasional tetap pending.
+- **Pending Balai / DG-1:** demo bersama Balai belum dilaksanakan; keputusan tertulis K-08 dan metrik adopsi PRD §16.4 belum tersedia. Kecamatan 63.01.05/14 desa dan zona Asia/Makassar tetap mengikuti konfirmasi F0-10/F0-12, untuk dikonfirmasi kembali pada demo. Belum ada keputusan menunda atau mengaktifkan fitur pribadi Kader.
+- G0, bukti permintaan F0-11, hosting F0-09 dan keputusan operasional lain tetap terbuka. Referensi geografis publik tidak memuat identitas Kader/PLKB; seluruh tes domain menggunakan fixture sintetis.
+
+## 15 November 2026 - prioritas CRUD dan fitur website
+
+- Atas instruksi pengguna, tasks.md memprioritaskan F2 wilayah/RW/RT, F3 PLKB, F4 Kader/penugasan, F5 kelompok/keanggotaan, F6 Admin, lalu fitur Kader bersyarat K-08 sebelum F7/F8. ID, checkbox, bukti dan dependensi tetap dipertahankan.
+- Pengerjaan dikelompokkan per alur kecil lengkap dengan komponen standar Filament, keamanan/audit dan tes terarah; suite penuh pada checkpoint integrasi sebelum keluar fase. Fondasi audit/monitoring digunakan kembali.
+- Operasional yang memerlukan hosting tetap terbuka sampai lingkungan tersedia; tidak menghalangi pengembangan sintetis dan tidak membebaskan gerbang produksi atau G0. Keputusan formal K-08 tetap kewenangan Balai.
+- Ringkasan status F1 diselaraskan dengan checkbox dan bukti F1-14/F1-15 yang sudah tercatat. Tidak mengubah API, skema, kode, dependensi atau persyaratan PRD.
+
 ## 15 November 2026 - F1-15 observabilitas tanpa SDK tambahan
 
 - Melanjutkan berdasarkan instruksi pengguna sampai selesai: pelacakan error menggunakan feed JSON harian yang dibaca collector log terpusat, tanpa perubahan dependensi. Stack contoh `daily,errors`, feed minimal error, retensi maksimum 14 file per channel, locking dan permission file baru `0600`.

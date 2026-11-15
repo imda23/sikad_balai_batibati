@@ -1,7 +1,33 @@
 # Implementation Tasks — Sistem Informasi Balai Penyuluhan KB
 
-**Versi:** 0.8 | **Tanggal baseline:** 27 Oktober 2026 | **Status terkini 14 November 2026:** F1-13 selesai dengan verifikasi suite MySQL lokal; F0-09 hosting, F0-11 bukti permintaan kelembagaan dan task berikutnya tetap terbuka. Prototipe hanya memakai data sintetis; G0 belum ditutup.
+**Versi:** 0.8 | **Tanggal baseline:** 27 Oktober 2026 | **Status terkini 15 November 2026:** F1-01 sampai F1-10 dan F1-12 sampai F1-15 selesai berdasarkan bukti pada masing-masing task; F1-11 mengikuti kelompok K-08 dan F1-16 masih terbuka; F2-01 sampai F2-06 selesai dengan bukti pada testing.md; DG-1 pending Balai. F0-09 hosting, F0-11 bukti permintaan kelembagaan dan task berikutnya tetap terbuka. Prototipe hanya memakai data sintetis; G0 belum ditutup.
 **Basis:** `PRD.md` §15–§16, `architecture.md`, `schema_database.md`, `security.md`, `testing.md`; stack Laravel 13 + Filament 5 dua panel + MySQL + Laragon Windows.
+
+## Prioritas pengerjaan website - 15 November 2026
+
+Fokus saat ini adalah CRUD dan fitur website lokal dengan data sintetis. Urutan kerja utama:
+
+1. **F2 - Wilayah dan RW/RT:** importer referensi, pilihan wilayah yang dapat dicari, CRUD RW/RT dan validasi hierarki; lanjut DG-1.
+2. **F3 - PLKB:** CRUD identitas, penugasan Desa, pengakhiran/pembatalan dan histori, termasuk importer modul.
+3. **F4 - Kader dan penugasan Wilayah:** CRUD identitas, koreksi, pergantian/pemindahan dan histori, termasuk importer modul; DG-2 setelah F3 dan F4 selesai.
+4. **F5 - Kelompok dan keanggotaan:** CRUD lima jenis kelompok, keanggotaan, transfer dan histori, termasuk importer modul; lanjut DG-3.
+5. **F6 Admin:** Register baca-saja dan dashboard menggunakan data aktual; kemudian kelompok fitur Kader.
+6. **Kelompok fitur Kader [K-08]:** provisioning/manajemen akun oleh Admin, dashboard pribadi, profil, riwayat dan ubah password sendiri; lanjut DG-4. Tetap modular di balik flag, mengikuti keputusan Balai; permintaan fokus fitur bukan persetujuan formal K-08.
+7. **F7 lalu F8:** konsolidasi pemeriksaan, staging/benchmark target, kesiapan operasional dan produksi sesuai gerbang yang berlaku.
+
+Urutan ini tidak menghapus prasyarat keamanan F0/F1 atau dependensi domain. F3 lalu F4 adalah urutan kerja default; izin paralel setelah fondasi stabil tetap mengikuti dependency map. F1-16 (P1) dijadwalkan kembali sebelum konsolidasi F7 dengan keputusan tercatat, bukan dianggap selesai atau dihapus.
+
+### Cara mempercepat pengerjaan
+
+- Selesaikan satu alur kecil secara utuh: tabel/form/aksi, validasi backend, policy, service/transaksi, audit dan tes terkait. Kelompokkan task yang satu alur dalam satu pengerjaan; jangan membuat semua Resource sekaligus atau meninggalkan halaman tanpa perilaku lengkap.
+- Gunakan komponen standar Filament dan fondasi autentikasi, audit serta monitoring yang sudah tersedia. F7-01 menyempurnakan F1-14; F8-11 mengaktifkan dan memverifikasi fondasi F1-15 pada layanan target, bukan membangunnya ulang.
+- Pertahankan halaman penuh create/edit dan konvensi desain yang sudah ditetapkan. Dahulukan alur yang berfungsi; penyempurnaan visual khusus menyusul, sementara label/error, akses keyboard dan responsivitas dasar tetap diperhatikan sejak fitur dibangun.
+- Jalankan tes terarah yang mencakup perubahan selama pengerjaan, termasuk tes negatif dan MySQL untuk constraint/konkurensi. Jalankan suite penuh pada checkpoint integrasi sebelum keluar fase; gunakan kembali tes existing tanpa duplikasi. Kegagalan atau perubahan lintas modul dapat memerlukan pengujian lebih luas.
+- Delegasi pengguna yang berlaku sejak F1-10 mencakup penyelesaian kelompok task kecil tanpa persetujuan tambahan pada setiap langkah. Review teknis, tes negatif, bukti hasil dan penutupan temuan tetap wajib; persetujuan formal Balai dan G0 tetap terpisah.
+
+### Pekerjaan operasional yang menunggu tahap kesiapan produksi
+
+F0-09 dan F0-11/G0 tetap terbuka sesuai bukti; konfirmasi hosting dilakukan ketika target tersedia karena dapat memengaruhi kompatibilitas stack. Hosting yang belum tersedia tidak menghalangi pengembangan sintetis. F7-11/F7-06 menunggu hosting target; aktivasi collector/monitor eksternal, deployment, backup/restore operasional, impor nyata, UAT dan serah terima mengikuti F7/F8. Jangan mengganti benchmark target dengan hasil lokal atau menandai task operasional selesai sebelum diverifikasi. Seluruh gerbang yang berlaku tetap wajib sebelum produksi; data nyata tetap menunggu G0.
 
 ## Cara menggunakan checklist
 
@@ -93,15 +119,16 @@
 
 **Rujukan:** FR-01; US-01; K-10. **Dependensi:** F0–F1 untuk pekerjaan yang bergantung.
 
-- [ ] **F2-01** - Rancang dan uji importer menggunakan hasil pemeriksaan dataset pra-migration F1-01/F1-02; verifikasi kecocokan terhadap keputusan FK dan catat tanggal impor aktual. Pemeriksaan sumber/versi/lisensi/struktur/pemetaan awal sudah menjadi prasyarat F1.
-- [ ] **F2-02** — Buat importer berulang aman (idempotent), validasi parent FK serta sample kode; national reference hanya read-only dari UI Admin.
-- [ ] **F2-03** — Buat CRUD RW per Desa dan RT per RW dengan validasi hierarki serta keunikan DB dan FormRequest/schema Filament; validasi kecamatan operasional dari konfigurasi.
+- [x] **F2-01** - Rancang dan uji importer menggunakan hasil pemeriksaan dataset pra-migration F1-01/F1-02; verifikasi kecocokan terhadap keputusan FK dan catat tanggal impor aktual. Pemeriksaan sumber/versi/lisensi/struktur/pemetaan awal sudah menjadi prasyarat F1.
+- [x] **F2-02** — Buat importer berulang aman (idempotent), validasi parent FK serta sample kode; national reference hanya read-only dari UI Admin.
+- [x] **F2-03** — Buat CRUD RW per Desa dan RT per RW dengan validasi hierarki serta keunikan DB dan FormRequest/schema Filament; validasi kecamatan operasional dari konfigurasi.
   Terapkan kesetaraan nomor 1/01/001 per induk (FR-01): simpan format tampilan, tetapi gunakan kunci pembanding tanpa nol depan setelah trim pada service dan UNIQUE DB. Sertakan create/update serta jalur impor yang tersedia; rancang constraint pada F1-01/F1-03 dan uji T-55 dengan MySQL nyata.
-- [ ] **F2-04** — Buat status aktif/nonaktif dan tolak hard-delete RW/RT yang telah dipakai referensi/riwayat.
+- [x] **F2-04** — Buat status aktif/nonaktif dan tolak hard-delete RW/RT yang telah dipakai referensi/riwayat.
   Tolak perubahan Desa induk RW dengan RT anak/referensi dan perubahan RW induk RT yang direferensikan, termasuk data nonaktif/histori/batal (FR-01). Data tanpa anak/referensi boleh dipindah dengan validasi target; jangan memindahkan relasi/histori otomatis. Uji backend/request dimodifikasi/jalur impor tersedia melalui T-61; aturan keunikan perpindahan T-55 hanya berlaku bila perpindahan memang diizinkan.
   Status RT tetap independen saat RW nonaktif/aktif kembali; pilihan operasional RT baru mensyaratkan RT dan RW induk aktif (FR-01). Validasi ulang pada service termasuk request dimodifikasi; histori/relasi lama tidak diakhiri otomatis. Verifikasi T-56 dan terapkan konsisten pada pilihan lokasi modul terkait.
-- [ ] **F2-05** — Bangun Resource/tabel pencarian/filter/paginasi dengan create/edit halaman penuh di panel Admin; pilihan wilayah memakai select yang dapat dicari (bukan memuat seluruh referensi).
-- [ ] **F2-06** — Uji impor ulang, konflik unik, invalid hierarchy, akses Kader dan referensi dipakai.
+- [x] **F2-05** — Bangun Resource/tabel pencarian/filter/paginasi dengan create/edit halaman penuh di panel Admin; pilihan wilayah memakai select yang dapat dicari (bukan memuat seluruh referensi).
+- [x] **F2-06** — Uji impor ulang, konflik unik, invalid hierarchy, akses Kader dan referensi dipakai.
+  Bukti F2-01–F2-06: [catatan pelaksanaan dan batas cakupan](testing.md#f2---wilayah-nasional-dan-rwrt-15-november-2026). Suite penuh final 709 passed/6567 assertions; impor nasional development pada 15 November 2026 pukul 13:18:52 dan 13:21:34 WITA, jumlah tetap 91.599 baris. DG-1 belum dilaksanakan.
 - [ ] **DG-1** — Demo ke Balai (data sintetis): login Admin, wilayah, RW/RT. Minta keputusan tertulis Balai atas **K-08** (tetap terbuka sampai bukti tersedia), konfirmasi kecamatan operasional dan zona waktu, tetapkan metrik adopsi (PRD §16.4). Catat di `CHANGELOG.md`.
 
 **Exit criteria:** Wilayah nasional read-only, RW/RT valid, tes negatif P0 lulus, hasil DG-1 tercatat.
@@ -266,8 +293,8 @@ Masalah, keputusan, tindak lanjut:
 |---|---|---|
 | G0 (persetujuan Balai) | Belum | — |
 | F0 | Berjalan; F0-01 sampai F0-08 selesai | [Inventaris](evidence/F0-01-environment.md), [stack lokal](evidence/F0-02-stack.md), [repository private](evidence/F0-03-repository.md), [MySQL terpisah](evidence/F0-04-mysql.md), [fondasi panel](evidence/F0-05-panels.md), [build/server](evidence/F0-06-assets.md); [CI terbaru berhasil setelah perbaikan baseline flag](evidence/F0-07-ci.md); exit fase F0 belum terpenuhi |
-| F1 | Berjalan; F1-01 sampai F1-09 selesai | [Hasil F1-09](evidence/F1-09-final-review.md); tugas F1 berikutnya dan exit fase belum selesai |
-| F2 + DG-1 | Belum dimulai | — |
+| F1 | Berjalan; F1-01 sampai F1-10 dan F1-12 sampai F1-15 selesai; F1-16 terbuka, F1-11 pada kelompok K-08 | [Hasil F1-09](evidence/F1-09-final-review.md); tugas F1 berikutnya dan exit fase belum selesai |
+| F2 + DG-1 | F2-01 sampai F2-06 selesai; DG-1 pending Balai | [Bukti importer, CRUD, MySQL/Livewire dan suite penuh](testing.md#f2---wilayah-nasional-dan-rwrt-15-november-2026); keputusan pada CHANGELOG |
 | F3 | Belum dimulai | — |
 | F4 + DG-2 | Belum dimulai | — |
 | F5 + DG-3 | Belum dimulai | — |

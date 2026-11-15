@@ -43,7 +43,7 @@ Matriks ini adalah indeks tunggal kebutuhan/US → tugas → rencana tes → buk
 
 | Kebutuhan/US | Fokus AC | Tugas implementasi/verifikasi | Rencana tes/prosedur | Cakupan rencana dan syarat | Bukti hasil |
 |---|---|---|---|---|---|
-| FR-01 / US-01 | Wilayah read-only, nomor/hierarki/status/induk RW–RT | F0-10, F1-01, F1-02, F1-03, F2-01, F2-02, F2-03, F2-04, F2-05, F2-06 | T-01, T-02, T-55, T-56, T-61, T-67; F-08 | Planned; importer/dataset tetap butuh bukti F2, bukan dianggap lolos oleh tes UI | Belum ada |
+| FR-01 / US-01 | Wilayah read-only, nomor/hierarki/status/induk RW–RT | F0-10, F1-01, F1-02, F1-03, F2-01, F2-02, F2-03, F2-04, F2-05, F2-06 | T-01, T-02, T-55, T-56, T-61, T-67; F-08 | F2 lokal lulus; integrasi pemilihan lokasi modul mendatang tetap diuji pada F3–F5 | [Bukti F2](#f2---wilayah-nasional-dan-rwrt-15-november-2026) |
 | FR-02 / US-02 | Identitas Kader unik, domisili lintas kecamatan, lokasi tugas dibatasi | F1-03, F4-01, F4-02, F4-07, F4-10 | T-03, T-33, T-35, T-39, T-60; F-03; T-67, T-78 | Planned; delete/dependensi/histori dirinci T-67, bukti implementasi belum ada | Belum ada |
 | FR-03 / US-03 | Satu tugas aktif per Kader dan target, atomik | F1-03, F4-03, F4-04, F4-05, F4-07, F4-08 | T-04, T-20, T-34, T-48; F-10 | Planned; constraint/konkurensi MySQL nyata | Belum ada |
 | FR-03 / US-04 | Ganti/akhiri/koreksi/batalkan tugas, tanggal, alasan, histori | F4-05, F4-06, F4-07, F4-08, F4-09 | T-05, T-28, T-34, T-37, T-44, T-45, T-46, T-47, T-50, T-51, T-57 | Planned; review dua checkpoint dan uji kedua urutan lock | Belum ada |
@@ -110,8 +110,8 @@ Seluruh T-01–T-79, termasuk T-11a/T-11b, masih **planned/belum dijalankan**. P
 
 | ID | Referensi | Skenario dan hasil yang diharapkan | Prioritas | Status |
 |---|---|---|---|---|
-| T-01 | US-01 | Admin dapat lihat referensi nasional, tidak dapat mengubahnya via UI/endpoint | P0 | Belum dijalankan |
-| T-02 | US-01 | RW unik per Desa, RT unik per RW; penonaktifan data terpakai tidak memutus FK | P0 | Belum dijalankan |
+| T-01 | US-01 | Admin dapat lihat referensi nasional, tidak dapat mengubahnya via UI/endpoint | P0 | Lulus cakupan F2 lokal; lihat [bukti F2](#f2---wilayah-nasional-dan-rwrt-15-november-2026) |
+| T-02 | US-01 | RW unik per Desa, RT unik per RW; penonaktifan data terpakai tidak memutus FK | P0 | Lulus cakupan F2 lokal; lihat [bukti F2](#f2---wilayah-nasional-dan-rwrt-15-november-2026) |
 | T-03 | US-02 | NIK Kader 16 digit unik, domisili luar kecamatan diterima, penugasan luar kecamatan ditolak | P0 | Belum dijalankan |
 | T-04 | US-03 | Dua PPKBD aktif per Desa / dua Sub PPKBD aktif per RW / dua penugasan Wilayah aktif per Kader ditolak | P0 | Belum dijalankan |
 | T-05 | US-04 | Pergantian atomik, alasan dan histori tetap, overlap ditolak | P0 | Belum dijalankan |
@@ -166,19 +166,19 @@ Seluruh T-01–T-79, termasuk T-11a/T-11b, masih **planned/belum dijalankan**. P
 | T-52 | FR-04/F5-09 | Non-Admin, alasan kosong dan request HTTP/Livewire dimodifikasi ditolak tanpa mutasi. Pembatalan Admin mempertahankan ID/relasi/tanggal, label histori Dibatalkan dan audit aktor/alasan/before-after; kegagalan audit rollback. Aktif/agregat/konflik/Register semua filter mengecualikan entri batal; pengganti boleh memakai periodenya bila tidak konflik entri sah. Edit relasi/delete/restore batal ditolak. Constraint MySQL membuktikan generated UNIQUE mengecualikan batal dan tetap menolak dua aktif sah; alasan batal wajib. Dua proses MySQL bersinkronisasi menguji pembatalan vs penugasan/transfer pada Kader sama: hasil setara urutan serial sah, histori dan audit utuh. Uji negatif dahulu dan review manusia sebelum implementasi | P0 | Belum dijalankan |
 | T-53 | FR-05/F3-07 | Lihat [AC rinci](#t-53) — Pembatalan penugasan PLKB | P0 | Belum dijalankan |
 | T-54 | FR-08/K-01 | Lihat [AC rinci](#t-54) — Normalisasi, karakter dan panjang username | P0 | Belum dijalankan |
-| T-55 | FR-01/F2-03 | Lihat [AC rinci](#t-55) — Keunikan nomor RW/RT | P0 | Belum dijalankan |
-| T-56 | FR-01/F2-04 | Lihat [AC rinci](#t-56) — Status RT dan RW induk | P0 | Belum dijalankan |
+| T-55 | FR-01/F2-03 | Lihat [AC rinci](#t-55) — Keunikan nomor RW/RT | P0 | Lulus cakupan F2 lokal; lihat [bukti F2](#f2---wilayah-nasional-dan-rwrt-15-november-2026) |
+| T-56 | FR-01/F2-04 | Lihat [AC rinci](#t-56) — Status RT dan RW induk | P0 | Lulus cakupan F2 lokal; lihat [bukti F2](#f2---wilayah-nasional-dan-rwrt-15-november-2026) |
 | T-57 | FR-10/F1-10 | Lihat [AC rinci](#t-57) — Rollback mutasi kritis bila audit gagal | P0 | Fondasi F1-10 lulus; cakupan modul/hosting target mengikuti task terkait ([bukti](evidence/F1-10-audit-service.md)) |
 | T-58 | K-07/F6-04 [K-08] | Lihat [AC rinci](#t-58) — NIK pada panel Kader | P0 | Belum dijalankan |
 | T-59 | FR-10/F1-10 | Lihat [AC rinci](#t-59) — Redaksi telepon/alamat pada audit | P0 | Fondasi F1-10 lulus; cakupan modul/hosting target mengikuti task terkait ([bukti](evidence/F1-10-audit-service.md)) |
 | T-60 | PRD §5/K-02/K-03/K-06/F1-03 | Field opsional NULL, teks kosong dan whitespace disimpan NULL lewat service/UI/Livewire/command/impor; omission update parsial mempertahankan nilai, pengosongan eksplisit menghapus menjadi NULL. Nilai 0/false tidak dianggap kosong, password/rahasia tidak dinormalisasi oleh aturan ini. Field wajib/wajib bersyarat kosong tetap ditolak. Audit membandingkan nilai ternormalisasi sebelum redaksi: NULL ↔ input kosong bukan perubahan bisnis; terisi ↔ kosong berubah. Verifikasi nullability kamus data dengan MySQL nyata dan tidak ada mutasi parsial saat validasi gagal | P0 | Belum dijalankan |
-| T-61 | FR-01/F2-04 | RW dengan RT anak atau referensi operasional/histori/batal tidak boleh berpindah Desa; RT direferensikan tidak boleh berpindah RW, termasuk kelompok nonaktif. Uji service/HTTP/Livewire dimodifikasi/command impor yang tersedia: ditolak tanpa perubahan parsial atau pemindahan histori. RW tanpa anak/referensi dan RT tanpa referensi boleh dipindah bila target aktif/hierarki/kecamatan/nomor unik valid; konflik ditolak. Edit tanpa perubahan induk tetap mengikuti validasi biasa. Uji akses non-Admin dan pertahankan ID/relasi/lokasi historis; RW/RT teks domisili Kader tidak ikut aturan FK ini | P0 | Belum dijalankan |
+| T-61 | FR-01/F2-04 | RW dengan RT anak atau referensi operasional/histori/batal tidak boleh berpindah Desa; RT direferensikan tidak boleh berpindah RW, termasuk kelompok nonaktif. Uji service/HTTP/Livewire dimodifikasi/command impor yang tersedia: ditolak tanpa perubahan parsial atau pemindahan histori. RW tanpa anak/referensi dan RT tanpa referensi boleh dipindah bila target aktif/hierarki/kecamatan/nomor unik valid; konflik ditolak. Edit tanpa perubahan induk tetap mengikuti validasi biasa. Uji akses non-Admin dan pertahankan ID/relasi/lokasi historis; RW/RT teks domisili Kader tidak ikut aturan FK ini | P0 | Lulus cakupan F2 lokal; lihat [bukti F2](#f2---wilayah-nasional-dan-rwrt-15-november-2026) |
 | T-62 | FR-06/F1-03/F5-03 | Lihat AC rinci T-62: composite FK Desa-RW/RT-RW dan CHECK RT memerlukan RW, validasi backend, enforcement MySQL nyata; RW/RT tetap opsional | P0 | Belum dijalankan |
 | T-63 | FR-08/F1-03/F1-04 | MySQL raw INSERT/UPDATE menolak Kader tanpa kader_id, Admin berkader_id, kader_id tak ada, identitas dipakai dua akun dan role di luar admin/kader/NULL. Admin tanpa kader_id dan Kader dengan identitas valid unik diterima jika syarat DB lain terpenuhi. CHECK/FK/UNIQUE terbukti enforced saat flag aktif/mati. Backend menolak kombinasi invalid serta pemalsuan role/kader_id/ownership HTTP/Livewire; tidak ada UI tambah Admin atau data parsial. Tes negatif otorisasi dahulu dan review manusia dua checkpoint | P0 | Belum dijalankan |
 | T-64 | FR-08/US-18/F1-12 | Lihat AC rinci T-64: otorisasi offline recovery Admin, semua sesi lama dicabut, login baru/forced change, audit atomik, kegagalan storage sesi dan isolasi pengguna lain | P0 | F1-12 lulus dengan fixture sintetis; prosedur operasional tetap F8 ([bukti](evidence/F1-12-admin-recovery.md)) |
 | T-65 | FR-08/K-07/F1-07/F6-04 | Pada sesi normal, Admin/Kader wajib password lama benar, password baru minimal 12 dan konfirmasi. Kosong/salah/konfirmasi tidak cocok ditolak backend tanpa perubahan password/flag; ID akun/state HTTP/Livewire dipalsukan tidak mengubah akun lain. Jalur valid mengubah hanya password sendiri, nilai rahasia/hash tidak bocor ke audit/log/notifikasi. Forced change tetap terpisah; akses Kader flag mati ditolak, fitur pribadi ditunda hanya atas K-08 tertulis, fondasi sintetis tetap diuji. Tes negatif dahulu dan review manusia dua checkpoint | P0 | Fondasi F1-07 teruji MySQL/HTTP/Livewire; review akhir disetujui 13 November 2026. Integrasi Profil Saya F6-04 tetap tugas terkait; [bukti](evidence/F1-07-final-review.md) |
 | T-66 | FR-08/US-13/US-15/K-08/K08-01 | Lihat AC rinci T-66: Kader aktif tanpa tugas aktif tetap mengakses profil/riwayat sendiri | P0 | Belum dijalankan |
-| T-67 | FR-01/FR-02/FR-05/FR-06/F2-06/F3-05/F4-07/F5-07 | Lihat AC rinci T-67: hard-delete data belum terpakai vs dependensi/histori | P0 | Belum dijalankan |
+| T-67 | FR-01/FR-02/FR-05/FR-06/F2-06/F3-05/F4-07/F5-07 | Lihat AC rinci T-67: hard-delete data belum terpakai vs dependensi/histori | P0 | RW/RT lulus F2 lokal; PLKB/Kader/kelompok tetap F3–F5. [Bukti F2](#f2---wilayah-nasional-dan-rwrt-15-november-2026) |
 | T-68 | FR-05/US-07/F3-03/F3-04/F3-05 | Lihat AC rinci T-68: pengakhiran tugas PLKB aktual, alasan/tanggal/aktor dan rollback | P0 | Belum dijalankan |
 | T-69 | FR-06/FR-10/US-09/F5-04/F5-07 | Lihat AC rinci T-69: koreksi kode kelompok sukses/gagal dengan alasan dan audit, ID/histori tetap | P0 | Belum dijalankan |
 | T-70 | FR-04/FR-06/US-09/F5-07 | Lihat AC rinci T-70: tambah anggota vs nonaktif kelompok dengan dua proses MySQL | P0 | Belum dijalankan |
@@ -322,7 +322,7 @@ provisioning/create/update menyimpan username huruf kecil setelah trim spasi tep
 
 ### T-55 — Keunikan nomor RW/RT
 
-**Referensi/status:** P0, FR-01/F2-03, belum dijalankan.
+**Referensi/status:** P0, FR-01/F2-03, lulus pada cakupan F2 lokal; lihat bukti F2 di bawah.
 
 RW 1/01/001 dalam Desa sama dan RT 1/01/001 dalam RW sama ditolak sebagai duplikat, termasuk spasi tepi, create/update dan request Livewire dimodifikasi serta jalur impor yang tersedia. Nomor setara pada induk berbeda diterima bila aturan lain terpenuhi. Format tampilan nol depan tetap tersimpan tanpa mengubah kunci relasi. UPDATE rekaman sendiri tanpa konflik diterima; pemindahan ke induk yang sudah memiliki nomor setara ditolak. Constraint MySQL nyata dan dua proses paralel pada induk/nomor setara membuktikan hanya satu entri tersimpan, tanpa data parsial. Tidak menerapkan normalisasi ini pada kode wilayah/SIGA atau RW/RT domisili Kader.
 
@@ -330,7 +330,7 @@ RW 1/01/001 dalam Desa sama dan RT 1/01/001 dalam RW sama ditolak sebagai duplik
 
 ### T-56 — Status RT dan RW induk
 
-**Referensi/status:** P0, FR-01/F2-04, belum dijalankan.
+**Referensi/status:** P0, FR-01/F2-04, lulus pada cakupan RW/RT F2 lokal; integrasi pilihan lokasi modul berikutnya tetap diuji pada fase terkait.
 
 fixture satu RW dengan RT aktif dan RT nonaktif. Nonaktifkan RW: kedua status RT tidak berubah; RT aktif sekalipun tidak muncul sebagai pilihan operasional baru dan ID yang dipaksakan lewat HTTP/Livewire atau jalur impor yang tersedia ditolak backend tanpa data parsial. Aktifkan RW kembali: hanya RT berstatus aktif layak dipilih; RT nonaktif tetap nonaktif. Histori/relasi lama tetap terlihat sesuai otorisasi dan penugasan/keanggotaan tidak berakhir otomatis. Uji validasi ulang saat RW dinonaktifkan setelah form dibuka. RW/RT teks domisili Kader tidak ikut terkena aturan ini.
 
@@ -634,3 +634,51 @@ Bukti perintah aktual:
 - `php vendor/bin/pint --dirty --format agent` tertahan ownership Git; fallback `php vendor/bin/pint bootstrap/app.php config/logging.php tests/Feature/ObservabilityTest.php tests/Feature/AuditRedactionTest.php --format agent` **passed**, exit 0. Konfigurasi Git global/ownership tidak diubah. `php artisan route:list --path=up --no-ansi` mengonfirmasi GET/HEAD health route; filter `--except-vendor` tidak menampilkan route bawaan framework ini.
 
 Review teknis AI terpisah membaca perubahan PHP, tes, penyaring existing dan runbook; tidak menemukan temuan yang perlu diperbaiki. Tidak menjalankan CI, build aset, browser, deployment atau probe layanan eksternal. Konfigurasi staging/produksi, collector/alert serta monitor HTTPS dan simulasi gagal/pulih dirinci di [deployment guide](deployment_guide.md#f1-15-log-pelacakan-error-dan-uptime). Hosting/domain/collector/monitor dan penerima alert belum tersedia: pengujian target tetap F7/F8; hasil lokal bukan bukti uptime/alert produksi.
+
+## F2 - Wilayah nasional dan RW/RT (15 November 2026)
+
+F2-01 sampai F2-06 selesai untuk aplikasi lokal. Pelaksanaan mengikuti delegasi pengguna untuk melanjutkan antar-task tanpa checkpoint tambahan; persetujuan formal Balai/G0 tetap terpisah. Branch yang terbaca dari `.git/HEAD`: `fase/F1-15-observability`; tidak membuat commit, push, PR, merge atau deployment. `.ai/rules` tidak tersedia. Versi dikonfirmasi dengan `composer show --direct`: Laravel 13.40.0, Filament 5.11.1, PHPUnit 12.5.43; PHP CLI 8.5.11. Dokumentasi versi dicari melalui Laravel Boost sebelum implementasi.
+
+### Implementasi dan keterlacakan
+
+| Task | Implementasi dan bukti |
+|---|---|
+| F2-01 | `WilayahImporter` membaca tuple data, tidak menjalankan SQL sumber. Snapshot c2eff0881e3c75b8822f8c84ea9d23affc11aadb dan SHA-256 c4c3396d9380d4edee072af1d9dff83573b574d7cd00a6562cf82e200e954031 cocok dengan F1-01; header sumber menyatakan MIT. Tipe/FK tetap mengikuti migration F1: kode string VARCHAR(20), ascii/ascii_bin, InnoDB. Tidak mengganti metadata resmi yang berbeda antara README/header SQL. |
+| F2-02 | Command `balai:import-wilayah {file} {--dry-run}` memeriksa checksum, pola kode, nama, duplikat, seluruh parent dalam dataset, jumlah empat tingkat dan sampel operasional sebelum upsert berurutan. Transaksi terpin mencakup semua chunk dan audit ringkasan `system:reference-import`; kegagalan audit rollback. Pengulangan tidak menghapus referensi, mengubah kode atau menggandakan baris. |
+| F2-03 | `LocalAreaService` mengotorisasi Admin autentikasi, membaca ulang akun setelah lock, memvalidasi input dan kecamatan operasional, menormalisasi nomor setelah trim, serta memeriksa kunci tanpa nol depan. UNIQUE MySQL existing tetap pengaman akhir. Nomor tampilan dan ID relasi dipertahankan. |
+| F2-04 | Data terpakai tidak dapat dihapus/dipindah induknya, termasuk RT anak, kelompok nonaktif dan penugasan berakhir/batal. Data kosong dapat dipindah dengan target valid. Status RW tidak mengubah RT; scope `Rt::eligible()` dan `validateLocation()` menolak RT/RW nonaktif atau hierarki salah untuk pilihan baru. Tidak mengakhiri/memindah histori otomatis. |
+| F2-05 | Empat Resource nasional hanya daftar baca-saja; Resource RW/RT memiliki pencarian, filter, pagination stabil 25/50/100, tambah/edit halaman penuh dan hapus tunggal data belum terpakai. Tidak ada bulk delete. Select wilayah tidak preload seluruh referensi dan membatasi hasil 50; RT dapat dicari melalui RW/nama/kode Desa. Induk terpakai dibaca-saja dengan keterangan; service tetap memeriksa request dimodifikasi. |
+| F2-06 | `LocalAreaTest`, `LocalAreaPageTest`, `LocalAreaConcurrencyTest`, `WilayahImportTest`, serta regresi constraint/policy/middleware F1 menguji jalur sukses/negatif dan audit. Semua masuk suite penuh final di bawah. |
+
+File utama: `app/WilayahImporter.php`, `app/Console/Commands/ImportWilayah.php`, `app/LocalAreaService.php`, `app/LocalAreaTransaction.php`, scope pada `app/Models/Rt.php`, izin console khusus pada `app/AuditService.php`, Resource/Pages Admin di `Rws`, `Rts`, `Provinsis`, `KabupatenKotas`, `Kecamatans`, `DesaKelurahans`, empat file feature test di atas dan `tests/Fixtures/local_area_worker.php`. Tidak menambah migration atau dependensi. Policy, redaktor, PinnedMySqlConnection dan constraint existing digunakan kembali.
+
+### Pengujian yang benar-benar dijalankan
+
+- Awal `php artisan test --compact tests/Feature/LocalAreaTest.php tests/Feature/WilayahImportTest.php`: **10 failed (14 assertions)** karena API layanan/importer belum tersedia. Sesudah implementasi awal ditemukan fixture Admin belum aktif dan cleanup DB truncation belum diikuti; fixture/cleanup diselaraskan dengan tes existing, tanpa melonggarkan otorisasi produksi.
+- UI awal `php artisan test --compact tests/Feature/LocalAreaPageTest.php`: **3 failed, 1 passed (27 assertions)** sebelum Resource lengkap. Setelah implementasi dan pemetaan error service ke state form `data.*`: **4 passed (65 assertions)**, exit 0, 76.44s.
+- Review teknis read-only menemukan pencarian relationship bertingkat yang tidak didukung Select. Regresi `--filter=test_rw_search_matches_village_and_stale_inactive_parent_is_rejected` mereproduksi **1 failed (6 assertions)**, unknown column `desaKelurahan.nama`; query diperbaiki memakai grouped `whereHas` dan eager load, kemudian lulus dalam suite F2/final. Tes yang sama menolak RW yang dinonaktifkan sesudah form dibuka, tanpa RT/audit parsial.
+- Pengujian audit importer sebelum integrasi audit: `php artisan test --compact tests/Feature/WilayahImportTest.php tests/Feature/LocalAreaConcurrencyTest.php` menghasilkan **1 failed, 5 passed (52 assertions)**; kegagalan membuktikan impor semula tidak rollback saat audit gagal. Sesudah audit terpin ditambahkan, tes lulus. Izin baru dibatasi console tanpa principal login, subject Provinsi dan pasangan tepat `system:reference-import`/`wilayah.imported`; tes negatif principal login ditambahkan dan lulus dalam suite final.
+- Paket F2 `php artisan test --compact tests/Feature/LocalAreaTest.php tests/Feature/WilayahImportTest.php tests/Feature/LocalAreaPageTest.php tests/Feature/LocalAreaConcurrencyTest.php`: **18 passed (196 assertions)**, exit 0, 67.59s, sebelum tiga tes tambahan terakhir (pagination/empat referensi, principal impor dan histori RW). Tes dua proses memakai Admin berbeda, barrier dan `performance_schema.data_lock_waits`: proses kedua benar-benar menunggu parent Desa/RW; tepat satu nomor 001/01 tersimpan dan satu audit, penolakan berupa validasi, bukan deadlock/timeout tak tertangani.
+- Setelah tiga tes tambahan dan formatter: `php artisan test --compact --no-ansi` **709 passed (6567 assertions)**, exit **0**, **648.14s** pada `db_sikad_balai_testing`. Ini suite final, mencakup seluruh tes baru, constraint MySQL dan regresi audit/autentikasi/dua panel existing. Tidak memakai database development untuk fixture tes.
+- `php vendor/bin/pint --dirty --format agent` tertahan ownership Git. Fallback `php vendor/bin/pint` dengan seluruh file/direktori PHP yang diubah secara eksplisit, lalu `tests/Feature/LocalAreaTest.php --format agent`, exit **0**; suite final dijalankan sesudahnya. Git global/ownership tidak diubah.
+- `php artisan route:list --path=admin --except-vendor --no-ansi`: empat referensi nasional hanya index; RW/RT memiliki index/create/edit. `npm.cmd run build`: exit **0**, Vite 7.3.7, 61 modul, manifest/CSS/JS dihasilkan (6.62s).
+
+### Impor aktual development dan pengulangan
+
+Sebelum perubahan DB, Boost schema menunjukkan development `db_sikad_balai` hanya tabel scaffold; query agregat mengonfirmasi **0 akun**. `php artisan migrate --no-interaction --no-ansi` menjalankan 16 migration F1 yang sudah tersedia, semuanya DONE, tanpa migrate:fresh/reset/seed akun. Migration penyesuaian users sendiri menolak jika ada akun existing. Tidak membaca isi session atau identitas pribadi.
+
+Berkas publik diunduh ke temporary directory dari URL SHA tetap yang tercatat pada bukti F1-01; checksum dihitung kembali dan cocok. Perintah aktual PowerShell:
+
+```powershell
+php artisan balai:import-wilayah "$env:TEMP/sikad-wilayah-c2eff088.sql" --dry-run --no-interaction
+php artisan balai:import-wilayah "$env:TEMP/sikad-wilayah-c2eff088.sql" --no-interaction --no-ansi
+php artisan balai:import-wilayah "$env:TEMP/sikad-wilayah-c2eff088.sql" --no-interaction --no-ansi
+```
+
+Dry-run exit **0**. Kedua impor exit **0**, dengan waktu aktual **15 November 2026 13:18:52 WITA** dan **13:21:34 WITA**. Query read-only Laravel Boost terpisah sesudah masing-masing impor membuktikan jumlah tetap **38 provinsi, 514 kabupaten/kota, 7.285 kecamatan, 83.762 desa/kelurahan** (total **91.599**), **14 desa** pada 63.01.05 dan **0 akun**. Audit impor bertambah dari **1 menjadi 2**, dengan aktor sistem yang benar. Sampel Benua Raya `63.01.05.2001` dan Kait-kait Baru `63.01.05.2014` terhubung ke kecamatan `63.01.05`, kabupaten `63.01` dan provinsi `63`. SQL sumber tidak dieksekusi dan tidak dimasukkan repo.
+
+### Review, pending dan batas bukti
+
+Review teknis AI terpisah membaca layanan, importer, transaksi, audit dan UI: temuan pencarian RT ditutup; review lanjutan tidak menemukan defect penting tersisa dan meminta tes principal impor, yang sudah ditambahkan/lulus. Penutupan mengikuti mandat pengguna, bukan klaim review/persetujuan formal Balai. Tidak menjalankan CI baru, browser visual/keyboard/mobile, benchmark hosting atau deployment; pemeriksaan tersebut tetap fase terkait.
+
+**Pending Balai / DG-1:** demo belum dilakukan, keputusan tertulis K-08 dan metrik adopsi belum tersedia; verifikasi referensi resmi sebelum operasional tetap pending. Konfirmasi F0 atas kecamatan/14 desa dan WITA dipertahankan, untuk dikonfirmasi kembali saat demo. G0, F0-09/F0-11 serta keputusan operasional lain tetap terbuka. Tidak memproses identitas nyata atau membuat akun Admin baru. Import CSV RW/RT/data awal K-09 belum tersedia pada F2; jalur itu kelak harus menggunakan aturan service yang sama. Validasi pilihan RW/RT pada modul PLKB/Kader/kelompok dan cakupan T-67 di luar RW/RT tetap diuji pada F3–F5, bukan dinyatakan lulus dari F2.
