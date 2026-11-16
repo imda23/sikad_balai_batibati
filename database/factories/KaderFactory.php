@@ -19,7 +19,7 @@ class KaderFactory extends Factory
             'provinsi_domisili_kode' => fn (array $attributes): string => DesaKelurahan::findOrFail($attributes['desa_kelurahan_domisili_kode'])->kecamatan->kabupatenKota->provinsi_kode,
             'nik' => fake()->unique()->numerify('000000##########'),
             'nama_lengkap' => 'Kader Sintetis '.fake()->word(),
-            'jenis_kelamin' => 'Sintetis',
+            'jenis_kelamin' => 'Perempuan',
             'tempat_lahir' => null,
             'tanggal_lahir' => '2000-01-01',
             'no_telepon' => null,

@@ -23,6 +23,13 @@ class PenugasanKaderWilayah extends Model
 
     /** @param Builder<static> $query */
     #[Scope]
+    protected function active(Builder $query): void
+    {
+        $query->whereNull('tanggal_berakhir')->whereNull('dibatalkan_at');
+    }
+
+    /** @param Builder<static> $query */
+    #[Scope]
     protected function visibleTo(Builder $query, ?User $actor): void
     {
         AccountAuthorization::visibleTo($query, $actor, $this->qualifyColumn('kader_id'));

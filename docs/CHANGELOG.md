@@ -1,5 +1,13 @@
 # CHANGELOG dokumen
 
+## 16 November 2026 - F4-01 sampai F4-10 selesai teknis; DG-2 pending Balai
+
+- Identitas Kader tambah/ubah/detail halaman penuh, domisili nasional bertingkat, koreksi NIK beralasan dengan masker/HMAC dan perlindungan delete histori tersedia. Penugasan PPKBD/Sub PPKBD memiliki riwayat/filter, pergantian/pemindahan H-1 atomik, koreksi periode, pengakhiran dan pembatalan beralasan tanpa menghilangkan histori. Constraint F1/policy/transaksi/audit dipakai kembali; tidak menambah migration atau dependensi.
+- `balai:import-kader` menyediakan identitas/penugasan CSV dengan dry-run default, commit seluruh berkas valid, pengulangan idempoten dan laporan tersanitasi; tidak membuat akun login. Normalisasi NIK sebelum lookup, nomor RW ternormalisasi dan validasi periode sebelum melewati riwayat identik ditutup dengan regresi red-green.
+- [Bukti per-task dan perintah aktual](testing.md#f4---identitas-kader-dan-penugasan-wilayah-16-november-2026): checkpoint suite penuh **758 passed/7399 assertions, 2 skipped**, paket akhir F4 **30 passed/485 assertions**, Chrome lokal terpisah **1 passed/10 assertions**, Pint dan build exit 0. Enam skenario dua Admin memakai dua proses MySQL/barrier dan bukti lock-wait nyata; review teknis akhir tanpa temuan Critical/Important tersisa. Delegasi pengguna sejak F1-10 tetap berlaku; tidak mengarang review manusia atau persetujuan Balai baru.
+- **Pending Balai:** demo DG-2 F3+F4, konfirmasi baseline K-04/K-06 termasuk nilai pilihan jenis kelamin, dan format sumber/peta kolom impor K-09. `Laki-laki/Perempuan` adalah baseline developer yang diuji, bukan daftar resmi yang telah disahkan. Sumber nyata tetap setelah G0; K-08, hosting, UAT dan gerbang lain tetap terbuka.
+- F4-01 sampai F4-10 dicentang berdasarkan bukti teknis; fase F4+DG-2 belum ditutup. Pemeriksaan UI lokal terbatas pada alur Admin desktop/sempit, label dan fokus; locale/tema global existing serta konsolidasi UX tetap diperiksa pada F7-05. Tidak commit/push/merge/deploy atau mengubah perubahan UI awal pengguna.
+
 ## 15 November 2026 - F3-01 sampai F3-07 selesai; keputusan Balai pending
 
 - Pengguna mengonfirmasi cakupan F3-01–F3-07 dan mendelegasikan pengerjaan berurutan hingga selesai tanpa menunggu instruksi antar-task. Implementasi memakai fondasi model/constraint/policy/audit F1: CRUD PLKB halaman penuh, penugasan M:N bertanggal, akhir/batal beralasan, perlindungan nonaktif/delete dan histori yang tetap utuh.

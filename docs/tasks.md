@@ -153,16 +153,18 @@ F0-09 dan F0-11/G0 tetap terbuka sesuai bukti; konfirmasi hosting dilakukan keti
 
 **Rujukan:** FR-02/03; US-02/03/04; K-04, K-06. **Dependensi:** F0–F2. F3/F4 boleh paralel setelah migration bersama stabil; DG-2 menunggu keduanya.
 
-- [ ] **F4-01** — Buat CRUD identitas Kader sesuai **K-06** (field wajib/opsional): NIK 16 digit unik, domisili empat wilayah nasional, RW/RT domisili berupa teks, alamat tambahan opsional.
-- [ ] **F4-02** — Implementasi koreksi NIK dengan alasan, audit before/after (NIK tersamar + HMAC), menjaga ID dan seluruh riwayat.
-- [ ] **F4-03** — Buat form/riwayat penugasan PPKBD per Desa dan Sub PPKBD per RW, dengan target dalam kecamatan operasional.
-- [ ] **F4-04** — Implementasi satu penugasan Wilayah aktif/Kader; satu PPKBD aktif/Desa dan satu Sub PPKBD aktif/RW (service + kolom generated UNIQUE).
-- [ ] **F4-05** — Buat service atomic pergantian, interval inklusif, akhir lama = mulai baru H-1; penolakan tanggal sama dan overlap.
-- [ ] **F4-06** - Koreksi periode/backdating, pengakhiran tugas aktual, dan pembatalan entri keliru khusus Admin dengan dibatalkan_at/alasan wajib; lock induk urutan tetap dan audit aktor/before-after satu transaksi (gagal audit = rollback). Histori "Dibatalkan" dipertahankan, dikecualikan dari aktif/target/overlap. Tanpa delete/restore, pengganti lewat alur biasa. Tes negatif dahulu T-44 sampai T-48; review manusia wajib sebelum implementasi.
-- [ ] **F4-07** — Buat policy, audit dan feature/concurrency tests dengan 2 Admin; history tak hilang pada reassignment.
-- [ ] **F4-08** — Service **pemindahan Kader antar target** (PPKBD↔Sub PPKBD, antar Desa/RW): kunci Kader dan kedua target dalam urutan tetap, H-1, penolakan bila target baru terisi; tes T-34.
-- [ ] **F4-09** — Verifikasi tes tanggal di sekitar tengah malam zona Balai (T-37).
-- [ ] **F4-10** — Command impor identitas Kader dan penugasan Wilayah dari CSV (K-09), termasuk tanggal mulai historis.
+Rencana eksekusi F4 (16 November 2026): gunakan `KaderService` untuk identitas (`save/delete`) dan seluruh mutasi Wilayah (`assign/replace/transfer/correct/end/cancel`), transaksi PDO terpin dan audit existing. Urutan lock: Admin, Kader menurut ID, Desa menurut kode, RW menurut ID, lalu rekaman penugasan; seluruh jalur termasuk impor mengikuti urutan tersebut. Konflik periode inklusif diperiksa untuk Kader ATAU target, kecuali entri batal. Form identitas dan tambah penugasan halaman penuh; histori terpisah dengan filter Kader/status dan aksi beralasan. `KaderImporter`/`balai:import-kader` mengikuti dry-run, atomic commit dan laporan tersanitasi F3. Tes domain negatif dahulu, lalu HTTP/Livewire, raw constraint dan dua worker MySQL (dua Admin, kedua urutan pembatalan/pengganti), batas tengah malam dan impor; akhiri dengan suite regresi, Pint, build dan review teknis. Delegasi pengguna tanpa approval tambahan tetap berlaku sesuai CHANGELOG sejak F1-10; K-04/K-06/DG-2/format sumber nyata tetap pending Balai, bukan persetujuan formal.
+
+- [x] **F4-01** — Buat CRUD identitas Kader sesuai **K-06** (field wajib/opsional): NIK 16 digit unik, domisili empat wilayah nasional, RW/RT domisili berupa teks, alamat tambahan opsional.
+- [x] **F4-02** — Implementasi koreksi NIK dengan alasan, audit before/after (NIK tersamar + HMAC), menjaga ID dan seluruh riwayat.
+- [x] **F4-03** — Buat form/riwayat penugasan PPKBD per Desa dan Sub PPKBD per RW, dengan target dalam kecamatan operasional.
+- [x] **F4-04** — Implementasi satu penugasan Wilayah aktif/Kader; satu PPKBD aktif/Desa dan satu Sub PPKBD aktif/RW (service + kolom generated UNIQUE).
+- [x] **F4-05** — Buat service atomic pergantian, interval inklusif, akhir lama = mulai baru H-1; penolakan tanggal sama dan overlap.
+- [x] **F4-06** - Koreksi periode/backdating, pengakhiran tugas aktual, dan pembatalan entri keliru khusus Admin dengan dibatalkan_at/alasan wajib; lock induk urutan tetap dan audit aktor/before-after satu transaksi (gagal audit = rollback). Histori "Dibatalkan" dipertahankan, dikecualikan dari aktif/target/overlap. Tanpa delete/restore, pengganti lewat alur biasa. Tes negatif dahulu T-44 sampai T-48; review manusia wajib sebelum implementasi.
+- [x] **F4-07** — Buat policy, audit dan feature/concurrency tests dengan 2 Admin; history tak hilang pada reassignment.
+- [x] **F4-08** — Service **pemindahan Kader antar target** (PPKBD↔Sub PPKBD, antar Desa/RW): kunci Kader dan kedua target dalam urutan tetap, H-1, penolakan bila target baru terisi; tes T-34.
+- [x] **F4-09** — Verifikasi tes tanggal di sekitar tengah malam zona Balai (T-37).
+- [x] **F4-10** — Command impor identitas Kader dan penugasan Wilayah dari CSV (K-09), termasuk tanggal mulai historis.
 - [ ] **DG-2** — Setelah F3 dan F4 keduanya selesai: demo ke Balai: PLKB, Kader, penugasan. Validasi K-02, K-04 (termasuk kasus tanggal sama dan koreksi salah-input), K-06; minta contoh format data awal untuk impor.
 
 **Exit criteria:** Identitas dan pergantian Wilayah konsisten, H-1/overlap/konkurensi lulus, hasil DG-2 tercatat.
@@ -266,7 +268,7 @@ ID asal dipertahankan untuk keterlacakan; penempatan di kelompok ini menentukan 
 ## Dependency map dan penundaan eksplisit
 
 Ketentuan tanggal akhir untuk tugas penugasan/keanggotaan terkait: service menolak tanggal akhir melewati hari ini di zona Balai pada pengakhiran, koreksi dan impor; tanggal akhir tidak sebelum mulai dan alasan tetap wajib. Verifikasi dengan T-51, tanpa menandai tugas selesai sebelum bukti tes ada.
-Ketentuan lintas tugas F3-03/F3-06, F4-03/F4-05/F4-06/F4-08/F4-10 dan F5-05/F5-06/F5-08: validasi tanggal mulai maksimal hari ini di zona Balai pada service, termasuk koreksi dan impor (PRD K-04, T-50). Tambahkan tes negatif sebelum implementasi area kritis. Bukti implementasi/pengujian PLKB tercatat pada F3 di testing.md; cakupan F4/F5 tetap terbuka sesuai task masing-masing.
+Ketentuan lintas tugas F3-03/F3-06, F4-03/F4-05/F4-06/F4-08/F4-10 dan F5-05/F5-06/F5-08: validasi tanggal mulai maksimal hari ini di zona Balai pada service, termasuk koreksi dan impor (PRD K-04, T-50). Tambahkan tes negatif sebelum implementasi area kritis. Bukti implementasi/pengujian PLKB dan Kader Wilayah tercatat pada F3/F4 di testing.md; cakupan F5 tetap terbuka sesuai task masing-masing.
 
 `F0 → F1 → F2 → DG-1 → F3/F4 → DG-2 → F5 → DG-3 → F6 Admin → kelompok fitur [K-08] (atau ditunda tertulis) → DG-4 → F7 → F8`. F3 dan F4 boleh dikerjakan paralel **hanya** jika F1/F2 selesai dan migrasi stabil; F5 bergantung pada Kader serta wilayah.
 
@@ -298,7 +300,7 @@ Masalah, keputusan, tindak lanjut:
 | F1 | Berjalan; F1-01 sampai F1-10 dan F1-12 sampai F1-15 selesai; F1-16 terbuka, F1-11 pada kelompok K-08 | [Hasil F1-09](evidence/F1-09-final-review.md); tugas F1 berikutnya dan exit fase belum selesai |
 | F2 + DG-1 | F2-01 sampai F2-06 selesai; DG-1 pending Balai | [Bukti importer, CRUD, MySQL/Livewire dan suite penuh](testing.md#f2---wilayah-nasional-dan-rwrt-15-november-2026); keputusan pada CHANGELOG |
 | F3 | F3-01 sampai F3-07 selesai; keputusan resmi PLKB pending Balai | [Bukti CRUD, penugasan, impor, MySQL/Livewire/browser dan regresi](testing.md#f3---plkb-dan-penugasan-desa-15-november-2026) |
-| F4 + DG-2 | Belum dimulai | — |
+| F4 + DG-2 | F4-01 sampai F4-10 selesai teknis; DG-2 pending Balai | [Bukti domain, HTTP/Livewire, impor, enam kasus dua Admin MySQL dan browser](testing.md#f4---identitas-kader-dan-penugasan-wilayah-16-november-2026); exit fase menunggu DG-2 |
 | F5 + DG-3 | Belum dimulai | — |
 | F6 + DG-4 | Belum dimulai | — |
 | Kelompok fitur [K-08] | Belum dimulai; K-08 terbuka | — |

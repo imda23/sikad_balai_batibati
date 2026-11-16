@@ -16,7 +16,7 @@ class AuditRedactor
         'jenis_kelompok', 'desa_kelurahan_kode', 'rw_id', 'rt_id', 'tanggal_pembentukan', 'nama_ketua',
         'nama_pembina', 'keterangan', 'provinsi_domisili_kode', 'kabupaten_kota_domisili_kode',
         'kecamatan_domisili_kode', 'desa_kelurahan_domisili_kode', 'rw_domisili', 'rt_domisili',
-        'plkb_id', 'tanggal_mulai', 'tanggal_berakhir', 'dibatalkan_at', 'alasan_berakhir', 'alasan_pembatalan'];
+        'plkb_id', 'jenis_penugasan', 'tanggal_mulai', 'tanggal_berakhir', 'dibatalkan_at', 'alasan_berakhir', 'alasan_pembatalan'];
 
     /** @param array<string, mixed>|null $before
      * @param  array<string, mixed>|null  $after
