@@ -195,11 +195,12 @@ Rencana eksekusi F4 (16 November 2026): gunakan `KaderService` untuk identitas (
 
 **Rujukan:** FR-07/08/09; US-10/11/12/13/14/15; K-07, K-08. **Dependensi:** F0–F5.
 
-- [ ] **F6-01** — Buat Register Dallap baca-saja dari keanggotaan Poktan per jenis; bawaan Aktif, filter Aktif/Berakhir/Semua berdasarkan tanggal akhir, reset kembali Aktif. Satu baris per keanggotaan, histori kelompok nonaktif tetap tersedia; tidak ada create/edit/delete/aksi mutasi termasuk via Livewire. Uji T-11 mencakup filter, isolasi jenis dan larangan mutasi.
+- [x] **F6-01** — Buat Register Dallap baca-saja dari keanggotaan Poktan per jenis; bawaan Aktif, filter Aktif/Berakhir/Semua berdasarkan tanggal akhir, reset kembali Aktif. Satu baris per keanggotaan, histori kelompok nonaktif tetap tersedia; tidak ada create/edit/delete/aksi mutasi termasuk via Livewire. Uji T-11 mencakup filter, isolasi jenis dan larangan mutasi.
   Kolom wajib sesuai FR-07: nama Kader, NIK tersamar, nama/kode kelompok, Desa/Kelurahan lokasi kelompok, status keanggotaan, tanggal mulai dan tanggal akhir (NULL tampil `—`). Verifikasi sumber data dan masking melalui T-11.
   Urutan bawaan nama Kader A–Z, lalu ID keanggotaan menaik untuk nama sama; verifikasi urutan dan pagination stabil melalui T-11b.
-- [ ] **F6-02** — Buat dashboard Admin: total Kader, PLKB/kelompok/akun aktif, grafik 5 jenis, PPKBD/Sub, terbaru.
-- [ ] **F6-06** - Uji agregasi dashboard Admin, URL langsung/IDOR/Livewire dan Register read-only; pengujian fitur Kader menyusul pada kelompok [K-08].
+- [x] **F6-02** — Buat dashboard Admin: total Kader, PLKB/kelompok/akun aktif, grafik 5 jenis, PPKBD/Sub, terbaru.
+- [x] **F6-06** - Uji agregasi dashboard Admin, URL langsung/IDOR/Livewire dan Register read-only; pengujian fitur Kader menyusul pada kelompok [K-08].
+  Bukti teknis lokal 17 November 2026: suite MySQL 797 passed/8018 assertions, 4 browser opt-in skipped; tes F6 terbaru 5 passed/83 assertions; browser F6 1 passed/10 assertions, desktop dan mobile Admin diperiksa; Pint lulus. Lihat bagian F6 di [testing.md](testing.md#f6---register-dan-dashboard-admin-17-november-2026). DG-4/K-08 tetap pending Balai, bukan penutupan fase operasional.
 - [ ] **DG-4** — Demo ke Balai: Register, dashboard, akun. Tanyakan kebutuhan **ekspor/cetak**, kanal password sementara, dan format impor data awal.
 
 **Exit criteria Admin F6:** Register read-only dan dashboard Admin benar. Fitur Kader menyusul pada kelompok [K-08]; DG-4 setelah kelompok selesai atau ditunda tertulis, dengan demo akun Kader hanya bila aktif.
@@ -306,7 +307,7 @@ Masalah, keputusan, tindak lanjut:
 | F3 | F3-01 sampai F3-07 selesai; keputusan resmi PLKB pending Balai | [Bukti CRUD, penugasan, impor, MySQL/Livewire/browser dan regresi](testing.md#f3---plkb-dan-penugasan-desa-15-november-2026) |
 | F4 + DG-2 | F4-01 sampai F4-10 selesai teknis; DG-2 pending Balai | [Bukti domain, HTTP/Livewire, impor, enam kasus dua Admin MySQL dan browser](testing.md#f4---identitas-kader-dan-penugasan-wilayah-16-november-2026); exit fase menunggu DG-2 |
 | F5 + DG-3 | F5-01 sampai F5-09 selesai teknis; DG-3 pending Balai | [Bukti domain, lima submenu, impor, 12 kasus konkurensi MySQL, browser dan regresi](testing.md#f5---kelompok-dan-keanggotaan-poktan-17-november-2026) |
-| F6 + DG-4 | Belum dimulai | — |
+| F6 + DG-4 | F6-01/02/06 selesai teknis; K-08 dan DG-4 pending Balai | Suite 797 passed, tes F6 5 passed, browser F6 1 passed; lihat testing.md |
 | Kelompok fitur [K-08] | Belum dimulai; K-08 terbuka | — |
 | F7 | Belum dimulai | — |
 | F8 | Belum dimulai | — |

@@ -1,6 +1,64 @@
 # Design System — Filament 5 Dua Panel
 
-**Status:** pedoman UI awal v0.8; warna dan identitas resmi belum ditetapkan Balai. **Rujukan bisnis:** `PRD.md`.
+**Status:** pedoman UI dengan fondasi visual disepakati pengguna pada 15 November 2026; bukan penetapan branding resmi Balai. **Rujukan bisnis:** [PRD](PRD.md).
+
+## Acuan visual dan penerapan
+
+Gunakan [referensi desain](../design/sikad/project/README.md) dan artboard terkait di `design/sikad/project` sebagai acuan karakter visual dan komposisi. Jika mockup berbeda dengan keputusan visual di dokumen ini, ikuti dokumen ini. Kebutuhan, kewenangan dan cakupan tetap mengikuti PRD; data sintetis dan perilaku simulasi mockup bukan kebutuhan aplikasi.
+
+Ketentuan berikut adalah pedoman penerapan, bukan bukti bahwa tema, font lokal atau seluruh layout sudah diterapkan dan diuji. Jangan membuat dokumen `design.md` paralel yang menduplikasi spesifikasi ini.
+
+## Warna dan permukaan
+
+| Token semantik | Nilai | Penggunaan |
+|---|---|---|
+| Latar utama | `#FFFFFF` | Latar halaman |
+| Primer | `#2369AF` / `rgb(35, 105, 175)` | Tombol utama, tautan, menu aktif dan indikator fokus |
+| Teks utama | `#1E293B` | Judul, label dan isi |
+| Teks pendukung | `#475569` | Bantuan dan metadata |
+| Border | `#E2E8F0` | Pemisah dan batas permukaan; kontrol tetap perlu batas yang jelas |
+| Permukaan pendukung | `#F8FAFC` | Pengelompokan informasi |
+
+Tombol primer menggunakan teks putih. Navy `#0C2740` dari referensi boleh dipakai untuk area identitas login, dengan teks terang yang terbaca. Status berhasil, peringatan dan kesalahan memakai warna semantik Filament disertai label; jangan mengandalkan warna saja. Periksa kontras pada pasangan warna aktual, termasuk hover, disabled, error dan fokus.
+
+## Tipografi
+
+Gunakan `Roboto, Helvetica, Arial, sans-serif`. Sediakan Roboto sebagai aset lokal proyek, sertakan lisensinya, dan jangan bergantung pada Google Fonts atau layanan font eksternal. Fallback tetap berfungsi selama pemuatan font. Gunakan bobot 400 untuk isi, 500 untuk label/tombol, 600 untuk judul bagian dan 700 untuk judul halaman.
+
+| Elemen | Ukuran acuan |
+|---|---|
+| Isi utama dan input | `1rem` (16 px) |
+| Label, navigasi, tabel dan bantuan | `0.875rem` (14 px); boleh `1rem` untuk keterbacaan |
+| Judul bagian | `1.25–1.5rem` (20–24 px) |
+| Judul halaman desktop | `1.75rem` (28 px) |
+| Judul halaman mobile | `1.5rem` (24 px) |
+
+Nilai piksel adalah acuan pada ukuran akar browser 16 px, bukan alasan mengunci preferensi ukuran pengguna. Gunakan `rem`, tinggi baris isi/bantuan 1,5 dan judul 1,2–1,3. Jangan memakai teks penting 10–12 px hanya untuk menyerupai mockup. Ini pilihan desain proyek, bukan klaim standar ukuran font pemerintah.
+
+## Spasi dan komponen
+
+- Gunakan skala jarak 4/8/12/16/24/32/48 px melalui token tema/utilitas terpusat.
+- Jarak label ke input 8 px, antar-field 24 px dan antar-kelompok informasi 24–32 px.
+- Padding panel 24 px desktop dan 16 px mobile. Gunakan border tipis dan radius konsisten 8 px untuk kontrol serta 12 px untuk panel.
+- Tinggi input dan tombol utama minimal 44 px sebagai pilihan kenyamanan proyek; kontrol ikon memiliki area sentuh yang memadai dan nama aksesibel.
+- Label tetap terlihat di atas field; placeholder tidak menggantikan label. Bantuan dan error ditempatkan dekat field, tanpa menampilkan ulang rahasia.
+- Tampilkan loading, hasil berhasil/gagal dan keadaan kosong dengan penjelasan yang sesuai. Pisahkan tindakan berbahaya dari tindakan rutin.
+
+## Layout Admin dan Kader
+
+Admin dioptimalkan untuk bekerja di komputer: sidebar terlihat pada layar lebar, tabel mudah dipindai dan form maksimal dua kolom hanya untuk field pendek yang berkaitan. Urutan konten mengikuti tugas: judul/konteks, pencarian/filter atau isian, hasil/informasi, lalu tindakan yang relevan.
+
+Kader dioptimalkan untuk ponsel: konten satu kolom, navigasi ringkas yang dapat dibuka/tutup dan informasi pribadi tersusun vertikal. Tetap batasi fitur sesuai PRD serta feature flag; desain mobile tidak mengaktifkan panel Kader.
+
+Pada layar sempit, sidebar menjadi menu buka/tutup, form menjadi satu kolom dan kartu tersusun mengikuti ruang. Login mengutamakan form dengan pengantar diringkas. Dialog mengikuti lebar layar dan dapat digulir. Jangan mengecilkan seluruh tampilan desktop atau mengurangi ukuran teks utama untuk memuat konten.
+
+Untuk tabel lebar, prioritaskan kolom identitas utama dan gunakan area gulir horizontal tersendiri dengan konteks/label kolom tetap jelas. Jangan membuat seluruh halaman melebar atau menghilangkan informasi bisnis wajib. Gunakan pola kartu mobile dari referensi jika lebih sesuai untuk daftar pribadi.
+
+## Konsistensi dan pemeriksaan visual
+
+Terapkan token melalui tema Filament/CSS terpusat dan gunakan komponen yang sudah tersedia. Samakan tema login dan kedua panel; hindari override per halaman yang menduplikasi aturan bersama.
+
+Periksa Admin pada desktop dan Kader pada mobile, serta akses Admin pada layar sempit. Periksa teks, batas kontrol, keyboard, fokus, label/error, status bertulisan, loading, keadaan kosong, tabel lebar dan dialog. Uji pembesaran teks/zoom 200% agar isi serta tindakan tetap dapat digunakan. Catat ukuran viewport, perangkat/browser, langkah dan hasil aktual; jangan mengklaim responsif atau aksesibel hanya dari pemeriksaan source. Pemeriksaan ini mendukung checklist MVP di bawah, bukan klaim sertifikasi formal atau kelulusan AC sebelum ada bukti.
 
 ## Teknologi dan prinsip
 

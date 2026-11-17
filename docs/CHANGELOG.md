@@ -1,5 +1,12 @@
 # CHANGELOG dokumen
 
+## 17 November 2026 - F6 Admin: Register dan dashboard selesai teknis
+
+- F6-01/F6-02/F6-06 selesai teknis lokal: lima submenu Register baca-saja dengan filter periode, masking NIK, lokasi kelompok, urutan stabil dan pengecualian pembatalan; dashboard database dengan enam penghitung, grafik lima jenis, tabel pembaca layar dan daftar terbaru. Akses Admin aktif ditegakkan pada resource dan widget Livewire.
+- Verifikasi: suite MySQL 797 passed/8018 assertions, 4 browser opt-in skipped, exit 0; tes F6 final 5 passed/83 assertions; Chrome F6 1 passed/10 assertions pada desktop 1440x1000 dan mobile Admin 390x844. Screenshot diperiksa; keyboard hanya smoke check. Pint --dirty --format agent lulus. Review independen tidak menemukan cacat kode; cakupan penghitung bukan nol diperkuat. Bukti dan batas di testing.md bagian F6.
+- Pending Balai: DG-1/DG-2/DG-3, K-08 dan demo DG-4, kebutuhan ekspor/cetak, kanal password sementara dan format impor awal. Fitur Kader tetap kelompok K-08; tidak ditandai selesai atau ditunda tanpa keputusan tertulis.
+- Tidak ada perubahan skema/dependensi, deployment, impor nyata atau penutupan G0. Perubahan login/tema yang sudah ada di workspace dipertahankan. Hasil lokal bukan benchmark staging atau sertifikasi aksesibilitas.
+
 ## 17 November 2026 - F5-01 sampai F5-09 selesai teknis; DG-3 pending Balai
 
 - Lima jenis kelompok memakai tabel/model/constraint/policy F1 dan schema/table bersama, dengan jenis dikunci dari kelas submenu. Form tambah/ubah halaman penuh, hierarki/status wilayah, peringatan nama serupa, kode SIGA manual unik dan koreksi beralasan tersedia. Nonaktif/delete menjaga keanggotaan dan histori.

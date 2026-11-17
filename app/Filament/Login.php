@@ -6,6 +6,7 @@ use App\LoginThrottle;
 use App\PasswordSession;
 use App\SessionOnlyGuard;
 use App\Username;
+use Filament\Actions\Action;
 use Filament\Auth\Http\Responses\Contracts\LoginResponse;
 use Filament\Auth\Pages\Login as BaseLogin;
 use Filament\Facades\Filament;
@@ -21,6 +22,18 @@ use Throwable;
 class Login extends BaseLogin
 {
     private bool $insideLoginThrottle = false;
+
+    public function getLayout(): string
+    {
+        return 'filament.admin.login-layout';
+    }
+
+    protected function getAuthenticateFormAction(): Action
+    {
+        $action = parent::getAuthenticateFormAction();
+
+        return $action->label('Masuk');
+    }
 
     #[Unexposed]
     public function form(Schema $schema): Schema

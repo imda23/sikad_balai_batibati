@@ -5,13 +5,13 @@ namespace App\Providers\Filament;
 use App\Filament\Login;
 use App\Http\Middleware\EnsureActiveSession;
 use App\Http\Middleware\EnsureCurrentPasswordSession;
+use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
-use Filament\Support\Colors\Color;
 use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -35,11 +35,13 @@ class KaderPanelProvider extends PanelProvider
     {
         return $panel
             ->id('kader')
+            ->brandName('SIKAD')
+            ->font('Roboto', url: asset('css/fonts.css'), provider: LocalFontProvider::class)
             ->path('kader')
             ->authGuard('web')
             ->login(Login::class)
             ->colors([
-                'primary' => Color::Amber,
+                'primary' => '#2369AF',
             ])
             ->discoverPages(in: app_path('Filament/Kader/Pages'), for: 'App\Filament\Kader\Pages')
             ->pages([

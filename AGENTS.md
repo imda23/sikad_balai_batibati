@@ -143,6 +143,15 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 
 # Instruksi AI Coding Agent (v0.8)
 
+## Aturan desain antarmuka
+
+- Sebelum mengubah UI, baca `docs/design_system.md` dan artboard terkait di `design/sikad/project`. Dokumen design system menjadi sumber spesifikasi visual; kebutuhan dan kewenangan tetap mengikuti PRD.
+- Ikuti token warna, tipografi, spacing dan pola responsif yang ditetapkan; detailnya tidak diduplikasi di berkas ini.
+- Gunakan tema Filament/CSS terpusat dan komponen yang sudah tersedia. Roboto harus dimuat dari aset lokal beserta lisensinya, tanpa ketergantungan layanan font eksternal.
+- Jangan menyalin teks kecil yang sulit dibaca, data sintetis atau perilaku simulasi mockup sebagai kebutuhan aplikasi.
+- Optimalkan Admin untuk komputer dan Kader untuk ponsel tanpa mengubah kewenangan atau mengaktifkan feature flag dari keputusan visual.
+- Verifikasi tampilan desktop untuk Admin dan mobile untuk Kader, termasuk keyboard, fokus dan feedback. Jangan mengklaim responsif atau aksesibel tanpa pemeriksaan dan bukti; checklist MVP tidak berarti sertifikasi formal.
+
 ## Hierarki sumber kebenaran
 1. `docs/PRD.md` menentukan kebutuhan, role, cakupan MVP, keputusan K-01..K-11 dan batas verifikasi lapangan.
 2. `docs/schema_database.md` menentukan skema/relasi data; cocokkan dengan PRD sebelum migration.
