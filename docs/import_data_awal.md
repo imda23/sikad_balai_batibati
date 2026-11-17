@@ -64,6 +64,23 @@ Identitas dicocokkan melalui NIK yang ditrim, tetap teks 16 digit. Domisili bole
 
 Penugasan menggunakan `PPKBD` dengan `desa_kode` dan `rw_nomor` kosong, atau `SUB_PPKBD` dengan `desa_kode` induk RW dan `rw_nomor` wajib. RW harus sudah tersedia dan aktif; `1`, `01`, `001` menunjuk nomor RW sama. Penyimpanan Sub PPKBD hanya memakai FK RW, bukan menggandakan FK Desa. Target wajib dalam kecamatan operasional. Cocokkan ulang melalui Kader/jenis/target/tanggal mulai; perubahan periode/alasan pada riwayat sah yang sama ditolak agar ditangani melalui koreksi administratif. Entri batal tetap tersimpan dan tidak menghalangi pengganti melalui alur normal. Tanggal masa depan atau overlap Kader/target ditolak. Alasan backdating dicatat sebagai `impor data awal`; tanggal akhir historis tetap membutuhkan `alasan_berakhir`.
 
+## Command kelompok dan keanggotaan Poktan (F5)
+
+Gunakan header persis dan urutan kolom template di atas. Impor kelompok lebih dahulu, kemudian keanggotaan:
+
+```powershell
+php artisan balai:import-poktan kelompok "lokasi/kelompok.csv" --no-interaction
+php artisan balai:import-poktan keanggotaan "lokasi/keanggotaan_poktan.csv" --no-interaction
+```
+
+Default dry-run memvalidasi seluruh berkas dan rollback data beserta audit. Tambahkan `--commit` untuk menyimpan seluruh berkas valid. Laporan invalid hanya memuat nomor baris dan nama field; satu baris invalid membatalkan seluruh berkas. Aktor audit `system:import`, alasan `impor data awal`; command tidak membuat akun.
+
+Kelompok dicocokkan melalui kode SIGA yang ditrim, tetap teks maksimal 100 karakter dengan nol depan dipertahankan. Kode baru dianggap kelompok baru; koreksi kode existing dilakukan melalui UI Admin beralasan. Jenis existing tidak dapat diubah. `desa_kode` dipetakan ke Desa operasional; `nomor_rw`/`nomor_rt` opsional dipetakan ke FK pada induk yang sesuai, sehingga `1`, `01`, `001` menunjuk nomor sama. RT terisi mensyaratkan RW. Pilihan operasional baru memerlukan RW/RT aktif; lokasi lama tetap dapat dipertahankan untuk koreksi identitas kelompok.
+
+Keanggotaan dipetakan melalui `nik_kader` dan `kode_kelompok`, lalu dicocokkan dengan tanggal mulai. Impor identik tidak menggandakan data/audit. Riwayat sah dengan periode/alasan berbeda ditolak untuk koreksi administratif; entri batal tidak ditimpa dan pengganti melalui alur biasa. Kelompok tujuan harus aktif dalam kecamatan operasional. Tanggal mulai/akhir maksimal hari ini WITA; periode inklusif tidak boleh bertumpuk bagi Kader sama, termasuk lintas jenis kelompok. Penugasan Wilayah terpisah tetap dapat aktif bersamaan.
+
+Format sumber operasional, kesesuaian kode SIGA resmi, dan baseline K-03/K-04 tetap pending Balai pada DG-3. Berkas sintetis bukan bukti sumber resmi; data nyata tetap menunggu G0.
+
 ## Prosedur
 1. Minta data sumber dari Balai (setelah G0) dan petakan ke template; Balai menandatangani kesesuaian peta kolom.
 2. Jalankan dry-run per berkas; tinjau laporan: jumlah baris valid/invalid/duplikat, alasan penolakan.

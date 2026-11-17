@@ -4,6 +4,8 @@ namespace App;
 
 use App\Models\AuditLog;
 use App\Models\Kader;
+use App\Models\KeanggotaanPoktan;
+use App\Models\KelompokKegiatan;
 use App\Models\PenugasanKaderWilayah;
 use App\Models\PenugasanPlkb;
 use App\Models\Plkb;
@@ -44,6 +46,7 @@ class AuditService
                 ($subject instanceof User && $subject->role === 'admin' && in_array([$systemActor, $action], [['system:bootstrap', 'admin.initial_provisioned'], ['system:recovery', 'account.emergency_recovered']], true))
                 || ($subject instanceof Provinsi && $systemActor === 'system:reference-import' && $action === 'wilayah.imported')
                 || ($systemActor === 'system:import' && (($subject instanceof Plkb && in_array($action, ['plkb.created', 'plkb.updated'], true)) || ($subject instanceof PenugasanPlkb && $action === 'plkb.assignment_created')))
+                || ($systemActor === 'system:import' && (($subject instanceof KelompokKegiatan && in_array($action, ['poktan.group_created', 'poktan.group_updated'], true)) || ($subject instanceof KeanggotaanPoktan && $action === 'poktan.membership_created')))
                 || ($systemActor === 'system:import' && (($subject instanceof Kader && in_array($action, ['kader.created', 'kader.updated'], true)) || ($subject instanceof PenugasanKaderWilayah && $action === 'kader.assignment_created')))
             )) {
                 throw new AuditFailure;
@@ -55,9 +58,13 @@ class AuditService
                 $identity = Plkb::on($connection->getName())->lockForUpdate()->findOrFail($subject->plkb_id);
                 $context = array_replace($identity->only(['nik', 'no_hp', 'alamat']), $context);
             }
-            if ($subject instanceof PenugasanKaderWilayah) {
+            if ($subject instanceof PenugasanKaderWilayah || $subject instanceof KeanggotaanPoktan) {
                 $identity = Kader::on($connection->getName())->lockForUpdate()->findOrFail($subject->kader_id);
                 $context = array_replace($identity->only(['nik', 'no_telepon', 'alamat_lengkap_tambahan']), $context);
+            }
+            if ($subject instanceof KeanggotaanPoktan) {
+                $group = KelompokKegiatan::on($connection->getName())->lockForUpdate()->findOrFail($subject->kelompok_kegiatan_id);
+                $context = array_replace($group->only(['no_hp_ketua', 'alamat_sekretariat']), $context);
             }
             $audit->fill([
                 'user_id' => $current?->getKey(), 'actor_username_snapshot' => $current?->username ?? $systemActor,

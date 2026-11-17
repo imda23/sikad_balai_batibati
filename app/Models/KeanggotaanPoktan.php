@@ -28,6 +28,13 @@ class KeanggotaanPoktan extends Model
         AccountAuthorization::visibleTo($query, $actor, $this->qualifyColumn('kader_id'));
     }
 
+    /** @param Builder<static> $query */
+    #[Scope]
+    protected function active(Builder $query): void
+    {
+        $query->whereNull('tanggal_berakhir')->whereNull('dibatalkan_at');
+    }
+
     /** @return array<string, string> */
     protected function casts(): array
     {

@@ -1,5 +1,14 @@
 # CHANGELOG dokumen
 
+## 17 November 2026 - F5-01 sampai F5-09 selesai teknis; DG-3 pending Balai
+
+- Lima jenis kelompok memakai tabel/model/constraint/policy F1 dan schema/table bersama, dengan jenis dikunci dari kelas submenu. Form tambah/ubah halaman penuh, hierarki/status wilayah, peringatan nama serupa, kode SIGA manual unik dan koreksi beralasan tersedia. Nonaktif/delete menjaga keanggotaan dan histori.
+- Keanggotaan maksimal satu Poktan aktif per Kader, dapat bersamaan dengan tugas Wilayah. Transfer H-1, pengakhiran, koreksi periode dan pembatalan Admin beralasan memakai lock Kader lalu kelompok berurutan ID serta audit atomik. Entri batal mempertahankan relasi/tanggal, tanpa delete/restore; scope aktif/konflik mengecualikannya.
+- `balai:import-poktan` memuat kelompok/keanggotaan melalui service yang sama, default dry-run, commit seluruh berkas valid, idempoten dan laporan tanpa nilai pribadi. Pemetaan nomor RW/RT dan cara pakai dicatat pada `import_data_awal.md`; tidak membuat akun atau memproses sumber nyata.
+- Review dan tes negatif menutup pembukaan kembali anggota pada kelompok nonaktif, pemilihan RT baru di bawah RW nonaktif, serta snapshot lama MySQL saat transfer/koreksi/impor menunggu lock. Validasi kritis dan konteks audit memakai current read. Dua regresi konkurensi dibuktikan gagal sebelum perbaikan; suite final mencakup 12 urutan dua proses MySQL dengan barrier dan bukti lock-wait.
+- Suite penuh final **792 passed / 7928 assertions, 3 skipped**, exit 0; Chrome F5 terpisah **1 passed / 10 assertions**; sesudah tambahan assertion peringatan nama sama/kode berbeda **1 passed / 55 assertions**, tanpa perubahan kode produk setelah suite penuh. Build aset dan formatter eksplisit lulus; `--dirty` tertahan ownership Git. [Bukti aktual dan batas](testing.md#f5---kelompok-dan-keanggotaan-poktan-17-november-2026).
+- **Pending Balai / DG-3:** demo, pengesahan K-03/K-04, format kode SIGA resmi, daftar pilihan PLKB dan kesesuaian sumber/peta kolom K-09. G0, DG-1/DG-2/K-08, hosting dan keputusan operasional tetap terbuka. Register/agregat dashboard tetap F6; tidak ada migration/dependensi baru, CI baru, commit/push/merge atau deployment.
+
 ## 16 November 2026 - F4-01 sampai F4-10 selesai teknis; DG-2 pending Balai
 
 - Identitas Kader tambah/ubah/detail halaman penuh, domisili nasional bertingkat, koreksi NIK beralasan dengan masker/HMAC dan perlindungan delete histori tersedia. Penugasan PPKBD/Sub PPKBD memiliki riwayat/filter, pergantian/pemindahan H-1 atomik, koreksi periode, pengakhiran dan pembatalan beralasan tanpa menghilangkan histori. Constraint F1/policy/transaksi/audit dipakai kembali; tidak menambah migration atau dependensi.

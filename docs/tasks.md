@@ -1,6 +1,6 @@
 # Implementation Tasks — Sistem Informasi Balai Penyuluhan KB
 
-**Versi:** 0.8 | **Tanggal baseline:** 27 Oktober 2026 | **Status terkini 15 November 2026:** F1-01 sampai F1-10 dan F1-12 sampai F1-15 selesai berdasarkan bukti pada masing-masing task; F1-11 mengikuti kelompok K-08 dan F1-16 masih terbuka; F2-01 sampai F2-06 dan F3-01 sampai F3-07 selesai dengan bukti pada testing.md; DG-1 dan keputusan PLKB pending Balai. F0-09 hosting, F0-11 bukti permintaan kelembagaan dan task berikutnya tetap terbuka. Prototipe hanya memakai data sintetis; G0 belum ditutup.
+**Versi:** 0.8 | **Tanggal baseline:** 27 Oktober 2026 | **Status terkini 17 November 2026:** F1-01 sampai F1-10 dan F1-12 sampai F1-15 selesai berdasarkan bukti pada masing-masing task; F1-11 mengikuti kelompok K-08 dan F1-16 masih terbuka; F2-01 sampai F2-06, F3-01 sampai F3-07, F4-01 sampai F4-10 dan F5-01 sampai F5-09 selesai teknis dengan bukti pada testing.md; DG-1/DG-2/DG-3 dan keputusan PLKB pending Balai. F0-09 hosting, F0-11 bukti permintaan kelembagaan dan task berikutnya tetap terbuka. Prototipe hanya memakai data sintetis; G0 belum ditutup.
 **Basis:** `PRD.md` §15–§16, `architecture.md`, `schema_database.md`, `security.md`, `testing.md`; stack Laravel 13 + Filament 5 dua panel + MySQL + Laragon Windows.
 
 ## Prioritas pengerjaan website - 15 November 2026
@@ -173,17 +173,21 @@ Rencana eksekusi F4 (16 November 2026): gunakan `KaderService` untuk identitas (
 
 **Rujukan:** FR-04/06; US-05/08/09; K-03. **Dependensi:** F0–F4.
 
-- [ ] **F5-01** — Buat satu model/tabel kelompok untuk BKB/BKR/BKL/UPPKA/PIK-R; kode SIGA manual unik `VARCHAR(100)` dengan leading zeros aman.
-- [ ] **F5-02** — Bangun lima daftar/submenu Filter jenis, create/edit halaman penuh, dan kunci jenis di server-side tanpa parameter bisa dipalsukan.
-- [ ] **F5-03** — Validasi nama/jenis/desa/tanggal/status wajib, RW/RT opsional hierarkis, RT wajib terkait RW; peringatan nama+jenis+desa mirip.
+- [x] **F5-01** — Buat satu model/tabel kelompok untuk BKB/BKR/BKL/UPPKA/PIK-R; kode SIGA manual unik `VARCHAR(100)` dengan leading zeros aman.
+- [x] **F5-02** — Bangun lima daftar/submenu Filter jenis, create/edit halaman penuh, dan kunci jenis di server-side tanpa parameter bisa dipalsukan.
+- [x] **F5-03** — Validasi nama/jenis/desa/tanggal/status wajib, RW/RT opsional hierarkis, RT wajib terkait RW; peringatan nama+jenis+desa mirip.
   Gunakan juga composite FK/CHECK hasil F1-03; validasi backend tetap wajib untuk hierarki/status/kecamatan dan pesan jelas. Uji request dimodifikasi serta raw INSERT/UPDATE MySQL melalui T-62.
-- [ ] **F5-04** — Implementasi koreksi kode SIGA beralasan + audit, nonaktif kelompok hanya setelah keanggotaan aktif diakhiri; histori restrict delete.
-- [ ] **F5-05** — Buat keanggotaan Kader–Poktan dengan max satu Poktan aktif/Kader dan periode bertanggal tanpa overlap.
-- [ ] **F5-06** — Buat service transfer atomik dan riwayat; Kader dapat bersamaan memegang satu tugas wilayah dan satu anggota Poktan.
-- [ ] **F5-09** — Pembatalan keanggotaan Poktan keliru khusus Admin sesuai FR-04: alasan wajib, kolom pembatalan, generated UNIQUE akhir NULL dan batal NULL; lock Kader lalu kelompok (kelompok menurut ID untuk transfer), audit atomik. Pertahankan histori berlabel Dibatalkan tanpa delete/restore/edit relasi; pengganti lewat alur biasa. Entri batal tidak masuk konflik/agregat aktif/Register. Tulis tes negatif T-52 dahulu, buktikan gagal tanpa implementasi, lalu implementasi setelah review manusia; uji constraint dan konkurensi MySQL nyata.
-- [ ] **F5-07** — Uji duplicate code, ID spoofing jenis, hierarchy, nonaktif, transaction rollback, race condition, policy dan audit.
-- [ ] **F5-08** — Command impor kelompok kegiatan dan keanggotaan Poktan dari CSV (K-09).
+- [x] **F5-04** — Implementasi koreksi kode SIGA beralasan + audit, nonaktif kelompok hanya setelah keanggotaan aktif diakhiri; histori restrict delete.
+- [x] **F5-05** — Buat keanggotaan Kader–Poktan dengan max satu Poktan aktif/Kader dan periode bertanggal tanpa overlap.
+- [x] **F5-06** — Buat service transfer atomik dan riwayat; Kader dapat bersamaan memegang satu tugas wilayah dan satu anggota Poktan.
+- [x] **F5-09** — Pembatalan keanggotaan Poktan keliru khusus Admin sesuai FR-04: alasan wajib, kolom pembatalan, generated UNIQUE akhir NULL dan batal NULL; lock Kader lalu kelompok (kelompok menurut ID untuk transfer), audit atomik. Pertahankan histori berlabel Dibatalkan tanpa delete/restore/edit relasi; pengganti lewat alur biasa. Entri batal tidak masuk konflik/agregat aktif/Register. Tulis tes negatif T-52 dahulu, buktikan gagal tanpa implementasi, lalu implementasi setelah review manusia; uji constraint dan konkurensi MySQL nyata.
+- [x] **F5-07** — Uji duplicate code, ID spoofing jenis, hierarchy, nonaktif, transaction rollback, race condition, policy dan audit.
+- [x] **F5-08** — Command impor kelompok kegiatan dan keanggotaan Poktan dari CSV (K-09).
 - [ ] **DG-3** — Demo ke Balai: kelompok lima jenis dan keanggotaan. Validasi K-03, format kode SIGA, daftar pilihan PLKB.
+
+**Pelaksanaan 17 November 2026:** F5-01 sampai F5-09 selesai teknis mengikuti delegasi pengguna, dengan model/tabel/constraint/policy F1 digunakan kembali. Lima submenu berbagi schema/table dan jenis dikunci server; kelompok, periode, transfer H-1, koreksi, pembatalan, audit atomik dan importer CSV tersedia. Suite penuh final **792 passed / 7928 assertions, 3 skipped**, exit 0; browser Chrome F5 terpisah **1 passed / 10 assertions**; tambahan assertion nama sama dengan kode berbeda **1 passed / 55 assertions**. Build aset dan formatter eksplisit lulus; `--dirty` tertahan ownership Git. [Bukti per-task, tes negatif, penutupan temuan review, 12 urutan dua proses MySQL dan batas pemeriksaan](testing.md#f5---kelompok-dan-keanggotaan-poktan-17-november-2026).
+
+**DG-3 pending Balai:** demo belum dilaksanakan; konfirmasi K-03/K-04, format kode SIGA resmi, daftar pilihan PLKB dan kesesuaian sumber/peta kolom impor K-09 belum tersedia. Mandat pengerjaan tidak menjadi persetujuan formal Balai atau G0. Exit fase F5+DG-3 belum terpenuhi sampai keputusan/demo dicatat. Register dan agregat dashboard tetap F6.
 
 **Exit criteria:** Lima jenis kelompok dan keanggotaan Poktan valid, audit/histori/konkurensi lulus, hasil DG-3 tercatat.
 
@@ -268,7 +272,7 @@ ID asal dipertahankan untuk keterlacakan; penempatan di kelompok ini menentukan 
 ## Dependency map dan penundaan eksplisit
 
 Ketentuan tanggal akhir untuk tugas penugasan/keanggotaan terkait: service menolak tanggal akhir melewati hari ini di zona Balai pada pengakhiran, koreksi dan impor; tanggal akhir tidak sebelum mulai dan alasan tetap wajib. Verifikasi dengan T-51, tanpa menandai tugas selesai sebelum bukti tes ada.
-Ketentuan lintas tugas F3-03/F3-06, F4-03/F4-05/F4-06/F4-08/F4-10 dan F5-05/F5-06/F5-08: validasi tanggal mulai maksimal hari ini di zona Balai pada service, termasuk koreksi dan impor (PRD K-04, T-50). Tambahkan tes negatif sebelum implementasi area kritis. Bukti implementasi/pengujian PLKB dan Kader Wilayah tercatat pada F3/F4 di testing.md; cakupan F5 tetap terbuka sesuai task masing-masing.
+Ketentuan lintas tugas F3-03/F3-06, F4-03/F4-05/F4-06/F4-08/F4-10 dan F5-05/F5-06/F5-08: validasi tanggal mulai maksimal hari ini di zona Balai pada service, termasuk koreksi dan impor (PRD K-04, T-50). Tambahkan tes negatif sebelum implementasi area kritis. Bukti implementasi/pengujian PLKB dan Kader Wilayah tercatat pada F3/F4 di testing.md; bukti implementasi/pengujian F5 tercatat pada testing.md; pengesahan baseline/DG-3 tetap pending Balai.
 
 `F0 → F1 → F2 → DG-1 → F3/F4 → DG-2 → F5 → DG-3 → F6 Admin → kelompok fitur [K-08] (atau ditunda tertulis) → DG-4 → F7 → F8`. F3 dan F4 boleh dikerjakan paralel **hanya** jika F1/F2 selesai dan migrasi stabil; F5 bergantung pada Kader serta wilayah.
 
@@ -301,7 +305,7 @@ Masalah, keputusan, tindak lanjut:
 | F2 + DG-1 | F2-01 sampai F2-06 selesai; DG-1 pending Balai | [Bukti importer, CRUD, MySQL/Livewire dan suite penuh](testing.md#f2---wilayah-nasional-dan-rwrt-15-november-2026); keputusan pada CHANGELOG |
 | F3 | F3-01 sampai F3-07 selesai; keputusan resmi PLKB pending Balai | [Bukti CRUD, penugasan, impor, MySQL/Livewire/browser dan regresi](testing.md#f3---plkb-dan-penugasan-desa-15-november-2026) |
 | F4 + DG-2 | F4-01 sampai F4-10 selesai teknis; DG-2 pending Balai | [Bukti domain, HTTP/Livewire, impor, enam kasus dua Admin MySQL dan browser](testing.md#f4---identitas-kader-dan-penugasan-wilayah-16-november-2026); exit fase menunggu DG-2 |
-| F5 + DG-3 | Belum dimulai | — |
+| F5 + DG-3 | F5-01 sampai F5-09 selesai teknis; DG-3 pending Balai | [Bukti domain, lima submenu, impor, 12 kasus konkurensi MySQL, browser dan regresi](testing.md#f5---kelompok-dan-keanggotaan-poktan-17-november-2026) |
 | F6 + DG-4 | Belum dimulai | — |
 | Kelompok fitur [K-08] | Belum dimulai; K-08 terbuka | — |
 | F7 | Belum dimulai | — |
