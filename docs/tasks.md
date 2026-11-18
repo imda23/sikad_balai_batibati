@@ -112,6 +112,11 @@ F0-09 dan F0-11/G0 tetap terbuka sesuai bukti; konfirmasi hosting dilakukan keti
 - [x] **F1-15** — Konfigurasi log dan pelacak error dengan penyaringan PII/secret; pemantauan uptime sederhana disiapkan untuk staging/produksi.
   Selesai 15 November 2026: stack log harian dan feed JSON error untuk collector terpusat tanpa SDK tambahan; handler exception hanya melaporkan jenis/file/baris tanpa pesan mentah, request atau context form. Endpoint `/up` teruji sehat/gagal tanpa kebocoran detail; [runbook target](deployment_guide.md#f1-15-log-pelacakan-error-dan-uptime) memuat konfigurasi, collector/alert dan monitor HTTPS. Setelah formatter, suite MySQL penuh **688 passed (6297 assertions)**, exit 0, 398.84s; false positive tes telepon pendek ditutup dengan reproduksi deterministik dan assertion pada payload audit. Review teknis terpisah tanpa temuan. [Bukti dan batas](testing.md#f1-15---log-pelacakan-error-dan-uptime-15-november-2026). Collector/monitor eksternal dan penerimaan alert belum diaktifkan karena hosting belum tersedia; verifikasi operasional tetap F7/F8, bukan klaim produksi siap.
 - [ ] **F1-16** `[P1]` — Verifikasi dukungan autentikasi dua faktor Filament 5 untuk Admin; aktifkan bila memungkinkan dan catat keputusan.
+  **Keputusan teknis 18 November 2026:** dukungan terverifikasi pada Filament **5.11.1**. Untuk Admin, pilih TOTP dari aplikasi autentikator, kode pemulihan sekali pakai, dan pendaftaran wajib sebelum akses fitur. Filament menyediakan provider TOTP, kode pemulihan, dan opsi pendaftaran wajib. [Dokumentasi MFA Filament 5](https://filamentphp.com/docs/5.x/users/multi-factor-authentication).
+
+  **Aktivasi ditunda; task tetap terbuka.** Login bawaan Filament memvalidasi ulang password saat kode TOTP dikirim. Login SIKAD menolak field tambahan dan menghapus password pada akhir request agar tidak masuk snapshot Livewire. Mengaktifkan provider saja akan memutus login Admin yang sudah mendaftarkan TOTP. Pemulihan offline F1-12 saat ini hanya mereset password dan sesi. Jika perangkat dan kode cadangan hilang bersamaan, Admin masih terkunci oleh faktor lama.
+
+  Sebelum aktivasi, integrasikan tantangan Admin dengan input ulang password tanpa menyimpannya di snapshot, pertahankan K-01 dan forced change, serta pastikan kewajiban pendaftaran berlaku pada akses fitur HTTP dan Livewire. Gunakan penyimpanan terenkripsi untuk rahasia TOTP dan lindungi data faktor dari serialisasi dan log. Ajukan rancangan pemulihan faktor untuk review manusia sesuai FR-08, termasuk transaksi dengan audit dan revokasi sesi. Verifikasi dengan akun sintetis bahwa kode salah atau terpakai ditolak, Admin dapat pulih setelah kehilangan faktor, dan alur Kader tetap lulus. Verifikasi ini baru mencakup API paket dan pembacaan integrasi yang ada.
 
 **Exit criteria:** Migration dan keamanan bersama dua panel lulus dengan fixture sintetis dan flag aktif/mati; Audit Log dasar terlihat. F1-11 bukan prasyarat exit F1 karena dipindahkan ke kelompok fitur [K-08].
 
@@ -211,15 +216,19 @@ Fondasi dua panel menggunakan data sintetis: F0 membuktikan kerangka /admin dan 
 
 ID asal dipertahankan untuk keterlacakan; penempatan di kelompok ini menentukan urutan eksekusi.
 
-- [ ] **F1-11** `[K-08]` — Layanan pembuatan/reset akun Kader dengan password sementara acak satu kali tampil dan wajib diganti; akun hanya untuk Kader existing tanpa akun.
-- [ ] **F6-03** `[K-08]` — Buat dashboard Kader: hanya data miliknya, status akun dan penugasan aktif; tidak ada statistik umum.
-- [ ] **F6-04** `[K-08]` — Buat halaman Profil Saya (baca-saja; ubah password sendiri) dan Riwayat Penugasan Saya scoped dari user autentikasi, bukan ID request. Tolak perubahan identitas/kontak (K-07, T-40).
+- [x] **F1-11** `[K-08]` — Layanan pembuatan/reset akun Kader dengan password sementara acak satu kali tampil dan wajib diganti; akun hanya untuk Kader existing tanpa akun.
+- [x] **F6-03** `[K-08]` — Buat dashboard Kader: hanya data miliknya, status akun dan penugasan aktif; tidak ada statistik umum.
+- [x] **F6-04** `[K-08]` — Buat halaman Profil Saya (baca-saja; ubah password sendiri) dan Riwayat Penugasan Saya scoped dari user autentikasi, bukan ID request. Tolak perubahan identitas/kontak (K-07, T-40).
   NIK profil/dashboard/riwayat Kader tetap tersamar, termasuk payload/state Livewire dan properti tersembunyi; tidak ada aksi membuka NIK lengkap (K-07, T-58). Detail/edit Admin berwenang dan input baru pada form tambah mengikuti aturan Admin; daftar/Register/audit tetap tersamar.
-- [ ] **F6-05** `[K-08]` — Selesaikan Admin CRUD/manajemen akun Kader: ubah username beralasan, reset password aman, nonaktif akun independen dari penugasan.
+- [x] **F6-05** `[K-08]` — Selesaikan Admin CRUD/manajemen akun Kader: ubah username beralasan, reset password aman, nonaktif akun independen dari penugasan.
 
-- [ ] **K08-01** - Uji akun, dashboard, profil, riwayat, IDOR HTTP/Livewire, Kader tanpa tugas, flag aktif/mati; atau catat penundaan tertulis untuk tugas terkait. Penolakan flag mati tetap wajib diuji.
+- [x] **K08-01** - Uji akun, dashboard, profil, riwayat, IDOR HTTP/Livewire, Kader tanpa tugas, flag aktif/mati; atau catat penundaan tertulis untuk tugas terkait. Penolakan flag mati tetap wajib diuji.
 
-**Exit criteria:** fitur Kader lulus bila aktif atau ditunda tertulis oleh Balai; semua masih belum dijalankan.
+**Bukti teknis:** implementasi F1-11/F6-03/F6-04/F6-05 tersedia pada flag aktif. Regresi terkait 116 lulus dan 955 assertion. Smoke test Chrome Admin desktop dan Kader mobile lulus terpisah dengan 7 assertion. Lihat [bukti K-08](testing.md#k-08--panel-pribadi-dan-akun-kader-18-november-2026).
+
+**Pending Balai:** keputusan tertulis cakupan K-08 (DG-1) dan demo DG-4, termasuk kanal aman penyerahan password sementara, kebutuhan ekspor/cetak, dan format impor data awal. Flag tetap mati secara default. F7 mengikuti exit criteria kelompok ini.
+
+**Exit criteria:** fitur Kader lulus bila aktif atau ditunda tertulis oleh Balai.
 
 ## F7 — Audit menyeluruh, hardening dan benchmark
 
@@ -308,7 +317,7 @@ Masalah, keputusan, tindak lanjut:
 | F4 + DG-2 | F4-01 sampai F4-10 selesai teknis; DG-2 pending Balai | [Bukti domain, HTTP/Livewire, impor, enam kasus dua Admin MySQL dan browser](testing.md#f4---identitas-kader-dan-penugasan-wilayah-16-november-2026); exit fase menunggu DG-2 |
 | F5 + DG-3 | F5-01 sampai F5-09 selesai teknis; DG-3 pending Balai | [Bukti domain, lima submenu, impor, 12 kasus konkurensi MySQL, browser dan regresi](testing.md#f5---kelompok-dan-keanggotaan-poktan-17-november-2026) |
 | F6 + DG-4 | F6-01/02/06 selesai teknis; K-08 dan DG-4 pending Balai | Suite 797 passed, tes F6 5 passed, browser F6 1 passed; lihat testing.md |
-| Kelompok fitur [K-08] | Belum dimulai; K-08 terbuka | — |
+| Kelompok fitur [K-08] | F1-11/F6-03/F6-04/F6-05/K08-01 selesai teknis; K-08 dan DG-4 pending Balai | [Bukti K-08](testing.md#k-08--panel-pribadi-dan-akun-kader-18-november-2026) |
 | F7 | Belum dimulai | — |
 | F8 | Belum dimulai | — |
 

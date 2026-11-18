@@ -283,6 +283,7 @@ MVP tidak memakai remember-me (PRD FR-08). Jangan menambahkan kolom `remember_to
 | `role` | ENUM('admin','kader') | NN |
 | `status_aktif` | BOOLEAN | NN |
 | `wajib_ganti_password` | BOOLEAN | NN, default sesuai alur akun |
+| `session_version` | VARCHAR(32) | Nullable. Penanda generasi sesi, dirotasi saat akun Kader dinonaktifkan |
 | `created_at`, `updated_at` | TIMESTAMP | Laravel |
 
 Aturan: `role='kader'` harus memiliki `kader_id`; `role='admin'` tidak memakai `kader_id`. Tidak ada registrasi publik atau tambah Admin di UI. Akun Kader dibuat dari identitas Kader yang sudah ada; satu Kader maksimal satu akun. Akun nonaktif tidak dapat login dan sesi aktif harus dicabut. Penugasan tidak otomatis berakhir saat akun dinonaktifkan. Login memakai `username`. Jika Filament/Laravel membutuhkan kolom `email`, buat nullable dan **tidak dipakai** untuk autentikasi atau reset password. Kolom Laravel autentikasi lain (mis. `remember_token`) ditambahkan hanya jika diperlukan oleh implementasi.

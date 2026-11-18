@@ -1,5 +1,10 @@
 # CHANGELOG dokumen
 
+## 18 November 2026 — Implementasi sintetis fitur Kader K-08
+
+- Panel pribadi dan manajemen akun Admin tersedia di balik KADER_PANEL_ENABLED, dengan akses berbasis identitas login, NIK tersamar, audit akun, password sementara sekali tampil, dan pencabutan sesi saat reset/nonaktif.
+- **Pending Balai:** keputusan tertulis K-08 pada DG-1 serta demo DG-4 untuk menentukan kanal aman penyerahan password sementara, kebutuhan ekspor/cetak dan format impor data awal. Feature flag tetap mati secara default.
+
 ## 17 November 2026 - F6 Admin: Register dan dashboard selesai teknis
 
 - F6-01/F6-02/F6-06 selesai teknis lokal: lima submenu Register baca-saja dengan filter periode, masking NIK, lokasi kelompok, urutan stabil dan pengecualian pembatalan; dashboard database dengan enam penghitung, grafik lima jenis, tabel pembaca layar dan daftar terbaru. Akses Admin aktif ditegakkan pada resource dan widget Livewire.

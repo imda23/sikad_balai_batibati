@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\User;
+use App\SessionOnlyGuard;
 use Closure;
 use Filament\Facades\Filament;
 use Illuminate\Auth\AuthenticationException;
@@ -30,7 +31,8 @@ class EnsureCurrentPasswordSession
         abort_unless($current !== null && $current->canAccessPanel($panel), 403);
 
         $stamp = $request->hasSession() ? $request->session()->get('password_hash_'.Filament::getAuthGuard()) : null;
-        if (! is_string($stamp) || $stamp === '' || $current->getAuthPassword() === ''
+        $version = $request->hasSession() ? $request->session()->get(SessionOnlyGuard::VERSION_KEY) : null;
+        if ($version !== $current->session_version || ! is_string($stamp) || $stamp === '' || $current->getAuthPassword() === ''
             || ! hash_equals($guard->hashPasswordForCookie($current->getAuthPassword()), $stamp)) {
             try {
                 $guard->logoutCurrentDevice();

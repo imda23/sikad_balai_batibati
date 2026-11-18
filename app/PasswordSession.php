@@ -18,7 +18,8 @@ class PasswordSession
     public function assertCurrent(User $user): void
     {
         $stamp = $this->request->hasSession() ? $this->request->session()->get('password_hash_web') : null;
-        if (! is_string($stamp) || $stamp === '' || ! hash_equals($this->auth->guard('web')->hashPasswordForCookie($user->password), $stamp)) {
+        if (($this->request->hasSession() ? $this->request->session()->get(SessionOnlyGuard::VERSION_KEY) : null) !== $user->session_version
+            || ! is_string($stamp) || $stamp === '' || ! hash_equals($this->auth->guard('web')->hashPasswordForCookie($user->password), $stamp)) {
             $route = 'filament.'.$user->role.'.auth.login';
 
             throw new AuthenticationException('Unauthenticated.', ['web'], route(Route::has($route) ? $route : 'filament.admin.auth.login'));
@@ -36,13 +37,14 @@ class PasswordSession
         }
         $stamp = $guard->hashPasswordForCookie($user->password);
         $guard->setUser($user);
-        $session->put([$guard->getName() => $user->getAuthIdentifier(), 'password_hash_web' => $stamp]);
+        $session->put([$guard->getName() => $user->getAuthIdentifier(), 'password_hash_web' => $stamp, SessionOnlyGuard::VERSION_KEY => $user->session_version]);
         $session->save();
         $persisted = clone $session;
         $persisted->flush();
         $persisted->start();
         $persistedStamp = $persisted->get('password_hash_web');
         if ((string) $persisted->get($guard->getName()) !== (string) $user->getAuthIdentifier()
+            || $persisted->get(SessionOnlyGuard::VERSION_KEY) !== $user->session_version
             || ! is_string($persistedStamp) || ! hash_equals($stamp, $persistedStamp)) {
             throw new RuntimeException('Session persistence failed.');
         }
@@ -62,7 +64,7 @@ class PasswordSession
         $guard = $this->auth->guard('web');
         try {
             if ($this->request->hasSession()) {
-                $this->request->session()->forget([$guard->getName(), 'password_hash_web']);
+                $this->request->session()->forget([$guard->getName(), 'password_hash_web', SessionOnlyGuard::VERSION_KEY]);
             }
             $guard->logoutCurrentDevice();
             if ($this->request->hasSession()) {
