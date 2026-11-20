@@ -28,7 +28,7 @@ class RtResource extends Resource
 
     protected static ?string $pluralModelLabel = 'RT';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Master Data Wilayah';
+    protected static bool $shouldRegisterNavigation = false;
 
     protected static ?string $recordTitleAttribute = 'nomor_rt';
 
@@ -36,9 +36,9 @@ class RtResource extends Resource
     {
         return $schema->components([
             Select::make('rw_id')->label('RW dan Desa/Kelurahan')->required()
-                ->relationship('rw', 'nomor_rw', fn (Builder $query, ?Rt $record): Builder => $query->with('desaKelurahan')
-                    ->whereHas('desaKelurahan', fn (Builder $village): Builder => $village->where('kecamatan_kode', config('balai.kecamatan_kode')))
-                    ->where(fn (Builder $status): Builder => $status->where('status_aktif', true)->orWhere('id', $record?->rw_id)))
+                ->default(fn () => request()->query('rw'))->relationship('rw', 'nomor_rw', fn (Builder $query, ?Rt $record): Builder => $query->with('desaKelurahan')
+                ->whereHas('desaKelurahan', fn (Builder $village): Builder => $village->where('kecamatan_kode', config('balai.kecamatan_kode')))
+                ->where(fn (Builder $status): Builder => $status->where('status_aktif', true)->orWhere('id', $record?->rw_id)))
                 ->searchable()->optionsLimit(50)
                 ->getSearchResultsUsing(fn (string $search, ?Rt $record): array => Rw::query()->with('desaKelurahan')
                     ->whereHas('desaKelurahan', fn (Builder $village): Builder => $village->where('kecamatan_kode', config('balai.kecamatan_kode')))
@@ -50,7 +50,7 @@ class RtResource extends Resource
                 ->getOptionLabelFromRecordUsing(fn (Rw $record): string => 'RW '.$record->nomor_rw.' - '.$record->desaKelurahan->nama.($record->status_aktif ? '' : ' (RW Nonaktif)'))
                 ->disabled(fn (?Rt $record): bool => $record !== null && LocalAreaService::isUsed($record))->dehydrated()
                 ->helperText(fn (?Rt $record): string => $record !== null && LocalAreaService::isUsed($record) ? 'Induk tidak dapat diubah karena sudah direferensikan.' : 'Cari RW atau Desa/Kelurahan. RW harus aktif untuk RT baru/perpindahan.'),
-            TextInput::make('nomor_rt')->label('Nomor RT')->required()->maxLength(10)->regex('/\A[0-9]+\z/')
+            TextInput::make('nomor_rt')->label('Nomor RT')->required()->maxLength(fn (?Rt $record): int => max(3, strlen($record?->nomor_rt ?? '')))->regex('/\A[0-9]+\z/')
                 ->helperText('1, 01 dan 001 dianggap nomor yang sama dalam induk yang sama.'),
             Toggle::make('status_aktif')->label('Aktif')->default(true)->required(),
         ]);
@@ -58,7 +58,7 @@ class RtResource extends Resource
 
     public static function table(Table $table): Table
     {
-        return $table->columns([
+        return $table->heading('Daftar RT lokal')->columns([
             TextColumn::make('nomor_rt')->label('Nomor RT')->searchable()->sortable(),
             TextColumn::make('rw.nomor_rw')->label('RW')->searchable(), TextColumn::make('rw.desaKelurahan.nama')->label('Desa/Kelurahan')->searchable(),
             TextColumn::make('status_aktif')->label('Status RT')->badge()

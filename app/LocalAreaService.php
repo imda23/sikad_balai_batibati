@@ -52,7 +52,7 @@ class LocalAreaService
                 }
                 $data = Validator::make($data, [
                     $parent => ['required', $isRw ? 'string' : 'integer'],
-                    $number => ['required', 'string', 'max:10', 'regex:/\A[0-9]+\z/'],
+                    $number => ['required', 'string', ($id !== null && ($data[$number] ?? null) === $record->getAttribute($number)) ? 'max:10' : 'max:3', 'regex:/\A[0-9]+\z/'],
                     'status_aktif' => ['required', 'boolean'],
                 ], [$number.'.regex' => 'Nomor harus berisi angka.'])->validate();
                 $moving = $id !== null && (string) $record->getAttribute($parent) !== (string) $data[$parent];

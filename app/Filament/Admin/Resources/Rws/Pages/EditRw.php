@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Resources\Rws\Pages;
 
+use App\Filament\Admin\Pages\DataWilayah;
 use App\Filament\Admin\Resources\Rws\RwResource;
 use App\LocalAreaService;
 use Filament\Actions\DeleteAction;
@@ -12,6 +13,11 @@ use Illuminate\Validation\ValidationException;
 class EditRw extends EditRecord
 {
     protected static string $resource = RwResource::class;
+
+    protected function getRedirectUrl(): string
+    {
+        return DataWilayah::getUrl(['desa' => $this->record->desa_kelurahan_kode]);
+    }
 
     /** @param array<string, mixed> $data */
     protected function handleRecordUpdate(Model $record, array $data): Model

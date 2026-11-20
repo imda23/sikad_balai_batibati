@@ -8,14 +8,14 @@ use Illuminate\Validation\ValidationException;
 
 class ImportWilayah extends Command
 {
-    protected $signature = 'balai:import-wilayah {file : Berkas SQL snapshot yang disetujui} {--dry-run : Validasi tanpa menulis}';
+    protected $signature = 'balai:import-wilayah {file : Berkas SQL snapshot yang disetujui} {--dry-run : Validasi tanpa menulis} {--prune : Hapus referensi di luar Bati-Bati}';
 
-    protected $description = 'Impor referensi nasional tervalidasi tanpa mengeksekusi SQL sumber';
+    protected $description = 'Impor referensi wilayah Bati-Bati dari snapshot tervalidasi';
 
     public function handle(WilayahImporter $importer): int
     {
         try {
-            $counts = $importer->importFile($this->argument('file'), (bool) $this->option('dry-run'));
+            $counts = $importer->importFile($this->argument('file'), (bool) $this->option('dry-run'), (bool) $this->option('prune'));
         } catch (ValidationException $exception) {
             $this->error(implode(' ', $exception->validator->errors()->all()));
 

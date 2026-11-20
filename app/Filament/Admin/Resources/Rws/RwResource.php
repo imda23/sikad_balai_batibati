@@ -28,7 +28,7 @@ class RwResource extends Resource
 
     protected static ?string $pluralModelLabel = 'RW';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Master Data Wilayah';
+    protected static bool $shouldRegisterNavigation = false;
 
     protected static ?string $recordTitleAttribute = 'nomor_rw';
 
@@ -36,12 +36,12 @@ class RwResource extends Resource
     {
         return $schema->components([
             Select::make('desa_kelurahan_kode')->label('Desa/Kelurahan')->required()
-                ->relationship('desaKelurahan', 'nama', fn (Builder $query): Builder => $query->where('kecamatan_kode', config('balai.kecamatan_kode')))
+                ->default(fn () => request()->query('desa'))->relationship('desaKelurahan', 'nama', fn (Builder $query): Builder => $query->where('kecamatan_kode', config('balai.kecamatan_kode')))
                 ->searchable(['nama', 'kode'])->optionsLimit(50)
                 ->getOptionLabelFromRecordUsing(fn (DesaKelurahan $record): string => $record->nama.' ('.$record->kode.')')
                 ->disabled(fn (?Rw $record): bool => $record !== null && LocalAreaService::isUsed($record))->dehydrated()
                 ->helperText(fn (?Rw $record): string => $record !== null && LocalAreaService::isUsed($record) ? 'Induk tidak dapat diubah karena memiliki RT atau referensi/riwayat.' : 'Cari nama atau kode Desa/Kelurahan kecamatan operasional.'),
-            TextInput::make('nomor_rw')->label('Nomor RW')->required()->maxLength(10)->regex('/\A[0-9]+\z/')
+            TextInput::make('nomor_rw')->label('Nomor RW')->required()->maxLength(fn (?Rw $record): int => max(3, strlen($record?->nomor_rw ?? '')))->regex('/\A[0-9]+\z/')
                 ->helperText('1, 01 dan 001 dianggap nomor yang sama dalam induk yang sama.'),
             Toggle::make('status_aktif')->label('Aktif')->default(true)->required(),
         ]);
@@ -49,7 +49,7 @@ class RwResource extends Resource
 
     public static function table(Table $table): Table
     {
-        return $table->columns([
+        return $table->heading('Daftar RW lokal')->columns([
             TextColumn::make('nomor_rw')->label('Nomor RW')->searchable()->sortable(),
             TextColumn::make('desaKelurahan.nama')->label('Desa/Kelurahan')->searchable(),
             TextColumn::make('status_aktif')->label('Status RW')->badge()

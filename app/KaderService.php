@@ -60,6 +60,10 @@ class KaderService
                 }
             }
             $data = Validator::make($data, self::rules())->validate();
+            if ($data['kecamatan_domisili_kode'] !== '63.01.05'
+                && ($id === null || $record->desa_kelurahan_domisili_kode !== $data['desa_kelurahan_domisili_kode'])) {
+                $this->invalid('desa_kelurahan_domisili_kode', 'Pilih desa domisili di Kecamatan Bati-Bati.');
+            }
             CoreIdentifierValidator::kader($data, $id === null ? null : $record);
             $reason = $this->reason($input['alasan'] ?? null, 'alasan', $id !== null && $data['nik'] !== $record->nik);
             $record->fill($data);

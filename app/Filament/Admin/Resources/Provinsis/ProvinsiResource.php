@@ -16,13 +16,13 @@ class ProvinsiResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Provinsi';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Referensi Wilayah Nasional';
+    protected static bool $shouldRegisterNavigation = false;
 
     protected static ?string $recordTitleAttribute = 'nama';
 
     public static function table(Table $table): Table
     {
-        return $table->columns([
+        return $table->heading('Referensi provinsi')->columns([
             TextColumn::make('kode')->label('Kode')->searchable()->sortable(),
             TextColumn::make('nama')->label('Nama')->searchable()->sortable(),
 

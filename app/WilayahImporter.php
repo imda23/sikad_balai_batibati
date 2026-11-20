@@ -24,7 +24,7 @@ class WilayahImporter
     /** @param list<array{kode: string, nama: string}> $rows
      * @return array<string, int>
      */
-    public function apply(array $rows, bool $dryRun = false): array
+    public function apply(array $rows, bool $dryRun = false, bool $prune = false): array
     {
         if ($rows === []) {
             throw ValidationException::withMessages(['file' => 'Dataset wilayah kosong.']);
@@ -50,10 +50,19 @@ class WilayahImporter
             $batches[$table][] = $row;
         }
         if (! $dryRun) {
-            app(LocalAreaTransaction::class)->run(function (string $connection) use ($batches, $levels): void {
+            app(LocalAreaTransaction::class)->run(function (string $connection) use ($batches, $levels, $prune): void {
                 foreach ($levels as [$table, $parent]) {
                     foreach (array_chunk($batches[$table], 500) as $chunk) {
                         DB::connection($connection)->table($table)->upsert($chunk, ['kode'], $parent === null ? ['nama'] : ['nama', $parent]);
+                    }
+                }
+                if ($prune) {
+                    foreach (array_reverse($batches, true) as $table => $records) {
+                        $query = DB::connection($connection)->table($table);
+                        (clone $query)->whereNotIn('kode', array_column($records, 'kode'))->delete();
+                        if ($query->count() !== count($records)) {
+                            throw ValidationException::withMessages(['file' => 'Jumlah referensi setelah pembersihan tidak sesuai.']);
+                        }
                     }
                 }
                 $subject = Provinsi::on($connection)->findOrFail($batches['provinsi'][0]['kode']);
@@ -65,22 +74,18 @@ class WilayahImporter
     }
 
     /** @return array<string, int> */
-    public function importFile(string $path, bool $dryRun = false): array
+    public function importFile(string $path, bool $dryRun = false, bool $prune = false): array
     {
         $sql = is_file($path) && is_readable($path) ? file_get_contents($path) : false;
         if ($sql === false || ! hash_equals(self::CHECKSUM, hash('sha256', $sql))) {
             throw ValidationException::withMessages(['file' => 'Berkas tidak cocok dengan checksum snapshot yang disetujui.']);
         }
-        $rows = $this->parse($sql);
-        $counts = $this->apply($rows, true);
-        if ($counts !== ['provinsi' => 38, 'kabupaten_kota' => 514, 'kecamatan' => 7285, 'desa_kelurahan' => 83762]) {
-            throw ValidationException::withMessages(['file' => 'Jumlah referensi tidak cocok dengan snapshot.']);
-        }
-        $operational = array_filter($rows, static fn (array $row): bool => str_starts_with($row['kode'], config('balai.kecamatan_kode').'.'));
-        if (count($operational) !== 14 || ! in_array('63.01.05.2001', array_column($rows, 'kode'), true)) {
+        $operational = array_values(array_filter($this->parse($sql), static fn (array $row): bool => in_array($row['kode'], ['63', '63.01', '63.01.05'], true)
+            || str_starts_with($row['kode'], '63.01.05.')));
+        if ($this->apply($operational, true) !== ['provinsi' => 1, 'kabupaten_kota' => 1, 'kecamatan' => 1, 'desa_kelurahan' => 14]) {
             throw ValidationException::withMessages(['file' => 'Sampel kecamatan/desa operasional tidak cocok.']);
         }
 
-        return $dryRun ? $counts : $this->apply($rows);
+        return $this->apply($operational, $dryRun, $prune);
     }
 }
