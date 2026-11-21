@@ -1,5 +1,12 @@
 # CHANGELOG dokumen
 
+## 21 November 2026 — Konsolidasi F7
+
+- Audit Log Admin menerima pencarian metadata dan filter aksi. Pengujian mencakup kombinasi keduanya, pagination stabil, akses baca-saja dan NIK tersamar.
+- Enam kegagalan awal regresi Kader ditelusuri ke fixture domisili di luar Bati-Bati. Fixture positif mengikuti FR-01/US-02 dan penolakan domisili baru di luar Bati-Bati diuji. Daftar hasil, batas pengujian dan temuan pertumbuhan query tersedia pada [konsolidasi F7](testing.md#konsolidasi-f7--21-november-2026).
+- [Profil benchmark K-05 v1](performance.md#profil-skenario-f7-v1) disusun. Staging dan benchmark terblokir hingga hosting dan akses F0-09 tersedia. Bukti checkpoint manusia lintas modul pada F7-10 masih terbuka.
+- **Pending Balai:** cakupan K-08, demo DG-4, kanal kredensial, kebutuhan ekspor/cetak, format data awal dan keputusan operasional yang masih terbuka. Penerapan retensi dan verifikasi akun DB target menunggu hosting.
+
 ## 18 November 2026 — Implementasi sintetis fitur Kader K-08
 
 - Panel pribadi dan manajemen akun Admin tersedia di balik KADER_PANEL_ENABLED, dengan akses berbasis identitas login, NIK tersamar, audit akun, password sementara sekali tampil, dan pencabutan sesi saat reset/nonaktif.

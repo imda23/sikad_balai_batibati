@@ -98,6 +98,23 @@ class PanelAccessCheckpointTest extends TestCase
         $this->assertSame(User::class, config('auth.providers.users.model'));
     }
 
+    #[DataProvider('roles')]
+    public function test_livewire_rejects_updates_without_a_csrf_token(string $role): void
+    {
+        $this->authenticate($this->account($role, true));
+        $snapshot = $this->dashboardSnapshot('/'.$role);
+        $token = str()->random(40);
+        $this->withSession(['_token' => $token]);
+
+        $this->app->instance('env', 'local');
+        try {
+            $this->refreshSnapshot($snapshot)->assertStatus(419);
+            $this->withHeader('X-CSRF-TOKEN', $token)->refreshSnapshot($snapshot)->assertOk();
+        } finally {
+            $this->app->instance('env', 'testing');
+        }
+    }
+
     public function test_panel_access_rejects_unknown_panel_and_unsaved_accounts(): void
     {
         $stored = $this->account('admin', true);

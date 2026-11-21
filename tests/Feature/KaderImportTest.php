@@ -64,7 +64,8 @@ class KaderImportTest extends TestCase
 
     public function test_identity_import_dry_run_commit_idempotence_and_all_or_nothing(): void
     {
-        $data = Kader::factory()->raw(['nik' => '0000000000000001']);
+        $village = DesaKelurahan::factory()->inBatiBati()->create();
+        $data = Kader::factory()->for($village, 'desaKelurahanDomisili')->raw(['nik' => '0000000000000001']);
 
         $path = $this->csv(array_keys($data), [array_values($data)]);
         try {
@@ -122,8 +123,10 @@ class KaderImportTest extends TestCase
 
     public function test_import_audit_failure_rolls_back_the_whole_file(): void
     {
-        $first = Kader::factory()->raw(['jenis_kelamin' => 'Perempuan']);
-        $second = Kader::factory()->raw(['jenis_kelamin' => 'Perempuan']);
+        $village = DesaKelurahan::factory()->inBatiBati()->create();
+        $factory = Kader::factory()->for($village, 'desaKelurahanDomisili');
+        $first = $factory->raw();
+        $second = $factory->raw();
         $path = $this->csv(array_keys($first), [array_values($first), array_values($second)]);
         $realAudit = new AuditService;
         $calls = 0;
@@ -147,7 +150,8 @@ class KaderImportTest extends TestCase
 
     public function test_whitespace_nik_is_normalized_for_idempotent_identity_import(): void
     {
-        $data = Kader::factory()->raw(['nik' => ' 0000000000000001 ']);
+        $village = DesaKelurahan::factory()->inBatiBati()->create();
+        $data = Kader::factory()->for($village, 'desaKelurahanDomisili')->raw(['nik' => ' 0000000000000001 ']);
         $path = $this->csv(array_keys($data), [array_values($data)]);
         try {
             $this->artisan('balai:import-kader', ['jenis' => 'kader', 'path' => $path, '--commit' => true])->assertExitCode(0);

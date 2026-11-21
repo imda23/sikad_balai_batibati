@@ -37,7 +37,27 @@ p95 daftar/dashboard ≤2,5 detik; simpan ≤3 detik; HTTP 5xx <1%; 20 pengguna 
 
 **Finalisasi skenario F7:** sebelum F7-06, petakan halaman/aksi yang tersedia, bobot operasi dalam kategori baca/tulis, data sasaran dan urutan aktivitas. Simpan profil skenario berversi dengan tanggal/revisi aplikasi serta keputusan K-08. Cocokkan dengan K-05 (target, fixture, 20 pengguna, komposisi role, 80/20, pemanasan/pengukuran dan jeda). Rincian operasi ditetapkan di F7, bukan sekarang; bila profil belum lengkap/tercatat, jangan mulai atau mengklaim benchmark lulus. Perubahan baseline perlu keputusan dan catatan perubahan tersendiri.
 
-**Prasyarat:** F7-11 selesai sebelum F7-06. Staging pada hosting target memakai aplikasi/DB/kredensial/storage terpisah dari produksi dan fixture sintetis K-05. Catat runtime, resource hosting, versi aplikasi, konfigurasi serta perbedaannya dengan produksi. Verifikasi isolasi dan smoke test panel/Livewire. Jika hosting belum tersedia, benchmark staging berstatus blocked; hasil lokal tidak menggantikannya. Tidak ada data nyata untuk benchmark F7.
+### Profil skenario F7 v1
+
+Disusun 21 November 2026. Status F7-06 dan F7-11 terblokir sampai staging target siap. Keputusan tertulis K-08 masih pending Balai. Catat revisi aplikasi terpasang, keputusan K-08, status flag, identitas runtime dan versi fixture saat staging terverifikasi sebelum eksekusi.
+
+| Aktivitas | Bobot global, Kader aktif | Bobot global, Kader ditunda tertulis | Data dan alur |
+|---|---:|---:|---|
+| Baca Dashboard Admin | 4% | 15% | Buka dashboard dengan agregat fixture |
+| Cari Kader | 4% | 15% | Buka daftar lalu cari nama Kader sintetis |
+| Filter Register | 4% | 15% | Buka Register lalu gunakan filter status |
+| Filter Audit Log | 4% | 15% | Buka Audit Log lalu filter aksi |
+| Paginasi daftar PLKB | 4% | 10% | Buka daftar PLKB lalu pindah halaman |
+| Paginasi daftar Poktan | 0% | 10% | Buka daftar kelompok lalu pindah halaman |
+| Baca Dashboard Kader | 20% | 0% | Buka dashboard milik akun uji |
+| Baca Profil Saya | 20% | 0% | Buka profil milik akun uji |
+| Baca Riwayat Penugasan Saya | 20% | 0% | Buka riwayat milik akun uji, sertakan akun tanpa penugasan pada fixture |
+| Simpan perubahan Kader | 10% | 10% | Buka edit Kader, ubah kontak sintetis dengan nilai yang berbeda, simpan dan periksa hasil |
+| Simpan perubahan PLKB | 10% | 10% | Buka edit PLKB, ubah kontak sintetis dengan nilai yang berbeda, simpan dan periksa hasil |
+
+Siapkan ≥1.000 Kader, ≥200 Poktan, ≥50 PLKB, dan ≥10.000 audit sintetis. Alokasikan baris edit tersendiri untuk setiap Admin supaya data uji stabil. Distribusikan operasi berdasarkan bobot global lewat antrean aktivitas berbobot per fase, dengan pekerja dari role yang sesuai. Lakukan login sebelum pemanasan dan gunakan sesi per akun. Gunakan generator acak berseed untuk urutan aktivitas dan jeda seragam independen 2–5 detik sesudah setiap aktivitas. Catat seed, versi alat, jumlah aktivitas dan jumlah sampel HTTP per operasi serta fase. Pertahankan durasi fase, termasuk ketika sebuah aktivitas gagal.
+
+**Prasyarat:** F7-11 selesai sebelum F7-06. Staging pada hosting target memakai aplikasi/DB/kredensial/storage terpisah dari produksi dan fixture sintetis K-05. Catat runtime, resource hosting, versi aplikasi, konfigurasi serta perbedaannya dengan produksi. Verifikasi isolasi dan smoke test panel/Livewire. Jika hosting belum tersedia, benchmark staging berstatus blocked, bukan passed dari hasil lokal. Tidak ada data nyata untuk benchmark F7.
 
 **Komposisi role:** 5 Admin + 15 Kader saat panel Kader aktif; 20 Admin saat panel ditunda tertulis K-08 dan flag mati (K-05). Catat keputusan/flag dan akun sintetis yang digunakan. Kader hanya membaca data sendiri; semua perubahan data dijadwalkan pada Admin. Bobot 80/20 tetap berdasarkan aktivitas global, bukan jumlah pengguna; alat uji harus menjadwalkannya tanpa melanggar role. K-08 yang belum diputuskan tidak otomatis membenarkan profil 20 Admin karena penundaan.
 

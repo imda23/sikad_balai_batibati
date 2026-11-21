@@ -57,7 +57,7 @@ class KaderPageTest extends TestCase
         $this->actingAs($user);
         Filament::setCurrentPanel(Filament::getPanel('admin'));
         $this->withSession([SessionOnlyGuard::ACTIVITY_KEY => now()->getTimestamp(), 'password_hash_web' => auth()->guard('web')->hashPasswordForCookie($user->password)]);
-        $village = DesaKelurahan::factory()->create();
+        $village = DesaKelurahan::factory()->inBatiBati()->create();
         config(['balai.kecamatan_kode' => $village->kecamatan_kode]);
 
         return $village;
@@ -67,7 +67,7 @@ class KaderPageTest extends TestCase
     {
         $village = $this->signIn();
         $this->get('/admin/kaders/create')->assertOk();
-        $data = array_replace(array_fill_keys(array_keys(KaderService::rules()), null), Kader::factory()->raw());
+        $data = array_replace(array_fill_keys(array_keys(KaderService::rules()), null), Kader::factory()->for($village, 'desaKelurahanDomisili')->raw());
         Livewire::test(CreateKader::class)->fillForm($data)->call('create')->assertHasNoFormErrors();
         $identity = Kader::sole();
         Livewire::test(EditKader::class, ['record' => $identity->id])->fillForm(['nama_lengkap' => 'Petugas Sintetis Ubah'])->call('save')->assertHasNoFormErrors();

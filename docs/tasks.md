@@ -234,10 +234,15 @@ ID asal dipertahankan untuk keterlacakan; penempatan di kelompok ini menentukan 
 
 **Rujukan:** FR-10; US-16/18; seluruh P0; NFR-06/07/08/12/13. **Dependensi:** F0–F6. Kelompok fitur [K-08] harus selesai atau ditunda tertulis sebelum F7.
 
-- [ ] **F7-01** — Sempurnakan halaman Audit Log: filter/search/pagination, tanpa edit/hapus dan tanpa ekspos secret/PII berlebihan (NIK tersamar).
-- [ ] **F7-02** — Audit seluruh Policies/queries/resources termasuk akses ID langsung, panel crossing, custom Livewire action dan akun nonaktif.
-- [ ] **F7-03** — Audit batas tanggal, race condition menggunakan MySQL asli, rollback, referential integrity, retention audit ≥2 tahun.
+**Konsolidasi 21 November 2026:** [hasil dan cakupan pengujian F7](testing.md#konsolidasi-f7--21-november-2026). F7-11 menunggu konfirmasi dan akses hosting F0-09. F7-06 menunggu staging serta keputusan K-08 untuk memilih komposisi pengguna pada [profil K-05 v1](performance.md#profil-skenario-f7-v1). F7-10 tetap terbuka sampai bukti review manusia yang diwajibkan dapat ditelusuri. Keputusan K-08, demo DG-4, kanal kredensial, kebutuhan ekspor/cetak, format data awal dan kebijakan operasional instansi tetap pending Balai.
+
+- [x] **F7-01** — Sempurnakan halaman Audit Log: filter/search/pagination, tanpa edit/hapus dan tanpa ekspos secret/PII berlebihan (NIK tersamar).
+  Pencarian metadata aktor, aksi, entitas dan ID dapat digabung dengan filter aksi. Urutan dan pagination stabil, alasan tersamar dalam HTTP dan Livewire, serta tidak ada aksi mutasi. [Bukti F7](testing.md#konsolidasi-f7--21-november-2026).
+- [x] **F7-02** — Audit seluruh Policies/queries/resources termasuk akses ID langsung, panel crossing, custom Livewire action dan akun nonaktif.
+  Pemeriksaan lokal meliputi pemetaan policy, query kepemilikan dan jenis Register, akses widget/halaman, otorisasi layanan mutasi dan proteksi sesi dua panel. [Cakupan pengujian dan temuan](testing.md#konsolidasi-f7--21-november-2026).
+- [x] **F7-03** — Audit batas tanggal, race condition menggunakan MySQL asli, rollback, referential integrity, retention audit ≥2 tahun.
   Verifikasi T-20/T-47/T-52/T-53 sesuai PRD §9: dua pembuatan konflik tepat satu berhasil; pembatalan/pengganti boleh dua berhasil bila pembatalan commit dahulu, atau pembuatan ditolak jika diperiksa dahulu saat masih konflik. Uji dua urutan lock dengan penghalang sinkronisasi pada MySQL nyata, periksa keadaan akhir/histori/audit; deadlock/timeout tak tertangani bukan bukti lulus. Berlaku juga saat membangun modul terkait, bukan ditunda ke F7.
+  Cakupan lokal mencakup kedua urutan konkurensi Wilayah, PLKB dan Poktan, serta proteksi audit pada tiga umur di sekitar batas dua tahun. Bukti pemulihan audit dan kunci versi lama ditargetkan F8. [Matriks bukti](testing.md#konsolidasi-f7--21-november-2026).
 - [ ] **F7-04** — Jalankan semua P0 fitur, integritas dan keamanan yang berlaku untuk F0–F7 dari `testing.md` dan US terkait; simpan matriks fase target/status/bukti. Pisahkan bagian operasional/restore/UAT yang wajib ditutup F8 sebagai belum dijalankan pada F7, bukan passed. Fitur Kader hanya ditunda berdasarkan keputusan tertulis K-08; penolakan flag mati tetap wajib.
 - [ ] **F7-05** — Uji UX responsif, keyboard, validasi error, performance/pagination/N+1 dengan fixture sintetis.
   Target aksesibilitas MVP adalah checklist dasar NFR-07/AC F-11: alur utama keyboard, fokus terlihat/tidak terjebak, label/error jelas, status bertulisan dan layout desktop/mobile. Catat langkah/perangkat/browser/expected/actual/bukti, perbaiki penghalang alur utama; tidak menambah standar/sertifikasi formal atau menganggap default paket sebagai bukti passed.
@@ -252,7 +257,8 @@ ID asal dipertahankan untuk keterlacakan; penempatan di kelompok ini menentukan 
   Terapkan jeda acak seragam 2–5 detik per pengguna setelah tiap aktivitas selesai (sukses/gagal), pada kedua fase. Catat algoritme/seed; jeda tidak masuk p50/p95, tidak memperpanjang fase, dan tidak menggantikan cooldown K-01 (T-30).
   Gunakan satu profil 80% aktivitas baca/20% perubahan data, berdasarkan jumlah aktivitas bisnis (bukan pengguna/request); total 20 pengguna serentak. Jadwalkan menurut bobot tersebut dan catat jumlah terjadwal/dicoba/berhasil/gagal per kategori. Baca/tulis berjalan pada fase sama, latency request tetap terpisah. Pembagian operasi dalam kategori difinalkan pada F7 sebelum eksekusi sesuai profil skenario berversi (K-05/T-30).
 - [ ] **F7-07** — Review keamanan konfigurasi Laravel/Filament, log sensitif, `.env`, asset build, header keamanan dan error exposure.
-- [ ] **F7-08** — Perbarui docs sesuai hasil faktual, catat ketidaksesuaian serta risiko residual sebelum deploy.
+- [x] **F7-08** — Perbarui docs sesuai hasil faktual, catat ketidaksesuaian serta risiko residual sebelum deploy.
+  [Matriks hasil](testing.md#konsolidasi-f7--21-november-2026), [profil K-05](performance.md#profil-skenario-f7-v1) dan [catatan keputusan](CHANGELOG.md#21-november-2026--konsolidasi-f7) memuat hasil lokal, temuan query, serta gerbang host/Balai.
 - [ ] **F7-09** — Verifikasi audit tidak dapat diubah/dihapus pada model/service dan DB (keduanya wajib, T-38). Raw UPDATE/DELETE memakai kredensial runtime ditolak; runtime tidak memiliki DDL/kemampuan menonaktifkan pengaman. Verifikasi akun migration/restore/pemeliharaan terpisah, izin INSERT audit tetap berfungsi dan kegagalan audit tetap rollback. Pemeriksaan awal sejak F0-09/F1, F7 konsolidasi dan F8 verifikasi ulang target.
 - [ ] **F7-10** — Review manusia konsolidasi lintas modul atas area kritis dan tes yang dihasilkan AI. Periksa bukti dua checkpoint pada setiap tugas terkait (rancangan/tes negatif sebelum implementasi; kode/tes/bukti hasil sebelum Done), penutupan temuan dan review ulang perubahan material. Tidak menggantikan review manusia pada fase awal.
 
@@ -318,7 +324,7 @@ Masalah, keputusan, tindak lanjut:
 | F5 + DG-3 | F5-01 sampai F5-09 selesai teknis; DG-3 pending Balai | [Bukti domain, lima submenu, impor, 12 kasus konkurensi MySQL, browser dan regresi](testing.md#f5---kelompok-dan-keanggotaan-poktan-17-november-2026) |
 | F6 + DG-4 | F6-01/02/06 selesai teknis; K-08 dan DG-4 pending Balai | Suite 797 passed, tes F6 5 passed, browser F6 1 passed; lihat testing.md |
 | Kelompok fitur [K-08] | F1-11/F6-03/F6-04/F6-05/K08-01 selesai teknis; K-08 dan DG-4 pending Balai | [Bukti K-08](testing.md#k-08--panel-pribadi-dan-akun-kader-18-november-2026) |
-| F7 | Belum dimulai | — |
+| F7 | Berjalan; staging dan benchmark terblokir | [Hasil konsolidasi](testing.md#konsolidasi-f7--21-november-2026) |
 | F8 | Belum dimulai | — |
 
 > Membuat `tasks.md` dan bab fase **bukan bukti** bahwa aplikasi, migration atau tes sudah berjalan. Jangan menandai apa pun Done sebelum diverifikasi.

@@ -8,6 +8,7 @@ use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -29,11 +30,16 @@ class AuditLogResource extends Resource
                     ->label('Waktu')
                     ->state(fn (AuditLog $record): string => $record->created_at
                         ->setTimezone(config('app.timezone'))->locale('id')->translatedFormat('j F Y H:i:s')),
-                TextColumn::make('actor_username_snapshot')->label('Aktor'),
-                TextColumn::make('aksi')->label('Aksi'),
-                TextColumn::make('nama_entitas')->label('Entitas'),
-                TextColumn::make('id_entitas')->label('ID entitas'),
+                TextColumn::make('actor_username_snapshot')->label('Aktor')->searchable(),
+                TextColumn::make('aksi')->label('Aksi')->searchable(),
+                TextColumn::make('nama_entitas')->label('Entitas')->searchable(),
+                TextColumn::make('id_entitas')->label('ID entitas')->searchable(),
                 TextColumn::make('alasan')->label('Alasan')->placeholder('—')->wrap(),
+            ])
+            ->searchPlaceholder('Cari aktor, aksi, atau entitas')
+            ->filters([
+                SelectFilter::make('aksi')->label('Aksi')
+                    ->options(fn (): array => AuditLog::query()->distinct()->orderBy('aksi')->pluck('aksi', 'aksi')->all()),
             ])
             ->defaultSort(fn (Builder $query): Builder => $query->orderByDesc('created_at')->orderByDesc('id'))
             ->paginationPageOptions([25, 50, 100])

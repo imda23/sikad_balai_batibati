@@ -103,6 +103,26 @@ class AuditProtectionTest extends TestCase
         }
     }
 
+    public function test_database_protects_audit_history_at_the_retention_boundary(): void
+    {
+        $this->travelTo(now()->setDate(2026, 11, 21)->startOfDay());
+        $cutoff = now()->subYears(2);
+        $older = AuditLog::factory()->create(['created_at' => $cutoff->copy()->subSecond()]);
+        $boundary = AuditLog::factory()->create(['created_at' => $cutoff]);
+        $newer = AuditLog::factory()->create(['created_at' => $cutoff->copy()->addSecond()]);
+
+        foreach ([$older, $boundary, $newer] as $audit) {
+            try {
+                DB::table('audit_logs')->where('id', $audit->id)->delete();
+                $this->fail('Audit history must not be pruned by the application connection.');
+            } catch (QueryException $exception) {
+                $this->assertSame('45000', $exception->errorInfo[0]);
+            }
+        }
+
+        $this->assertSame([$older->id, $boundary->id, $newer->id], AuditLog::query()->orderBy('created_at')->pluck('id')->all());
+    }
+
     public function test_guard_migration_can_be_reversed_and_reinstalled_on_testing_database(): void
     {
         $this->beforeTruncatingDatabase();

@@ -49,7 +49,7 @@ class KaderTest extends TestCase
     private function village(): DesaKelurahan
     {
         $this->actingAs(User::factory()->create(['status_aktif' => true, 'wajib_ganti_password' => false]));
-        $village = DesaKelurahan::factory()->create();
+        $village = DesaKelurahan::factory()->inBatiBati()->create();
         config(['balai.kecamatan_kode' => $village->kecamatan_kode]);
 
         return $village;
@@ -75,7 +75,9 @@ class KaderTest extends TestCase
     {
         $village = $this->village();
         $service = app(KaderService::class);
-        $data = Kader::factory()->raw(['jenis_kelamin' => 'Perempuan', 'no_telepon' => ' ', 'rw_domisili' => 'bebas 001']);
+        $data = Kader::factory()->for($village, 'desaKelurahanDomisili')->raw(['jenis_kelamin' => 'Perempuan', 'no_telepon' => ' ', 'rw_domisili' => 'bebas 001']);
+        $outside = Kader::factory()->raw();
+        $this->rejects(fn () => $service->save($outside), 'desa_kelurahan_domisili_kode');
         $kader = $service->save($data);
         $this->assertNull($kader->no_telepon);
         $this->assertSame('bebas 001', $kader->rw_domisili);
@@ -245,7 +247,7 @@ class KaderTest extends TestCase
         $service = app(KaderService::class);
         foreach ([
             fn () => $service->save(['nama_lengkap' => 'Berubah'], $kader->id),
-            fn () => $service->save(Kader::factory()->raw(['jenis_kelamin' => 'Perempuan'])),
+            fn () => $service->save(Kader::factory()->for($village, 'desaKelurahanDomisili')->raw(['jenis_kelamin' => 'Perempuan'])),
             fn () => $service->delete($unused->id),
             fn () => $service->assign($this->assignment($other, $target)),
             fn () => $service->end($record->id, ['tanggal_berakhir' => '2025-01-31', 'alasan_berakhir' => 'Selesai']),

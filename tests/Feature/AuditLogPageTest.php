@@ -43,6 +43,42 @@ class AuditLogPageTest extends TestCase
             ->assertCanNotSeeTableRecords($records->skip(1));
     }
 
+    public function test_admin_can_combine_action_filter_and_metadata_search(): void
+    {
+        $this->signIn();
+        $match = AuditLog::factory()->create(['aksi' => 'kader.update', 'id_entitas' => 'fixture-101']);
+        $otherAction = AuditLog::factory()->create(['aksi' => 'kader.create', 'id_entitas' => 'fixture-101']);
+        $otherEntity = AuditLog::factory()->create(['aksi' => 'kader.update', 'id_entitas' => 'fixture-202']);
+
+        Livewire::test(ListAuditLogs::class)
+            ->searchTable('fixture-101')
+            ->assertCanSeeTableRecords([$match, $otherAction])
+            ->assertCanNotSeeTableRecords([$otherEntity])
+            ->filterTable('aksi', 'kader.update')
+            ->assertCanSeeTableRecords([$match])
+            ->assertCanNotSeeTableRecords([$otherAction, $otherEntity]);
+    }
+
+    public function test_audit_list_displays_masked_reason_without_exposing_full_nik(): void
+    {
+        $this->signIn();
+        $nik = '0000001234560001';
+        $markup = '<b>Catatan sintetis</b>';
+        AuditLog::factory()->create(['alasan' => 'Koreksi NIK '.$nik.' '.$markup]);
+
+        Livewire::test(ListAuditLogs::class)
+            ->assertSee('******0001')
+            ->assertSee($markup)
+            ->assertDontSee($markup, escape: false)
+            ->assertDontSee($nik);
+        $this->get('/admin/audit-logs')
+            ->assertOk()
+            ->assertSee('******0001')
+            ->assertSee($markup)
+            ->assertDontSee($markup, escape: false)
+            ->assertDontSee($nik);
+    }
+
     public function test_guest_and_kader_cannot_access_the_admin_audit_list(): void
     {
         $this->get('/admin/audit-logs')->assertRedirect(route('filament.admin.auth.login'));

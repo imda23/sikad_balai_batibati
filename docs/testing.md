@@ -112,7 +112,7 @@ Seluruh T-01–T-79, termasuk T-11a/T-11b, masih **planned/belum dijalankan**. P
 |---|---|---|---|---|
 | T-01 | US-01 | Admin dapat lihat referensi nasional, tidak dapat mengubahnya via UI/endpoint | P0 | Lulus cakupan F2 lokal; lihat [bukti F2](#f2---wilayah-nasional-dan-rwrt-15-november-2026) |
 | T-02 | US-01 | RW unik per Desa, RT unik per RW; penonaktifan data terpakai tidak memutus FK | P0 | Lulus cakupan F2 lokal; lihat [bukti F2](#f2---wilayah-nasional-dan-rwrt-15-november-2026) |
-| T-03 | US-02 | NIK Kader 16 digit unik, domisili luar kecamatan diterima, penugasan luar kecamatan ditolak | P0 | Belum dijalankan |
+| T-03 | US-02 | NIK Kader 16 digit unik. Domisili baru atau perubahan domisili di luar Bati-Bati serta penugasan di luar kecamatan operasional ditolak | P0 | Lihat [konsolidasi F7](#konsolidasi-f7--21-november-2026) |
 | T-04 | US-03 | Dua PPKBD aktif per Desa / dua Sub PPKBD aktif per RW / dua penugasan Wilayah aktif per Kader ditolak | P0 | Belum dijalankan |
 | T-05 | US-04 | Pergantian atomik, alasan dan histori tetap, overlap ditolak | P0 | Belum dijalankan |
 | T-06 | US-05 | Maksimal satu Poktan aktif/Kader; transfer lintas jenis menyimpan histori | P0 | Lulus cakupan lokal F1/F5; [Bukti F5](#f5---kelompok-dan-keanggotaan-poktan-17-november-2026) |
@@ -848,3 +848,59 @@ Pengujian sintetis MySQL melalui PHPUnit untuk KaderAccountsTest, KaderPersonalT
 - **Review teknis** memeriksa otorisasi, transaksi, revokasi sesi, pesan validasi per field, kunci dua paginator dan ketersediaan gaya pada panel. Pint dengan daftar berkas eksplisit lulus setelah opsi --dirty tertahan ownership Git.
 - **Pending Balai:** keputusan tertulis K-08, demo DG-4, kanal penyerahan password sementara, kebutuhan ekspor/cetak, dan format impor awal. Flag produksi tetap mati secara default.
 - **Browser K08-01:** Chrome headless lulus terpisah (**1 tes, 7 assertion**, exit 0, 132,605 detik). Pada desktop Admin 1440×1000, halaman akun tidak meluap, reset membuka dialog password sementara, tombol Tutup mendapat fokus, dan Escape menutup dialog serta menghapus teks rahasia. Pada Kader 390×844, Enter membuka Profil Saya, NIK tampil tersamar, halaman tidak meluap, dan keadaan kosong Riwayat dapat dibuka. Ini smoke test dua viewport. Percobaan awal startup/navigasi timeout dan tidak dihitung lulus.
+
+## Konsolidasi F7 — 21 November 2026
+
+Lingkungan lokal memakai PHP 8.5.11, Laravel 13.40.0, Filament 5.11.1, PHPUnit 12.5.43 dan database MySQL sintetis `db_sikad_balai_testing`. Basis checkout `52dfd87` dengan perubahan UI yang sudah ada di working tree. Status pada matriks mengacu pada cakupan yang disebutkan.
+
+Suite awal `php vendor/bin/phpunit --colors=never` memeriksa 807 tes dalam 13:58, dengan 7.994 assertion, 4 kegagalan, 2 error dan 5 browser opt-in dilewati, exit 1. Enam kasus membuat atau mengimpor Kader dengan fixture domisili acak di luar Bati-Bati. PRD FR-01/US-02 membatasi domisili baru atau perubahan domisili ke Bati-Bati. Fixture positif dipindahkan ke wilayah sintetis Bati-Bati, tes negatif domisili luar ditambahkan, dan aturan aplikasi dipertahankan. Retest `KaderTest`, `KaderPageTest` dan `KaderImportTest` menghasilkan 24 tes, 392 assertion, exit 0.
+
+Regresi final setelah Pint dengan `SIKAD_PROFILE_LISTS=1` menghasilkan **88 tes lulus, 1.002 assertion, exit 0 dalam 101,772 detik**. Perintah `php vendor/bin/phpunit --colors=never` dijalankan dengan sembilan berkas Feature: `AdminListPerformanceTest`, `AdminRegisterDashboardTest`, `AuditLogPageTest`, `AuditProtectionTest`, `KaderTest`, `KaderPageTest`, `KaderImportTest`, `KaderPersonalTest` dan `PanelAccessCheckpointTest`. Tes gabungan pencarian/filter Audit Log sebelumnya gagal sebelum implementasi. F7-04 tetap terbuka untuk cakupan manual P0 yang belum lengkap.
+
+| Fase target | Skenario | Status dan bukti |
+|---|---|---|
+| F7 | T-01/02/55/56/61, wilayah nasional dan RW/RT | Skenario lokal terdokumentasi pada [F2](#f2---wilayah-nasional-dan-rwrt-15-november-2026). |
+| F7 | T-07/08/24/25/53/68, PLKB dan penugasan Desa | Skenario lokal terdokumentasi pada [F3](#f3---plkb-dan-penugasan-desa-15-november-2026). |
+| F7 | T-03/04/05/28/33/34/37/44–48, Kader dan penugasan Wilayah | Skenario lokal terdokumentasi pada [F4](#f4---identitas-kader-dan-penugasan-wilayah-16-november-2026). |
+| F7 | T-06/09/10/26/27/29/52/62/67/69/70, Poktan dan integritas lintas modul | Skenario lokal terdokumentasi pada [F5](#f5---kelompok-dan-keanggotaan-poktan-17-november-2026). Efek terhadap Register diperiksa oleh `AdminRegisterDashboardTest`. |
+| F7 | T-11/11a/11b, Register | Bukti lokal filter, sumber kolom, masking, histori dan urutan pada [F6](#f6---register-dan-dashboard-admin-17-november-2026). Paginasi lintas halaman setiap jenis masih perlu bukti khusus. |
+| F7 | T-12/13/14/16/40/58/66/71, fitur Kader | Cakupan sintetis pada [K-08](#k-08--panel-pribadi-dan-akun-kader-18-november-2026). Cakupan MVP menunggu keputusan tertulis Balai. |
+| F7 | T-19 (idle/throttle), T-21/22/23/36/41/49/54/63/64/65/72, autentikasi dan kedua panel | Cakupan fondasi pada [F1-13](#f1-13---regresi-keamanan-dua-panel-14-november-2026), [pemulihan Admin](evidence/F1-12-admin-recovery.md) dan [provisioning](evidence/F1-06-final-review.md). Flag mati tetap diuji. |
+| F7 | T-20/47/52/53 dan F-10, konkurensi | Kasus pada `PlkbConcurrencyTest`, `KaderConcurrencyTest` dan `PoktanConcurrencyTest` lulus pada suite awal. Dua worker menguji lock wait, kedua urutan pembatalan/pengganti, keadaan akhir dan audit. |
+| F7 | T-17/35/38/43/46/57/59/73, Audit Log dan redaksi | `AuditLogPageTest`, `AuditServiceTest`, `AuditRedactionTest`, `AuditProtectionTest`, `UserAuditSchemaTest` serta tes rollback tiap modul. MySQL menolak DELETE pada setiap usia di sekitar dua tahun. Probe kredensial sintetis terpisah membuktikan SELECT/INSERT berfungsi dan mutasi/DDL audit ditolak. Tidak ditemukan job aplikasi yang menghapus audit. Verifikasi kredensial runtime dan prosedur retensi instansi menunggu target. |
+| F7 | T-39/50/51/60/78, impor sintetis, tanggal dan normalisasi | `PlkbImportTest`, `KaderImportTest`, `PoktanImportTest`, tes domain dan `BalaiTimezoneTest`. Bukti per modul historis tersedia. Cakupan kombinasi tiap jalur Livewire dan batas tengah malam masih perlu dicocokkan dengan AC. |
+| F7 | T-74, CSRF/output/query/error | `PanelAccessCheckpointTest` mengaktifkan pemeriksaan CSRF pada HTTP Livewire kedua panel dan membuktikan permintaan tanpa token ditolak serta token valid diterima. `AuditLogPageTest` memeriksa markup sintetis ditampilkan sebagai teks dan NIK tersamar. `ObservabilityTest` mencakup error tanpa rahasia. Skenario input menyerupai SQL dan output pada seluruh permukaan terkait masih parsial. |
+| F7 | T-77, repositori dan build; T-42, advisori | `composer audit --locked --no-interaction --format=summary` exit 0, tidak ada advisori. `npm.cmd run build` exit 0, Vite 7.3.7 menghasilkan manifest dan bundle. Berkas tracked untuk pola `.env*`, dump/CSV/SQL/arsip dan berkas kunci diperiksa, hanya contoh environment ditemukan. Visibilitas repo, pemeriksaan rahasia seluruh isi/riwayat dan hasil CI untuk working tree ini belum terverifikasi. |
+| F7 | F-01–F-09, alur Filament | Bukti lokal tersebar pada tes panel, resource dan akun di atas. Pemetaan tes saja tidak menutup skenario manual yang masih terbuka. |
+| F7 | F-11 dan T-75, UX dan query | Lima smoke test Chrome lulus. Profil lokal merekam pertumbuhan query per baris pada Kader, PLKB dan Poktan. Paginasi daftar dan batas opsi desa diuji. Tanggal Indonesia diuji pada Audit Log, Register dan profil/riwayat Kader. |
+| F7 | T-30, staging dan benchmark | Terblokir oleh F0-09/F7-11. [Profil K-05 v1](performance.md#profil-skenario-f7-v1) tersedia. |
+| F8 | T-18/31/32, T-19 (HTTPS target), T-38 (verifikasi ulang akun target) | Belum dijalankan. Mencakup backup/restore, UAT/serah terima, TLS/header target dan hak runtime/migration/restore. |
+| F8 | T-72 (provisioning target), T-73 (restore dan kunci), T-76 (backup/error/uptime target), T-77 (operasional CI/runbook), T-78 (impor nyata), T-79 (privasi/G0) | Belum dijalankan. Cakupan sintetis fase sebelumnya tetap dirujuk di atas. |
+
+**Review F7-10.** Dua checkpoint manusia dapat ditelusuri pada [F1-02 skema](evidence/F1-02-final-review.md), [F1-03 constraint](evidence/F1-03-final-review.md), [F1-04 akses panel](evidence/F1-04-final-review.md), [F1-05 policy](evidence/F1-05-final-review.md), [F1-06 provisioning](evidence/F1-06-final-review.md), [F1-07 password/sesi](evidence/F1-07-final-review.md), [F1-08 login](evidence/F1-08-final-review.md) dan [F1-09 throttle](evidence/F1-09-final-review.md). Bukti F1-10 dan modul berikutnya mencatat delegasi dan review teknis. Untuk lintas modul, bukti dua checkpoint manusia atas audit/redaksi/rollback, locking pada wilayah dan Poktan, akun Kader, dan impor sintetis belum lengkap. Review teknis F7 memperkuat fixture hierarki Bati-Bati, verifikasi penolakan DELETE pada tiap umur audit dan pemeriksaan pagination/opsi relasi. F7-10 tetap terbuka sesuai PRD §15.2.
+
+**Konfigurasi F7-07.** Kedua panel memakai guard `web`, middleware sesi/akun aktif dan pemeriksaan password terkini. Handler log membatasi rincian exception, dan tes observabilitas mencakup respons health/error. `composer validate --strict --no-interaction` menyatakan manifest valid. `.env.example` memakai debug untuk pengembangan; runbook menetapkan `APP_DEBUG=false` dan URL HTTPS untuk target. Atribut cookie pada respons target, HSTS, perlindungan frame, `X-Content-Type-Options`, dan respons error di balik konfigurasi proxy target belum diperiksa.
+
+### Profil daftar lokal F7-05
+
+`SIKAD_PROFILE_LISTS=1` menjalankan `AdminListPerformanceTest` melalui PHPUnit. Profil memuat komponen Livewire awal pada MySQL, dengan pengaturan halaman 25 baris pada dua volume fixture. Volume K-05 berisi 1.000 Kader, 200 kelompok, 50 PLKB, 10.000 audit dan 1.000 keanggotaan Register BKB. Data kecil berisi satu baris tiap daftar. Angka HTML mengukur komponen dalam harness tes. Cache jaringan, rendering browser dan durasi transfer tidak diukur.
+
+| Daftar | Query kecil → K-05 | Ulangan maksimum bentuk query | Ukuran HTML kecil → K-05 |
+|---|---:|---:|---:|
+| Kader | 18 → 258 | 10 → 130 | 67.435 → 349.893 byte |
+| PLKB | 13 → 157 | 8 → 80 | 57.692 → 325.819 byte |
+| Kelompok BKB | 14 → 158 | 8 → 80 | 71.431 → 382.990 byte |
+| Register BKB | 6 → 6 | 1 → 1 | 64.943 → 360.509 byte |
+| Audit Log | 4 → 4 | 1 → 1 | 51.796 → 263.669 byte |
+
+Pada volume K-05, halaman kedua memuat 25 record dengan ID berbeda dari halaman pertama pada kelima daftar. Pilihan desa domisili di form Kader mengembalikan 1 lalu 50 hasil yang tetap di dalam kecamatan terpilih, dengan 1 query pada masing-masing volume. JSON opsi berukuran 87 lalu 4.238 byte pada run tersebut.
+
+Pertumbuhan query perlu ditindaklanjuti sebelum F7-05 ditutup. Pembacaan kode memperlihatkan query ulang akun aktif dan keberadaan record pada policy aksi per baris, walau relasi daftar sudah eager-loaded. Perubahan pada jalur tersebut perlu tetap membuktikan penolakan role, kepemilikan record, dan pencabutan sesi di HTTP serta Livewire. Data di atas adalah diagnostik lokal.
+
+Regresi tanggal Register gagal pada tampilan NULL karena placeholder memakai byte Windows-1252; placeholder diperbaiki menjadi `—` dalam UTF-8. Tes profil dan riwayat Kader menguji nama bulan Indonesia. Tes `AuditLogPageTest` menguji timestamp dengan jam pada zona Balai. Format DATE tersimpan dan date picker mengikuti alur yang ada.
+
+**Peramban F7-05.** `SIKAD_BROWSER_CHECK=1` dan `SIKAD_K08_BROWSER_CHECK=1`, lalu `php vendor/bin/phpunit --filter 'AdminRegisterBrowserTest|test_browser_admin_password_dialog_and_kader_mobile_profile' --colors=never --debug`, menghasilkan dua tes lulus, exit 0. Chrome headless menguji Register pada desktop 1440×1000 dan Admin sempit 390×844, dengan navigasi Tab melalui lima kontrol dan tanpa overflow halaman. Screenshot Register desktop diperiksa; tabel menggunakan gulir horizontal sendiri. Alur akun menguji fokus dialog Admin, penutupan dengan Escape dan penghapusan password sementara dari tampilan. Pada Kader 390×844, Enter membuka profil, NIK tersamar dan halaman tidak meluap. Percobaan awal tertahan pada startup server dan dihentikan. Percobaan ulang sukses dengan izin menjalankan server dan Chrome lokal. Cakupan ini masih berupa smoke test.
+
+Tiga tes opt-in tambahan, `KaderBrowserTest`, `PlkbBrowserTest` dan `PoktanBrowserTest`, lulus dengan **30 assertion**, exit 0 dalam 118,232 detik. Ketiganya mencakup tampilan formulir Admin desktop dan sempit serta navigasi fokus dan label dari lima langkah Tab. Validasi domain tetap tercakup pada feature test Livewire.
+
+Run ulang `AdminRegisterBrowserTest` dengan pencatatan waktu lulus dengan **10 assertion**, exit 0 dalam 49,896 detik. Satu sampel desktop Chrome 157.0.8103.80 pada loopback mencatat first contentful paint 1.844 ms, DOMContentLoaded 1.939 ms, load 2.041 ms, dan akhir unduh aset terakhir 1.911 ms untuk 14 entri link/script/CSS yang terukur. Pencarian tanpa hasil memerlukan 2.699 ms dari sebelum input sampai keadaan kosong terlihat, termasuk debounce dan polling browser. Angka ini bersifat diagnostik lokal. Temuan pertumbuhan query dan pemeriksaan UX di luar alur yang diuji tetap tercatat pada F7-05.
