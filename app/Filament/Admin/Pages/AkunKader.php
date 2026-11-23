@@ -70,14 +70,14 @@ class AkunKader extends Page implements HasTable
             ])
             ->defaultSort('username')
             ->recordActionsColumnLabel('Aksi')->recordActions([ActionGroup::make([
-                Action::make('rename')->label('Ubah username')->authorize(static::canAccess(...))
+                Action::make('rename')->label('Ubah nama pengguna')->authorize(static::canAccess(...))
                     ->fillForm(fn (User $record): array => ['username' => $record->username])
                     ->schema([$this->usernameField(), $this->reasonField()])
                     ->action(function (User $record, array $data, KaderAccounts $accounts, Schema $schema): void {
                         $this->validateAction($schema, fn () => $accounts->rename($record->id, $data['username'], $data['reason']));
                         Notification::make()->success()->title('Username diperbarui')->send();
                     }),
-                Action::make('resetPassword')->label('Reset password')->color('warning')->authorize(static::canAccess(...))
+                Action::make('resetPassword')->label('Atur ulang kata sandi')->color('warning')->authorize(static::canAccess(...))
                     ->modalDescription('Kader perlu masuk kembali dengan password sementara, lalu menggantinya.')
                     ->schema([$this->reasonField()])
                     ->action(function (User $record, array $data, KaderAccounts $accounts, Schema $schema): void {

@@ -61,7 +61,7 @@ class LocalAreaPageTest extends TestCase
     public function test_admin_full_page_create_edit_duplicate_validation_and_delete(): void
     {
         $desa = $this->signIn();
-        $this->get('/admin/rws/create')->assertOk();
+        $this->get('/admin/rws/create')->assertOk()->assertSee('Tambah RW')->assertSee('Simpan dan tambah lagi');
         Livewire::test(CreateRw::class)->fillForm(['desa_kelurahan_kode' => $desa->kode, 'nomor_rw' => '001', 'status_aktif' => true])->call('create')->assertHasNoFormErrors();
         $rw = Rw::sole();
         $this->assertSame('001', $rw->nomor_rw);
