@@ -1,0 +1,119 @@
+﻿:root {
+    --sikad-primary: #2369af;
+    --sikad-text: #1e293b;
+    --sikad-muted: #475569;
+    --sikad-border: #e2e8f0;
+    --sikad-surface: #f8fafc;
+    --sikad-navy: #0c2740;
+}
+.sikad-login {
+    display: flex;
+    min-height: 100svh;
+    background: #fff;
+    color: var(--sikad-text);
+    font-family: Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+    color-scheme: light;
+}
+.sikad-login * { box-sizing: border-box; }
+.sikad-login-photo {
+    display: grid;
+    place-items: center;
+    flex: 1 1 50%;
+    min-width: 0;
+    background: var(--sikad-navy);
+}
+
+.sikad-login-photo img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.sikad-content {
+    flex: 1 1 50%;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 1.5rem;
+}
+.sikad-form { width: 100%; max-width: 26rem; }
+.sikad-brand {
+    color: var(--sikad-muted);
+    font-size: .875rem;
+    font-weight: 500;
+    margin-block-end: .75rem;
+}
+
+.sikad-form h1 {
+    font-size: 1.75rem;
+    line-height: 1.25;
+    margin-block-end: 1.5rem;
+    font-weight: 700;
+}
+
+.sikad-form .fi-simple-header { display: none; }
+.sikad-form .fi-fo-field-label-content { color: var(--sikad-text); font-size: .875rem; }
+.sikad-form .fi-input-wrp {
+    background: #fff;
+    color: var(--sikad-text);
+    border-radius: .5rem;
+    --tw-ring-color: #64748b;
+}
+.sikad-form .fi-input {
+    color: var(--sikad-text);
+    font-size: 1rem;
+    min-height: 2.75rem;
+    padding-block: .75rem;
+}
+.sikad-form .fi-input-wrp:focus-within { outline: 2px solid var(--sikad-primary); outline-offset: 2px; }
+.sikad-form .fi-fo-field-helper-text { color: var(--sikad-muted); font-size: .875rem; line-height: 1.5; }
+.sikad-form .fi-btn {
+    border-radius: .5rem;
+    min-height: 2.75rem;
+    font-size: 1rem;
+    font-weight: 500;
+}
+.sikad-form .fi-btn.fi-color-primary { background: var(--sikad-primary); color: #fff; }
+.sikad-form .fi-btn.fi-color-primary:hover { background: #1c548c; }
+.sikad-form .fi-icon-btn { min-width: 2.75rem; min-height: 2.75rem; color: var(--sikad-muted); }
+.sikad-login-help {
+    color: var(--sikad-muted);
+    font-size: .875rem;
+    margin-block-start: 1.5rem;
+}
+
+.sikad-login-help a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--sikad-control-height);
+    color: var(--sikad-primary);
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: .25rem;
+}
+
+.sikad-login-error {
+    color: #b91c1c;
+    font-size: .875rem;
+}
+
+@media (max-width: 48rem) {
+    .sikad-login-photo { display: none; }
+    .sikad-content { align-items: flex-start; padding: 2rem 1rem; }
+    .sikad-form h1 { font-size: 1.5rem; }
+}
+
+.sikad-remember-username {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    min-block-size: var(--sikad-control-height);
+    font-size: .875rem;
+    cursor: pointer;
+}
+
+.sikad-remember-description {
+    color: var(--sikad-muted);
+}

@@ -164,7 +164,7 @@ class LoginSecurityCheckpointTest extends TestCase
             }], 'authenticate')->assertOk();
 
         $state = json_decode($response->json('components.0.snapshot'), true, flags: JSON_THROW_ON_ERROR);
-        $this->assertSame([__('filament-panels::auth/pages/login.messages.failed')], $state['memo']['errors']['data.username'] ?? null);
+        $this->assertSame(['Tidak dapat masuk. Periksa username dan password, lalu coba lagi.'], $state['memo']['errors']['data.login'] ?? null);
         $this->assertGuest('web');
         $this->assertTrue($user->fresh()->remember_token === null, 'Rejected login must not issue a token.');
     }

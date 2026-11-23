@@ -11,6 +11,7 @@ use Filament\Auth\Http\Responses\Contracts\LoginResponse;
 use Filament\Auth\Pages\Login as BaseLogin;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Components\Attributes\Exposed;
 use Filament\Support\Components\Attributes\Unexposed;
@@ -40,9 +41,13 @@ class Login extends BaseLogin
     {
         return $schema->components([
             TextInput::make('username')->label('Username')->required()->rules(['string'])
-                ->helperText('3–30 karakter: huruf, angka, titik, garis bawah, atau tanda hubung.')
-                ->autocomplete('username')->autofocus(),
-            $this->getPasswordFormComponent()->rules(['string'])->trim(false),
+                ->helperText('Gunakan username yang diberikan pengelola akun.')
+                ->autocomplete('username'),
+            $this->getPasswordFormComponent()
+                ->helperText('Frasa sandi minimal 12 karakter.')
+                ->rules(['string'])
+                ->trim(false),
+            View::make('filament.login-feedback'),
         ]);
     }
 
@@ -99,7 +104,7 @@ class Login extends BaseLogin
 
     protected function throwFailureValidationException(): never
     {
-        throw ValidationException::withMessages(['data.username' => __('filament-panels::auth/pages/login.messages.failed')]);
+        throw ValidationException::withMessages(['data.login' => 'Tidak dapat masuk. Periksa username dan password, lalu coba lagi.']);
     }
 
     public function dehydrate(): void

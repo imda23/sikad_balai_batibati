@@ -5,6 +5,7 @@ namespace App\Providers\Filament;
 use App\Filament\Login;
 use App\Http\Middleware\EnsureActiveSession;
 use App\Http\Middleware\EnsureCurrentPasswordSession;
+use Filament\Enums\ThemeMode;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -28,6 +29,10 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->brandName('SIKAD')
+            ->brandLogo(fn () => view('filament.admin.brand'))
+            ->brandLogoHeight('2.5rem')
+            ->viteTheme('resources/css/filament/theme.css')
+            ->defaultThemeMode(ThemeMode::Light)
             ->font('Roboto', url: asset('css/fonts.css'), provider: LocalFontProvider::class)
             ->path('admin')
             ->authGuard('web')

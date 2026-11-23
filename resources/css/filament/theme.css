@@ -1,0 +1,68 @@
+﻿@import '../../../vendor/filament/filament/resources/css/theme.css';
+@import './login.css';
+@import './admin.css';
+
+@source '../../../app/Filament';
+@source '../../views/filament';
+
+.fi-body {
+    --font-family: Roboto, Helvetica, Arial, sans-serif;
+    --sikad-control-height: 2.75rem;
+    --sikad-control-radius: .5rem;
+    --sikad-panel-radius: .75rem;
+}
+
+html:not(.dark) .fi-body {
+    background: white;
+    color: var(--sikad-text);
+}
+
+.fi-body .fi-header-heading {
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+@media (min-width: 48rem) {
+    .fi-body .fi-header-heading { font-size: 1.75rem; }
+}
+
+.fi-body :is(.fi-section, .fi-ta-ctn, .fi-wi-stats-overview-stat) {
+    border-radius: var(--sikad-panel-radius);
+}
+
+.fi-body :is(.fi-input-wrp, .fi-btn) {
+    border-radius: var(--sikad-control-radius);
+}
+
+.fi-body :is(.fi-input, .fi-select-input, .fi-btn.fi-color-primary) {
+    min-height: var(--sikad-control-height);
+    font-size: 1rem;
+}
+
+html:not(.dark) .fi-body .fi-btn.fi-color-primary:not(.fi-outlined, label, [aria-pressed]) {
+    --bg: var(--sikad-primary);
+    --text: white;
+    --hover-bg: #1c548c;
+    --hover-text: white;
+}
+
+.fi-body :is(a, button, summary):focus-visible {
+    outline: 2px solid var(--sikad-primary);
+    outline-offset: 2px;
+}
+
+.fi-body .fi-input-wrp:focus-within {
+    outline: 2px solid var(--sikad-primary);
+    outline-offset: 2px;
+}
+
+.sikad-chart-data {
+    margin-block-start: .75rem;
+    padding: 1rem;
+}
+
+.sikad-chart-data summary { cursor: pointer; }
+.sikad-chart-data table { width: 100%; margin-block-start: .75rem; text-align: start; }
+.sikad-chart-data caption { text-align: start; font-weight: 600; }
+.sikad-chart-data :is(th, td) { padding: .5rem; text-align: start; }

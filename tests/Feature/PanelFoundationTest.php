@@ -11,7 +11,7 @@ class PanelFoundationTest extends TestCase
     {
         $this->bootWithKaderPanel(false);
 
-        $this->get('/admin/login')->assertOk();
+        $this->get('/admin/login')->assertOk()->assertSee('Masuk ke Panel Admin')->assertDontSee('Pengelolaan data Balai');
         $this->get('/admin')->assertRedirect(route('filament.admin.auth.login'));
         $this->get('/kader/login')->assertNotFound();
         $this->get('/kader')->assertNotFound();
@@ -23,7 +23,7 @@ class PanelFoundationTest extends TestCase
         $this->bootWithKaderPanel(true);
 
         $this->get('/admin/login')->assertOk();
-        $this->get('/kader/login')->assertOk();
+        $this->get('/kader/login')->assertOk()->assertSee('Masuk ke Panel Kader')->assertSee('Masuk ke Panel Admin');
         $this->get('/admin')->assertRedirect(route('filament.admin.auth.login'));
         $this->get('/kader')->assertRedirect(route('filament.kader.auth.login'));
         $this->assertSame(['admin', 'kader'], array_keys(Filament::getPanels()));
