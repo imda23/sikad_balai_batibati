@@ -66,6 +66,7 @@ Aset: NIK, data domisili, kontak Kader/PLKB, riwayat tugas, akun, database dan b
 - Audit Log read-only di UI, model/service dan database wajib: batasi akun runtime ke INSERT/SELECT pada audit_logs tanpa UPDATE/DELETE/DDL/kemampuan menonaktifkan pengaman, atau trigger setara yang terbukti menolak mutasi runtime (FR-10). Kredensial migration/restore/pemeliharaan terpisah dan tidak tersedia bagi aplikasi; verifikasi kemampuan hosting sejak F0-09. Tidak ada fallback model-only tanpa keputusan; audit bukan pengganti backup atau proteksi terhadap DBA berwenang penuh.
 - NIK disamarkan di daftar; ekspor data sensitif tidak tersedia kecuali disetujui kemudian.
 - Log aplikasi dan pelacak error difilter agar tidak memuat nilai NIK, password, token atau isi form sensitif.
+- F1-15: handler pelaporan exception hanya mencatat pesan tetap, jenis exception, file dan baris; pesan mentah, trace/argumen, request serta context exception tidak diteruskan. Feed JSON channel `errors` tetap melewati penyaring log F1-10. Log eksplisit wajib memakai pesan tetap/metadata teknis tanpa dump form atau PII bebas; redaksi bukan pendeteksi semua nama/email dalam teks. Aktivasi collector/monitor target dan bukti alert tetap F7/F8; prosedur ada pada deployment guide.
 - Data uji sintetis; GitHub private, `.gitignore` melindungi `.env`, dump, backup, berkas CSV impor, file credential.
 - **Privasi (PRD §16.2):** inventaris data pribadi, tujuan, akses, retensi, peran pengendali (Balai) dan pelaksana teknis (developer), prosedur insiden, dan penelaahan hukum oleh Balai (termasuk UU No. 27 Tahun 2022). Data nyata hanya setelah G0.
 
@@ -95,3 +96,21 @@ Review manusia atas rancangan/tes negatif dilakukan sebelum implementasi area kr
 ## Kebijakan yang masih menunggu keputusan
 
 Kanal penyerahan password sementara, penanggung jawab pemulihan darurat, retensi tambahan selain Audit Log (K-11 usulan), dan keputusan K-08 perlu didokumentasikan bersama instansi sebelum produksi. Delegasi pengembangan tidak mengesampingkan kepemilikan data, kredensial dan proses UAT oleh instansi.
+
+## Implementasi keamanan password F1-07
+
+Rancangan r1 dan r1b disetujui pengguna pada 13 November 2026. Action perubahan password sendiri memakai policy, validasi server, User row lock dan satu PDO transaksi untuk password/forced flag/audit. Save atau audit create yang dibatalkan event diperlakukan sebagai kegagalan, bukan sukses. Sesi pelaku dirotasi/persist/read-back hanya sesudah commit; stamp HMAC kredensial pada setiap HTTP/Livewire menolak sesi lain/ID lama walau cleanup gagal. Payload rahasia tidak dikembalikan pada snapshot, flash, notifikasi, audit atau log.
+
+Hash baru Argon2id native mendukung frasa sandi panjang tanpa pemotongan bcrypt 72 byte. Verifikasi bcrypt lama tetap tersedia; auto-rehash login sengaja dimatikan karena dapat menimpa perubahan password dari model lama yang tertahan setelah validasi. Konversi hash melalui action yang dikunci/diaudit. [Bukti hasil dan batas](evidence/F1-07-final-review.md); review akhir manusia disetujui pengguna pada 13 November 2026; F1-07 selesai. Ini tidak menutup login/idle/remember-me F1-08, throttle F1-09, general audit F1-10 atau operasional/G0.
+
+## Implementasi login dan sesi F1-08
+
+Rancangan r1 disetujui pengguna 13 November 2026. Login native Filament bersama memakai Username::validated, password tidak ditrim, error generik dan tidak memuat rahasia di respons/snapshot. SessionOnlyGuard menolak recaller dan remember=true, mempertahankan HMAC stamp serta menghapus token legacy pada logout. Login sukses membutuhkan bukti read-back penyimpanan sesi; kegagalan persistence mengakhiri autentikasi.
+
+EnsureActiveSession persistent berprioritas sebelum Authenticate memakai fresh write-PDO User dan timestamp server; >=1800 detik, baseline hilang/invalid/masa depan ditolak. Akun nonaktif teramati mengosongkan payload semua sesi akun sebelum best-effort delete; akun lain tetap aktif. Pengosongan payload DB gagal mengembalikan 503 dan mengakhiri sesi request, bukan klaim durable revoke. Service status F6-05 tetap harus mengikat revokasi/audit/status, termasuk transisi tanpa request. [Hasil aktual, temuan dan batas](evidence/F1-08-final-review.md); checkpoint akhir manusia disetujui pengguna pada 13 November 2026; F1-08 selesai. K-01/HTTPS operasional/general audit/G0 tetap tugas terkait.
+
+## Implementasi throttle F1-09
+
+R1 disetujui pengguna 13 November 2026. LoginThrottle bersama menggunakan config K-01 (5 identitas/30 IP, window900/cooldown900), dua lock database urut dan key HMAC tanpa nilai mentah. Hit gagal membuka window tetap; cooldown berdiri sendiri dari waktu ambang tercapai. Sukses persistensi hanya menghapus identitas; retry blocked tidak menambah hit atau memperpanjang expiry. Input invalid tetap dihitung IP, pesan tidak mengungkap akun/pembatas.
+
+Transaksi dua counter/deletion/read-back memakai PDO terpin dan memeriksa koneksi data/lock bebas outer transaction. State/config/cache/lease/put/forget/release gagal menolak autentikasi; kegagalan cache sesudah persistensi login mencabut sesi. Native limiter authenticate hanya dilewati dalam wrapper K-01. [Bukti aktual dan batas](evidence/F1-09-final-review.md); checkpoint akhir manusia F1-09 disetujui pengguna pada 13 November 2026; tugas selesai. Penghapusan cache/rotasi APP_KEY mempengaruhi state/namespace dan perlu prosedur operasional; general audit/NIK/HTTPS/MFA tetap tugas terkait.

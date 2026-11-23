@@ -13,7 +13,7 @@
 1. Gunakan `BIGINT UNSIGNED` auto-increment untuk ID internal entitas operasional; NIK dan kode SIGA bukan primary key internal.
 2. Simpan kode wilayah referensi sebagai **string**, bukan angka, agar format dan nol di depan tetap terjaga.
 3. Dataset awal referensi wilayah berasal dari [cahyadsn/wilayah](https://github.com/cahyadsn/wilayah), diimpor ke MySQL; struktur fisik perlu dipetakan ke skema dataset aktual. Referensi Provinsi–Desa/Kelurahan read-only di UI Admin.
-4. Data RW/RT operasional dikelola Admin melalui CRUD. Referensi domisili Kader dapat berada di luar kecamatan operasional Balai.
+4. Data RW/RT operasional dikelola Admin melalui CRUD. Referensi baru atau perubahan domisili Kader dibatasi ke 14 desa Kecamatan Bati-Bati. Alamat lama tetap dapat dibaca jika referensinya masih tersedia.
 5. Gunakan foreign key dengan kebijakan `RESTRICT`/`NO ACTION` pada data bersejarah agar penghapusan tidak memutus relasi.
 6. Setiap tabel operasional memiliki `created_at` dan `updated_at`, kecuali tabel referensi impor yang mengikuti sumber.
 7. Tanggal penugasan historis boleh diisi mundur, dengan validasi konflik periode. Penugasan Wilayah, PLKB dan keanggotaan Poktan aktif jika `tanggal_berakhir IS NULL AND dibatalkan_at IS NULL`.
@@ -123,7 +123,7 @@ Field opsional yang kosong disimpan `NULL`, termasuk teks opsional kosong/hanya 
 | `status_aktif` | BOOLEAN | NN, default true |
 | `created_at`, `updated_at` | TIMESTAMP | Laravel |
 
-**UQ wajib:** (`desa_kelurahan_kode`, kunci pembanding nomor RW ternormalisasi). UNIQUE teks mentah (`desa_kelurahan_kode`, `nomor_rw`) saja tidak memenuhi FR-01. Nomor tampilan tetap teks agar format seperti `001` terjaga.
+**UQ wajib:** (`desa_kelurahan_kode`, kunci pembanding nomor RW ternormalisasi). UNIQUE teks mentah (`desa_kelurahan_kode`, `nomor_rw`) saja tidak memenuhi FR-01. Nomor baru atau yang diubah berisi 1-3 digit dan disimpan sebagai teks agar format seperti `001` terjaga.
 
 ### 4.6 `rt`
 
@@ -141,7 +141,7 @@ Field opsional yang kosong disimpan `NULL`, termasuk teks opsional kosong/hanya 
 | `status_aktif` | BOOLEAN | NN, default true |
 | `created_at`, `updated_at` | TIMESTAMP | Laravel |
 
-**UQ wajib:** (`rw_id`, kunci pembanding nomor RT ternormalisasi). UNIQUE teks mentah saja tidak memenuhi FR-01. RT yang dinonaktifkan tidak boleh dipilih untuk pencatatan operasional baru.
+**UQ wajib:** (`rw_id`, kunci pembanding nomor RT ternormalisasi). UNIQUE teks mentah saja tidak memenuhi FR-01. Nomor baru atau yang diubah berisi 1-3 digit. RT yang dinonaktifkan tidak boleh dipilih untuk pencatatan operasional baru.
 
 ### 4.7 `plkb`
 
@@ -204,7 +204,7 @@ Satu PLKB dapat memiliki banyak wilayah binaan; satu desa dapat memiliki banyak 
 | `alamat_lengkap_tambahan` | TEXT | NULL, opsional K-06 |
 | `created_at`, `updated_at` | TIMESTAMP | Laravel |
 
-Domisili Kader boleh di luar kecamatan Balai. Hierarki pilihan provinsi–desa harus divalidasi. Koreksi NIK tidak mengubah `id` maupun riwayat.
+Domisili baru atau perubahan domisili Kader wajib berada di Kecamatan Bati-Bati. Hierarki pilihan provinsi–desa harus divalidasi. Koreksi NIK tidak mengubah `id` maupun riwayat.
 
 ### 4.10 `penugasan_kader_wilayah`
 
@@ -283,6 +283,7 @@ MVP tidak memakai remember-me (PRD FR-08). Jangan menambahkan kolom `remember_to
 | `role` | ENUM('admin','kader') | NN |
 | `status_aktif` | BOOLEAN | NN |
 | `wajib_ganti_password` | BOOLEAN | NN, default sesuai alur akun |
+| `session_version` | VARCHAR(32) | Nullable. Penanda generasi sesi, dirotasi saat akun Kader dinonaktifkan |
 | `created_at`, `updated_at` | TIMESTAMP | Laravel |
 
 Aturan: `role='kader'` harus memiliki `kader_id`; `role='admin'` tidak memakai `kader_id`. Tidak ada registrasi publik atau tambah Admin di UI. Akun Kader dibuat dari identitas Kader yang sudah ada; satu Kader maksimal satu akun. Akun nonaktif tidak dapat login dan sesi aktif harus dicabut. Penugasan tidak otomatis berakhir saat akun dinonaktifkan. Login memakai `username`. Jika Filament/Laravel membutuhkan kolom `email`, buat nullable dan **tidak dipakai** untuk autentikasi atau reset password. Kolom Laravel autentikasi lain (mis. `remember_token`) ditambahkan hanya jika diperlukan oleh implementasi.

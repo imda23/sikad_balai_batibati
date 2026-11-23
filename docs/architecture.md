@@ -177,3 +177,21 @@ Prasyarat F1-01/F1-02: periksa sumber, versi, lisensi, struktur dan pemetaan kod
 Kode SIGA resmi, pilihan atribut PLKB, kecamatan/Desa operasional (dimajukan ke F0-10), vendor hosting (F0-09), domain, pemegang kredensial, perangkat minimum, K-08 dan persetujuan UAT. Delegasi proyek kepada pengembang tidak memindahkan kepemilikan aset ke pribadi pengembang.
 
 **Rujukan:** `PRD.md` untuk bisnis; `schema_database.md` skema; `security.md` kontrol; `testing.md` bukti.
+
+## Catatan implementasi F1-07
+
+PasswordPage bersama menjadi Page Filament Admin dan Page keamanan Kader berflag, tanpa fitur profil/identitas/riwayat pribadi. ChangeOwnPassword menyelesaikan target dari guard web, mengunci users dan mengaudit pada PinnedMySqlConnection; InitialAdminConnection mempertahankan API adapter yang sama. Exception sensitif disaring, kegagalan audit/veto rollback sebelum efek eksternal.
+
+PasswordSession hanya memperbarui ID/stamp pelaku setelah commit nyata, memverifikasi persistensi dengan Store read-back, dan membersihkan sesi lain akun terkait secara terarah. Middleware persistent memeriksa kredensial DB terkini, tanpa mengadopsi stamp baru pada request biasa. Rehash otomatis login tidak menulis hash dari principal lama; hash baru Argon2id dibuat melalui action password atomik. [Hasil aktual dan batas F1-07](evidence/F1-07-final-review.md); checkpoint akhir manusia disetujui pengguna pada 13 November 2026 dan F1-07 selesai; tugas keamanan/operasional lain tetap terpisah.
+
+## Catatan implementasi F1-08
+
+Login bersama merupakan turunan Filament Auth Login yang didaftarkan pada kedua provider. Guard web menggunakan session-only (turunan SessionGuard), diinisialisasi sesuai AuthManager versi terpasang; tidak menambah provider akun/database kedua. Cookie recaller tidak diterima dan remember tidak diteruskan. EnsureActiveSession persistent berada sebelum Authenticate melalui priority list Laravel, kemudian pemeriksaan stamp/forced routing F1-07 tetap berlaku. Timestamp server berada di session storage, bukan state Livewire; lifetime tetap 30 menit.
+
+Revokasi akun nonaktif teramati mengosongkan payload sesi user_id terkait sebelum physical cleanup. Login yang gagal persistensi mengakhiri autentikasi; NullSessionHandler hanya berlaku pada sisa request gagal untuk mencegah exception penyimpanan ulang. Tidak mengubah penyimpanan sesi normal. [Hasil aktual dan batas](evidence/F1-08-final-review.md); checkpoint akhir manusia disetujui pengguna pada 13 November 2026; F1-08 selesai. Service status F6-05, K-01 F1-09 dan general audit F1-10 tetap tugas tersendiri.
+
+## Catatan implementasi F1-09
+
+LoginThrottle::handle membungkus native autentikasi/persistensi kedua panel dengan state database cache bersama. Dua lock diurutkan menurut key; identity/IP tidak dibedakan oleh panel/keberadaan akun. Counter mempunyai expiry window dan cooldown terpisah; retry blocked tidak menjalankan callback. Transaksi pendek counter/identity deletion/read-back memakai PinnedMySqlConnection yang sudah ada, mengembalikan source store connection finally; autentikasi native berlangsung di luar transaksi itu.
+
+Private scope pada Login menyelaraskan native authenticate rateLimit dengan K-01 tanpa membuka jalur alternatif atau menonaktifkan limiter metode lain. Tidak ada dependency, model, migration atau koneksi akun kedua. [Hasil aktual, dua proses dan batas](evidence/F1-09-final-review.md); checkpoint akhir manusia F1-09 disetujui pengguna pada 13 November 2026; tugas selesai. Privilege cache/cache_locks runtime berbeda dari batas baca/tulis Audit Log F1-10.

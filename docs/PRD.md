@@ -35,7 +35,7 @@ Website internal untuk mengelola referensi wilayah, RW/RT, PLKB, identitas dan p
 ### 3.1 Termasuk MVP
 
 1. Login, logout, ubah password, password sementara wajib diganti, middleware otorisasi.
-2. Referensi wilayah nasional baca-saja; CRUD RW dan RT lokal.
+2. Referensi wilayah Bati-Bati baca-saja; CRUD RW dan RT lokal melalui Data Wilayah.
 3. CRUD PLKB dan pengelolaan riwayat penugasan wilayah binaan.
 4. CRUD identitas Kader; penugasan PPKBD/Sub PPKBD; keanggotaan Poktan dan riwayat.
 5. CRUD Kelompok Kegiatan melalui lima submenu Dallap → Kartu Pendaftaran.
@@ -61,9 +61,6 @@ Website internal untuk mengelola referensi wilayah, RW/RT, PLKB, identitas dan p
 Dashboard
 Master Data
   Data Wilayah
-    Referensi Wilayah Kemendagri
-    Data RW
-    Data RT
   Data Petugas Lapangan (PLKB)
   Data Kader
     Kader Wilayah (PPKBD / Sub PPKBD)
@@ -107,8 +104,8 @@ Audit membandingkan nilai setelah normalisasi domain dan sebelum redaksi: input 
 
 - **RW nonaktif dan status RT:** menonaktifkan RW tidak mengubah `status_aktif` RT anak. RT hanya dapat dipilih untuk entri operasional baru bila RT dan RW induknya sama-sama aktif; validasi backend wajib menolak pilihan RT di bawah RW nonaktif, termasuk request dimodifikasi. Mengaktifkan kembali RW tidak mengaktifkan RT yang sebelumnya nonaktif. Relasi dan histori yang sudah tersimpan tetap utuh dan dapat ditampilkan; perubahan status induk tidak mengakhiri penugasan atau keanggotaan secara otomatis. Ketentuan ini tidak berlaku pada RW/RT domisili Kader yang berupa teks.
 - **Kesetaraan nomor RW/RT:** `1`, `01` dan `001` dianggap nomor yang sama. Keunikan RW berlaku per Desa/Kelurahan; RT per RW. Format teks dengan nol depan tetap dapat disimpan/ditampilkan, tetapi pemeriksaan unik menggunakan nilai pembanding yang mengabaikan nol depan setelah trim spasi tepi. Berlaku pada create/update dan jalur impor yang tersedia; jangan mengandalkan validasi UI saja. Aturan ini tidak mengubah kode referensi wilayah, kode SIGA atau RW/RT domisili Kader yang berupa teks bebas.
-- Hierarki `provinsi → kabupaten/kota → kecamatan → desa/kelurahan` diimpor dari dataset komunitas `cahyadsn/wilayah` berbasis referensi Kemendagri; **sumber, versi, lisensi, struktur dan pemetaan kode wajib diperiksa sebelum F1-01/F1-02; hasilnya diverifikasi kembali saat impor F2**. Admin hanya membaca referensi nasional.
-- Data operasional hanya dalam kecamatan Balai. Domisili Kader dapat di luar kecamatan. Kecamatan operasional ditetapkan sebagai **konfigurasi aplikasi** (kode kecamatan), bukan tabel baru; nilainya dikonfirmasi Balai pada F0 (prototipe memakai kode placeholder yang terdokumentasi).
+- Hierarki `provinsi → kabupaten/kota → kecamatan → desa/kelurahan` diimpor dari dataset komunitas `cahyadsn/wilayah` berbasis referensi Kemendagri; **sumber, versi, lisensi, struktur dan pemetaan kode wajib diperiksa sebelum F1-01/F1-02; hasilnya diverifikasi kembali saat impor F2**. Impor hanya Kalimantan Selatan, Tanah Laut, Bati-Bati dan 14 desanya. Admin membaca referensi tersebut dan mengelola RW/RT melalui halaman Data Wilayah.
+- Data operasional hanya dalam kecamatan Balai. Domisili baru atau perubahan domisili Kader dibatasi ke 14 desa Kecamatan Bati-Bati. Kecamatan operasional ditetapkan sebagai **konfigurasi aplikasi** (kode kecamatan), bukan tabel baru; nilainya dikonfirmasi Balai pada F0 (prototipe memakai kode placeholder yang terdokumentasi).
 - Admin CRUD RW dalam Desa/Kelurahan dan RT dalam RW. Nomor RW unik per Desa; nomor RT unik per RW; kode/nomor disimpan sebagai teks bila diperlukan untuk menjaga nol awal.
 - RW/RT yang sudah digunakan tidak dihapus permanen; nonaktifkan. Referensi nonaktif tidak tersedia untuk penugasan/entri baru.
 - Pembaruan dataset nasional hanya melalui prosedur teknis manual, setelah validasi dan backup; tidak ada tombol update dataset di Admin.
@@ -219,7 +216,7 @@ Audit membandingkan nilai setelah normalisasi domain dan sebelum redaksi: input 
 | ID | User story | Acceptance criteria yang dapat diuji | Prioritas |
 |---|---|---|---|
 | US-01 | Sebagai Admin, saya ingin melihat wilayah nasional dan mengelola RW/RT | Nasional read-only; RW unik per Desa, RT unik per RW; FK/hierarki valid; referensi terpakai tidak hard-delete | P0 |
-| US-02 | Sebagai Admin, saya ingin mendaftarkan Kader satu kali | NIK 16 digit unik; duplikat ditolak; domisili lintas kecamatan diizinkan; penugasan luar kecamatan ditolak | P0 |
+| US-02 | Sebagai Admin, saya ingin mendaftarkan Kader satu kali | NIK 16 digit unik; duplikat ditolak; domisili baru atau perubahan domisili dibatasi ke 14 desa Bati-Bati; penugasan luar kecamatan ditolak | P0 |
 | US-03 | Sebagai Admin, saya ingin menunjuk PPKBD/Sub PPKBD | Satu tugas Wilayah aktif per Kader; satu petugas aktif per target; perubahan tersimpan atomik | P0 |
 | US-04 | Sebagai Admin, saya ingin mengganti/mengakhiri penugasan | Alasan dan tanggal wajib; histori dapat dilihat; interval tidak tumpang tindih; audit ada | P0 |
 | US-05 | Sebagai Admin, saya ingin menugaskan Kader ke Poktan | Maksimal satu Poktan aktif per Kader; perpindahan menutup lama dan membuat baru atomik; histori tetap | P0 |

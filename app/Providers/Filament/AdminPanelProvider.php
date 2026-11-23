@@ -2,16 +2,19 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Login;
+use App\Http\Middleware\EnsureActiveSession;
+use App\Http\Middleware\EnsureCurrentPasswordSession;
+use Filament\Enums\ThemeMode;
+use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
-use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
-use Filament\Pages\Dashboard;
+use Filament\Navigation\NavigationItem;
 use Filament\Panel;
 use Filament\PanelProvider;
-use Filament\Support\Colors\Color;
+use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\AccountWidget;
-use Filament\Widgets\FilamentInfoWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -26,26 +29,55 @@ class AdminPanelProvider extends PanelProvider
         return $panel
             ->default()
             ->id('admin')
+            ->brandName('SIKAD')
+            ->brandLogo(fn () => view('filament.admin.brand'))
+            ->brandLogoHeight('2.5rem')
+            ->sidebarWidth('16rem')
+            ->sidebarCollapsibleOnDesktop()
+            ->navigationItems([
+                NavigationItem::make('Data Kader')
+                    ->key('admin-master-data-kader')
+                    ->group('Master Data')
+                    ->sort(40)
+                    ->icon(Heroicon::OutlinedUserGroup)
+                    ->extraAttributes(['class' => 'sikad-kader-navigation', 'data-sikad-kader-dropdown' => true]),
+                NavigationItem::make('Kartu Pendaftaran')
+                    ->key('admin-dallap-registration')
+                    ->group('Dallap')
+                    ->sort(10)
+                    ->icon(Heroicon::OutlinedClipboardDocumentList)
+                    ->extraAttributes(['data-sikad-sidebar-dropdown' => true]),
+                NavigationItem::make('Register')
+                    ->key('admin-dallap-register')
+                    ->group('Dallap')
+                    ->sort(20)
+                    ->icon(Heroicon::OutlinedListBullet)
+                    ->extraAttributes(['data-sikad-sidebar-dropdown' => true]),
+            ])
+            ->navigationGroups([
+                'Master Data',
+                'Dallap',
+                'Akun',
+            ])
+            ->viteTheme('resources/css/filament/theme.css')
+            ->defaultThemeMode(ThemeMode::Light)
+            ->font('Roboto', url: asset('css/fonts.css'), provider: LocalFontProvider::class)
             ->path('admin')
-            ->login()
+            ->authGuard('web')
+            ->login(Login::class)
             ->colors([
-                'primary' => Color::Amber,
+                'primary' => '#2369AF',
             ])
-            ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
-            ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
-            ->pages([
-                Dashboard::class,
-            ])
-            ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
+            ->discoverResources(in: app_path('Filament/Admin/Resources'), for: 'App\Filament\Admin\Resources')
+            ->discoverPages(in: app_path('Filament/Admin/Pages'), for: 'App\Filament\Admin\Pages')
+            ->discoverWidgets(in: app_path('Filament/Admin/Widgets'), for: 'App\Filament\Admin\Widgets')
             ->widgets([
                 AccountWidget::class,
-                FilamentInfoWidget::class,
             ])
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
                 StartSession::class,
-                AuthenticateSession::class,
                 ShareErrorsFromSession::class,
                 PreventRequestForgery::class,
                 SubstituteBindings::class,
@@ -53,7 +85,9 @@ class AdminPanelProvider extends PanelProvider
                 DispatchServingFilamentEvent::class,
             ])
             ->authMiddleware([
+                EnsureActiveSession::class,
                 Authenticate::class,
-            ]);
+                EnsureCurrentPasswordSession::class,
+            ], isPersistent: true);
     }
 }

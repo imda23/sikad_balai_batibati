@@ -20,6 +20,17 @@
 - **Master Data → Manajemen Akun** *(tersedia bila panel Kader diaktifkan, keputusan K-08)*: buat akun untuk Kader yang sudah ada, reset password sementara, aktif/nonaktif akun dengan alasan.
 - **Pengaturan → Audit Log:** lihat riwayat tindakan administratif; tidak dapat diedit/hapus lewat UI. NIK pada log ditampilkan tersamar.
 
+## Alur Kader dan penugasan Wilayah yang tersedia (F4)
+
+1. Buka **Master Data → Kader**, lalu tambah identitas pada halaman penuh. Isi NIK, nama, jenis kelamin, tanggal lahir dan domisili empat tingkat. Pilih wilayah dari provinsi ke Desa/Kelurahan; mengganti induk mengosongkan pilihan turunannya. RW/RT domisili adalah teks bebas dan boleh berbeda dari wilayah penugasan.
+2. Daftar menyamarkan NIK; **Detail/Ubah** hanya untuk Admin yang berwenang. Koreksi NIK memerlukan alasan, mempertahankan ID dan seluruh riwayat. Identitas dengan akun atau riwayat tidak dapat dihapus.
+3. Buka **Master Data → Penugasan Wilayah**, lalu tambah penugasan pada halaman penuh. Pilih Kader, jenis PPKBD beserta Desa/Kelurahan atau Sub PPKBD beserta RW aktif. Tanggal sebelum hari ini memerlukan alasan pencatatan. Target harus dalam kecamatan operasional.
+4. Gunakan **Ganti Kader** pada penugasan aktif untuk mengganti petugas pada target yang sama. Gunakan **Pindahkan Kader** untuk memindahkan petugas yang sama ke target/jenis lain. Keduanya memerlukan alasan dan tanggal mulai baru setelah tanggal mulai lama; sistem menutup tugas lama pada sehari sebelumnya (H-1) dan menyimpan tugas baru sekaligus. Target terisi atau periode Kader yang bertumpuk ditolak tanpa perubahan parsial.
+5. **Koreksi periode** hanya mengubah tanggal/alasan riwayat sah. **Akhiri penugasan** untuk tugas yang benar-benar dijalankan; tanggal akhir tidak boleh di masa depan atau sebelum mulai. **Batalkan entri keliru** untuk kesalahan petugas/target, dengan alasan wajib dan tanggal asli dipertahankan. Entri batal tetap terlihat berlabel **Dibatalkan**, tanpa edit/hapus/restore; buat pengganti lewat tambah penugasan.
+6. Gunakan filter Kader, jenis dan status pada riwayat; tautan **Riwayat Wilayah** pada daftar identitas membuka filter Kader terkait. Status penugasan independen dari akun dan keanggotaan Poktan.
+
+Konfirmasi K-04/K-06 dan demo DG-2 masih pending Balai. Modul Poktan, akun dan dashboard mengikuti fase masing-masing; uraian menu rencana di atas bukan bukti bahwa modul itu sudah tersedia.
+
 ## Aturan saat mengubah data
 - NIK Kader/PLKB harus 16 digit unik; koreksi NIK Kader wajib alasan dan dicatat audit.
 - Identitas Kader: NIK, nama, jenis kelamin, tanggal lahir dan domisili (provinsi sampai desa) wajib; tempat lahir, telepon, RW/RT domisili dan alamat tambahan opsional.
