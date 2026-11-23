@@ -6,6 +6,7 @@ use App\AccountAuthorization;
 use App\Filament\Admin\Resources\Registers\Pages\ListRegisters;
 use App\Models\Kader;
 use App\Models\KeanggotaanPoktan;
+use App\PoktanService;
 use Carbon\CarbonImmutable;
 use Filament\Resources\Resource;
 use Filament\Tables\Columns\TextColumn;
@@ -20,7 +21,7 @@ class RegisterResource extends Resource
 
     public static function getNavigationLabel(): string
     {
-        return 'Register '.static::KIND;
+        return static::KIND;
     }
 
     protected static ?string $model = KeanggotaanPoktan::class;
@@ -30,6 +31,13 @@ class RegisterResource extends Resource
     protected static ?string $pluralModelLabel = 'Register Dallap';
 
     protected static string|\UnitEnum|null $navigationGroup = 'Dallap';
+
+    protected static ?string $navigationParentItem = 'admin-dallap-register';
+
+    public static function getNavigationSort(): ?int
+    {
+        return array_search(static::KIND, PoktanService::KINDS, true);
+    }
 
     public static function canViewAny(): bool
     {
@@ -58,7 +66,7 @@ class RegisterResource extends Resource
 
     public static function table(Table $table): Table
     {
-        return $table->columns([
+        return $table->heading('Daftar keanggotaan '.static::KIND)->searchPlaceholder('Cari nama Kader, kelompok, atau kode')->columns([
             TextColumn::make('kader.nama_lengkap')->label('Nama Kader')->searchable(),
             TextColumn::make('nik_tersamar')->label('NIK')->state(fn (KeanggotaanPoktan $record): string => substr($record->kader->nik, 0, 6).'******'.substr($record->kader->nik, -4)),
             TextColumn::make('kelompokKegiatan.jenis_kelompok')->label('Jenis'),
@@ -67,7 +75,7 @@ class RegisterResource extends Resource
             TextColumn::make('kelompokKegiatan.desaKelurahan.nama')->label('Desa/Kelurahan kelompok'),
             TextColumn::make('status')->state(fn (KeanggotaanPoktan $record): string => $record->tanggal_berakhir === null ? 'Aktif' : 'Berakhir')->badge(),
             TextColumn::make('tanggal_mulai')->label('Tanggal mulai')->formatStateUsing(fn (mixed $state): string => CarbonImmutable::parse($state)->locale('id')->translatedFormat('j F Y')),
-            TextColumn::make('tanggal_berakhir')->label('Tanggal akhir')->placeholder('—')->formatStateUsing(fn (mixed $state): string => CarbonImmutable::parse($state)->locale('id')->translatedFormat('j F Y')),
+            TextColumn::make('tanggal_berakhir')->label('Tanggal akhir')->placeholder('â€”')->formatStateUsing(fn (mixed $state): string => CarbonImmutable::parse($state)->locale('id')->translatedFormat('j F Y')),
         ])->filters([
             SelectFilter::make('status')->options(['aktif' => 'Aktif', 'berakhir' => 'Berakhir', 'semua' => 'Semua'])->default('aktif')->query(fn (Builder $query, array $data): Builder => match ($data['value'] ?? 'aktif') {
                 'semua' => $query, 'berakhir' => $query->whereNotNull('tanggal_berakhir'), default => $query->whereNull('tanggal_berakhir')

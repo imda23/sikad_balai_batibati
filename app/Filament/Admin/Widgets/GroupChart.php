@@ -10,6 +10,8 @@ use Illuminate\Support\HtmlString;
 
 class GroupChart extends ChartWidget
 {
+    protected string $view = 'filament.admin.group-chart';
+
     protected static bool $isLazy = false;
 
     protected ?string $pollingInterval = null;
@@ -38,7 +40,9 @@ class GroupChart extends ChartWidget
 
     public function getChartAssistiveContent(): HtmlString
     {
-        $data = $this->getData();
+        abort_unless(self::canView(), 403);
+
+        $data = $this->getCachedData();
         $rows = '';
         foreach ($data['labels'] as $index => $kind) {
             $rows .= '<tr><th scope="row">'.e($kind).'</th><td>'.e($data['datasets'][0]['data'][$index]).'</td></tr>';

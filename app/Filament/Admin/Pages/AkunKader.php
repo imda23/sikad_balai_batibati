@@ -9,12 +9,14 @@ use App\Models\User;
 use App\Username;
 use Closure;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
@@ -25,9 +27,13 @@ class AkunKader extends Page implements HasTable
 {
     use InteractsWithTable;
 
-    protected static ?string $title = 'Akun Kader';
+    protected static ?string $title = 'Manajemen Akun';
+
+    protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedUserCircle;
 
     protected static string|\UnitEnum|null $navigationGroup = 'Master Data';
+
+    protected static ?int $navigationSort = 50;
 
     protected string $view = 'filament.admin.pages.akun-kader';
 
@@ -55,7 +61,7 @@ class AkunKader extends Page implements HasTable
 
     public function table(Table $table): Table
     {
-        return $table->query(fn () => User::query()->where('role', 'kader')->whereHas('kader')
+        return $table->heading('Akun login Kader')->query(fn () => User::query()->where('role', 'kader')->whereHas('kader')
             ->when(! static::canAccess(), fn ($query) => $query->whereRaw('1 = 0'))->with('kader'))
             ->columns([
                 TextColumn::make('kader.nama_lengkap')->label('Nama Kader')->searchable(),
@@ -63,7 +69,7 @@ class AkunKader extends Page implements HasTable
                 TextColumn::make('status_aktif')->label('Status akun')->state(fn (User $record): string => $record->status_aktif ? 'Aktif' : 'Nonaktif')->badge(),
             ])
             ->defaultSort('username')
-            ->recordActions([
+            ->recordActionsColumnLabel('Aksi')->recordActions([ActionGroup::make([
                 Action::make('rename')->label('Ubah username')->authorize(static::canAccess(...))
                     ->fillForm(fn (User $record): array => ['username' => $record->username])
                     ->schema([$this->usernameField(), $this->reasonField()])
@@ -79,7 +85,7 @@ class AkunKader extends Page implements HasTable
                     }),
                 $this->statusAction(true),
                 $this->statusAction(false),
-            ])
+            ])->label('Aksi lainnya')->tooltip('Aksi lainnya')])
             ->emptyStateHeading('Belum ada akun Kader');
     }
 

@@ -5,6 +5,7 @@ namespace App\Filament\Admin\Resources\Rts\Pages;
 use App\Filament\Admin\Resources\Rts\RtResource;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
+use Filament\Support\Icons\Heroicon;
 
 class ListRts extends ListRecords
 {
@@ -13,7 +14,7 @@ class ListRts extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make(),
+            CreateAction::make()->label('Tambah RT')->icon(Heroicon::OutlinedPlus),
         ];
     }
 }

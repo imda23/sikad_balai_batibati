@@ -6,6 +6,7 @@ use App\Filament\Admin\Resources\Rws\RwResource;
 use App\Models\DesaKelurahan;
 use App\Models\Rw;
 use Filament\Pages\Page;
+use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Collection;
 use Livewire\Attributes\Url;
 
@@ -13,7 +14,11 @@ class DataWilayah extends Page
 {
     protected static ?string $title = 'Data Wilayah';
 
+    protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedMap;
+
     protected static string|\UnitEnum|null $navigationGroup = 'Master Data';
+
+    protected static ?int $navigationSort = 10;
 
     protected string $view = 'filament.admin.pages.data-wilayah';
 

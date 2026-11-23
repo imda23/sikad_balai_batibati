@@ -8,4 +8,9 @@ use Filament\Resources\Pages\ListRecords;
 class ListRegisters extends ListRecords
 {
     protected static string $resource = RegisterResource::class;
+
+    public function getTitle(): string
+    {
+        return 'Register '.static::getResource()::getNavigationLabel();
+    }
 }

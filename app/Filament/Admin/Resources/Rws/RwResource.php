@@ -59,7 +59,7 @@ class RwResource extends Resource
         ])->filters([
             TernaryFilter::make('status_aktif')->label('Status')->trueLabel('Aktif')->falseLabel('Nonaktif')->placeholder('Semua'),
             SelectFilter::make('desa_kelurahan_kode')->label('Desa/Kelurahan')->relationship('desaKelurahan', 'nama', fn (Builder $query): Builder => $query->where('kecamatan_kode', config('balai.kecamatan_kode')))->searchable(),
-        ])->recordActions([EditAction::make()->label('Ubah')])
+        ])->recordActionsColumnLabel('Aksi')->recordActions([EditAction::make()->label('Ubah')])
             ->defaultSort(fn (Builder $query): Builder => $query->orderBy('nomor_rw')->orderBy('id'))
             ->paginationPageOptions([25, 50, 100])->defaultPaginationPageOption(25)
             ->emptyStateHeading('Belum ada RW');

@@ -8,6 +8,7 @@ use App\Filament\Admin\Resources\Registers\Pages\ListRegisters;
 use App\Filament\Admin\Resources\Registers\PikrRegisterResource;
 use App\Filament\Admin\Resources\Registers\RegisterResource;
 use App\Filament\Admin\Resources\Registers\UppkaRegisterResource;
+use App\Filament\Admin\Widgets\ActiveTerritoryAssignments;
 use App\Filament\Admin\Widgets\AdminStatistics;
 use App\Filament\Admin\Widgets\GroupChart;
 use App\Filament\Admin\Widgets\LatestGroups;
@@ -33,6 +34,28 @@ class AdminRegisterDashboardTest extends TestCase
     protected function beforeTruncatingDatabase(): void
     {
         $this->assertSame('db_sikad_balai_testing', DB::selectOne('SELECT DATABASE() AS name')->name);
+    }
+
+    public function test_admin_master_data_groups_kader_links_in_order(): void
+    {
+        config(['balai.kader_panel_enabled' => true]);
+
+        $user = User::factory()->create(['status_aktif' => true, 'wajib_ganti_password' => false]);
+        $stamp = auth()->guard('web')->hashPasswordForCookie($user->getAuthPassword());
+        $this->actingAs($user, 'web')->withSession([
+            'auth_activity_web' => now()->getTimestamp(),
+            'password_hash_web' => $stamp,
+        ]);
+
+        $this->get(route('filament.admin.resources.kaders.index'))
+            ->assertOk()
+            ->assertSeeInOrder(['Master Data', 'Data Wilayah', 'PLKB', 'Penugasan PLKB', 'sikad-kader-navigation', '<details', 'Data Kader', 'Kader Poktan', 'Kader PPKBD/Sub-PPKBD', '</details>', 'Manajemen Akun'], false)
+            ->assertSee(route('filament.admin.resources.keanggotaan-poktans.index'))
+            ->assertSee(route('filament.admin.resources.penugasan-kader-wilayahs.index'))
+            ->assertSeeInOrder(['Kartu Pendaftaran', 'BKB', 'BKR', 'BKL', 'UPPKA', 'PIK-R', '</details>', 'Register', 'BKB', 'BKR', 'BKL', 'UPPKA', 'PIK-R', '</details>'], false)
+            ->assertSee(route('filament.admin.resources.kelompok-kegiatans.index'))
+            ->assertSee(route('filament.admin.resources.registers.index'))
+            ->assertSee('Tambah Kader');
     }
 
     public function test_register_filters_and_read_only(): void
@@ -82,13 +105,16 @@ class AdminRegisterDashboardTest extends TestCase
         User::factory()->forKader()->create(['status_aktif' => false]);
         $widget = Livewire::test(AdminStatistics::class);
         $stats = (new \ReflectionMethod(AdminStatistics::class, 'getStats'))->invoke($widget->instance());
-        $this->assertSame([6, 1, 1, 1, 1, 1], array_map(fn ($stat) => $stat->getValue(), $stats));
+        $this->assertSame([6, 1, 1, 1], array_map(fn ($stat) => $stat->getValue(), $stats));
+        $assignments = Livewire::test(ActiveTerritoryAssignments::class);
+        $assignmentStats = (new \ReflectionMethod($assignments->instance(), 'getStats'))->invoke($assignments->instance());
+        $this->assertSame([1, 1], array_map(fn ($stat) => $stat->getValue(), $assignmentStats));
         $chart = Livewire::test(GroupChart::class);
         $data = (new \ReflectionMethod($chart->instance(), 'getData'))->invoke($chart->instance());
         $this->assertSame([1, 0, 0, 0, 0], $data['datasets'][0]['data']);
         Livewire::test(LatestGroups::class)->assertCanSeeTableRecords([$group]);
         config(['balai.kader_panel_enabled' => true]);
-        foreach ([AdminStatistics::class, GroupChart::class, LatestGroups::class, LatestKaders::class] as $class) {
+        foreach ([AdminStatistics::class, GroupChart::class, LatestGroups::class, LatestKaders::class, ActiveTerritoryAssignments::class] as $class) {
             $this->actingAs(User::factory()->forKader()->create(['status_aktif' => true]));
             Livewire::test($class)->assertForbidden();
         }
@@ -100,8 +126,9 @@ class AdminRegisterDashboardTest extends TestCase
         $this->actingAs($user);
         Filament::setCurrentPanel(Filament::getPanel('admin'));
         $z = KeanggotaanPoktan::factory()->for(KelompokKegiatan::factory()->state(['jenis_kelompok' => 'BKB']), 'kelompokKegiatan')->create(['kader_id' => Kader::factory()->create(['nama_lengkap' => 'Zeta'])->id]);
-        $a = KeanggotaanPoktan::factory()->for(KelompokKegiatan::factory()->state(['jenis_kelompok' => 'BKB']), 'kelompokKegiatan')->create(['kader_id' => Kader::factory()->create(['nama_lengkap' => 'Alpha'])->id]);
-        $page = Livewire::test(ListRegisters::class)->assertCanSeeTableRecords([$a, $z], inOrder: true)->assertDontSee($a->kader->nik);
+        $a = KeanggotaanPoktan::factory()->for(KelompokKegiatan::factory()->state(['jenis_kelompok' => 'BKB']), 'kelompokKegiatan')->create(['kader_id' => Kader::factory()->create(['nama_lengkap' => 'Alpha'])->id, 'tanggal_mulai' => '2025-11-03']);
+        $page = Livewire::test(ListRegisters::class)->assertCanSeeTableRecords([$a, $z], inOrder: true)
+            ->assertSee('3 November 2025')->assertSee('—')->assertDontSee($a->kader->nik);
         $sameName = KeanggotaanPoktan::factory()->ended()->create(['kader_id' => $a->kader_id, 'kelompok_kegiatan_id' => $a->kelompok_kegiatan_id, 'tanggal_mulai' => '2024-01-01', 'tanggal_berakhir' => '2024-01-02']);
         $page->filterTable('status', 'semua')->assertCanSeeTableRecords([$a, $sameName, $z], inOrder: true)
             ->assertTableColumnStateSet('kelompokKegiatan.desaKelurahan.nama', $a->kelompokKegiatan->desaKelurahan->nama, $a)

@@ -11,6 +11,7 @@ use App\PoktanService;
 use Carbon\CarbonImmutable;
 use Closure;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -18,6 +19,7 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -28,11 +30,19 @@ class KeanggotaanPoktanResource extends Resource
 {
     protected static ?string $model = KeanggotaanPoktan::class;
 
-    protected static ?string $modelLabel = 'keanggotaan Poktan';
+    protected static ?string $modelLabel = 'Kader Poktan';
 
-    protected static ?string $pluralModelLabel = 'Keanggotaan Poktan';
+    protected static ?string $pluralModelLabel = 'Kader Poktan';
+
+    protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedUserGroup;
 
     protected static string|\UnitEnum|null $navigationGroup = 'Master Data';
+
+    protected static ?int $navigationSort = 20;
+
+    protected static ?string $navigationParentItem = 'admin-master-data-kader';
+
+    protected static ?string $navigationLabel = 'Kader Poktan';
 
     /** @return array<int, mixed> */
     private static function targetFields(): array
@@ -84,7 +94,7 @@ class KeanggotaanPoktanResource extends Resource
             SelectFilter::make('status')->label('Status')->options(['aktif' => 'Aktif', 'berakhir' => 'Berakhir', 'batal' => 'Dibatalkan'])->query(fn (Builder $queryuery, array $data): Builder => match ($data['value'] ?? null) {
                 'aktif' => $queryuery->active(), 'berakhir' => $queryuery->whereNotNull('tanggal_berakhir')->whereNull('dibatalkan_at'), 'batal' => $queryuery->whereNotNull('dibatalkan_at'), default => $queryuery
             }),
-        ])->recordActions([
+        ])->recordActionsColumnLabel('Aksi')->recordActions([ActionGroup::make([
             Action::make('transfer')->label('Pindah kelompok')->visible(fn (KeanggotaanPoktan $record, Action $action, ListRecords $livewire): bool => self::active($record) || $livewire->isActionMounted($action))->requiresConfirmation()
                 ->modalDescription('Kader tetap sama. Keanggotaan lama diakhiri H-1; tujuan harus aktif.')
                 ->schema([...self::targetFields(), self::startField(), self::reasonField()])
@@ -100,7 +110,7 @@ class KeanggotaanPoktanResource extends Resource
                 ->modalDescription('Untuk kesalahan Kader atau kelompok. Histori dan tanggal asli dipertahankan. Buat pengganti melalui Tambah keanggotaan.')
                 ->schema([Textarea::make('alasan_pembatalan')->label('Alasan pembatalan')->required()->maxLength(1000)])
                 ->action(fn (KeanggotaanPoktan $record, array $data, Action $action, Schema $schema) => self::feedback(fn () => app(PoktanService::class)->cancel($record->id, $data['alasan_pembatalan']), $action, $schema)),
-        ])->defaultSort('id', 'desc')->paginationPageOptions([25, 50, 100])->defaultPaginationPageOption(25)->emptyStateHeading('Belum ada keanggotaan Poktan');
+        ])->label('Aksi lainnya')->tooltip('Aksi lainnya')])->defaultSort('id', 'desc')->paginationPageOptions([25, 50, 100])->defaultPaginationPageOption(25)->emptyStateHeading('Belum ada data Kader Poktan');
     }
 
     private static function active(KeanggotaanPoktan $record): bool

@@ -11,6 +11,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Text;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
@@ -27,7 +28,9 @@ class KelompokKegiatanResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'nama_kelompok';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Kelompok Kegiatan';
+    protected static string|\UnitEnum|null $navigationGroup = 'Dallap';
+
+    protected static ?string $navigationParentItem = 'admin-dallap-registration';
 
     public const KIND = 'BKB';
 
@@ -81,12 +84,14 @@ class KelompokKegiatanResource extends Resource
             Textarea::make('alasan')->label('Alasan koreksi kode SIGA')->maxLength(1000)->helperText('Wajib bila kode berubah. Jangan menulis data pribadi.'),
         ];
 
-        return $schema->components($fields);
+        return $schema->components([
+            Section::make('Data kelompok '.static::KIND)->schema($fields)->columnSpanFull(),
+        ]);
     }
 
     public static function table(Table $table): Table
     {
-        return $table->columns([
+        return $table->heading('Daftar kelompok '.static::KIND)->searchPlaceholder('Cari nama, kode SIGA, atau desa')->columns([
             TextColumn::make('kode_kelompok')->label('Kode SIGA')->searchable()->sortable(),
             TextColumn::make('nama_kelompok')->label('Nama kelompok')->searchable()->sortable(),
             TextColumn::make('desaKelurahan.nama')->label('Desa/Kelurahan')->searchable(),
@@ -96,7 +101,7 @@ class KelompokKegiatanResource extends Resource
         ])->filters([
             SelectFilter::make('desa_kelurahan_kode')->label('Desa/Kelurahan')->relationship('desaKelurahan', 'nama', fn (Builder $query): Builder => $query->where('kecamatan_kode', config('balai.kecamatan_kode')))->searchable(),
             TernaryFilter::make('status_aktif')->label('Status')->trueLabel('Aktif')->falseLabel('Nonaktif')->placeholder('Semua'),
-        ])->recordActions([EditAction::make()->label('Ubah')])->defaultSort(fn (Builder $query): Builder => $query->orderBy('nama_kelompok')->orderBy('id'))->paginationPageOptions([25, 50, 100])->defaultPaginationPageOption(25)->emptyStateHeading('Belum ada kelompok '.static::KIND);
+        ])->recordActionsColumnLabel('Aksi')->recordActions([EditAction::make()->label('Ubah')])->defaultSort(fn (Builder $query): Builder => $query->orderBy('nama_kelompok')->orderBy('id'))->paginationPageOptions([25, 50, 100])->defaultPaginationPageOption(25)->emptyStateHeading('Belum ada kelompok '.static::KIND);
     }
 
     public static function getEloquentQuery(): Builder

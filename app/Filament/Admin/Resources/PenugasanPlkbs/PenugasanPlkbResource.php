@@ -9,6 +9,7 @@ use App\PlkbService;
 use Carbon\CarbonImmutable;
 use Closure;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -16,6 +17,7 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -30,7 +32,11 @@ class PenugasanPlkbResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Penugasan PLKB';
 
+    protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendarDays;
+
     protected static string|\UnitEnum|null $navigationGroup = 'Master Data';
+
+    protected static ?int $navigationSort = 30;
 
     public static function form(Schema $schema): Schema
     {
@@ -59,7 +65,7 @@ class PenugasanPlkbResource extends Resource
                     'aktif' => $query->active(), 'berakhir' => $query->whereNotNull('tanggal_berakhir')->whereNull('dibatalkan_at'), 'batal' => $query->whereNotNull('dibatalkan_at'), default => $query
                 };
             }),
-        ])->recordActions([
+        ])->recordActionsColumnLabel('Aksi')->recordActions([ActionGroup::make([
             Action::make('end')->label('Akhiri penugasan')->visible(fn (PenugasanPlkb $record, Action $action, ListRecords $livewire): bool => ($record->tanggal_berakhir === null && $record->dibatalkan_at === null) || $livewire->isActionMounted($action))->requiresConfirmation()
                 ->schema([DatePicker::make('tanggal_berakhir')->label('Tanggal akhir')->required()->maxDate(today())->displayFormat('j F Y')->locale('id'), Textarea::make('alasan_berakhir')->label('Alasan berakhir')->required()->maxLength(1000)])
                 ->action(fn (PenugasanPlkb $record, array $data, Action $action, Schema $schema) => self::runWithValidationFeedback(fn () => app(PlkbService::class)->end($record->id, $data), $action, $schema))->successNotificationTitle('Penugasan diakhiri'),
@@ -67,7 +73,7 @@ class PenugasanPlkbResource extends Resource
                 ->modalDescription('Untuk kesalahan petugas atau Desa. Histori dan tanggal asli tetap disimpan. Buat pengganti melalui Tambah penugasan.')
                 ->schema([Textarea::make('alasan_pembatalan')->label('Alasan pembatalan')->required()->maxLength(1000)])
                 ->action(fn (PenugasanPlkb $record, array $data, Action $action, Schema $schema) => self::runWithValidationFeedback(fn () => app(PlkbService::class)->cancel($record->id, $data['alasan_pembatalan']), $action, $schema))->successNotificationTitle('Entri dibatalkan'),
-        ])->defaultSort('id', 'desc')->paginationPageOptions([25, 50, 100])->defaultPaginationPageOption(25)->emptyStateHeading('Belum ada penugasan PLKB');
+        ])->label('Aksi lainnya')->tooltip('Aksi lainnya')])->defaultSort('id', 'desc')->paginationPageOptions([25, 50, 100])->defaultPaginationPageOption(25)->emptyStateHeading('Belum ada penugasan PLKB');
     }
 
     public static function getEloquentQuery(): Builder

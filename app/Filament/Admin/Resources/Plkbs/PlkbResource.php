@@ -13,7 +13,9 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
@@ -29,7 +31,11 @@ class PlkbResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'nama_lengkap';
 
+    protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedIdentification;
+
     protected static string|\UnitEnum|null $navigationGroup = 'Master Data';
+
+    protected static ?int $navigationSort = 20;
 
     public static function form(Schema $schema): Schema
     {
@@ -50,19 +56,21 @@ class PlkbResource extends Resource
         }
         $fields[] = Textarea::make('alasan')->label('Alasan koreksi NIK/NIP')->helperText('Wajib bila NIK atau NIP berubah. Jangan menulis data pribadi pada alasan.')->maxLength(1000);
 
-        return $schema->components($fields);
+        return $schema->components([
+            Section::make('Data petugas lapangan')->schema($fields)->columnSpanFull(),
+        ]);
     }
 
     public static function table(Table $table): Table
     {
-        return $table->columns([
+        return $table->heading('Daftar petugas lapangan')->columns([
             TextColumn::make('nama_lengkap')->label('Nama lengkap')->searchable()->sortable(),
             TextColumn::make('nik')->label('NIK')->formatStateUsing(fn (string $state): string => substr($state, 0, 6).'******'.substr($state, -4)),
             TextColumn::make('jabatan')->label('Jabatan')->searchable(),
             TextColumn::make('penugasan_count')->label('Desa binaan aktif'),
             TextColumn::make('status_aktif')->label('Status')->badge()->formatStateUsing(fn (bool $state): string => $state ? 'Aktif' : 'Nonaktif')->color(fn (bool $state): string => $state ? 'success' : 'gray'),
         ])->filters([TernaryFilter::make('status_aktif')->label('Status')->trueLabel('Aktif')->falseLabel('Nonaktif')->placeholder('Semua')])
-            ->recordActions([EditAction::make()->label('Ubah')])->defaultSort(fn (Builder $query): Builder => $query->orderBy('nama_lengkap')->orderBy('id'))
+            ->recordActionsColumnLabel('Aksi')->recordActions([EditAction::make()->label('Ubah')])->defaultSort(fn (Builder $query): Builder => $query->orderBy('nama_lengkap')->orderBy('id'))
             ->paginationPageOptions([25, 50, 100])->defaultPaginationPageOption(25)->emptyStateHeading('Belum ada PLKB');
     }
 

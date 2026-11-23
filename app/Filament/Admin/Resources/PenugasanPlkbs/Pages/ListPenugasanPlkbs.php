@@ -5,6 +5,7 @@ namespace App\Filament\Admin\Resources\PenugasanPlkbs\Pages;
 use App\Filament\Admin\Resources\PenugasanPlkbs\PenugasanPlkbResource;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
+use Filament\Support\Icons\Heroicon;
 
 class ListPenugasanPlkbs extends ListRecords
 {
@@ -13,7 +14,7 @@ class ListPenugasanPlkbs extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make(),
+            CreateAction::make()->label('Tambah Penugasan PLKB')->icon(Heroicon::OutlinedPlus),
         ];
     }
 }

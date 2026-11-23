@@ -11,6 +11,7 @@ use App\Models\Rw;
 use Carbon\CarbonImmutable;
 use Closure;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -20,6 +21,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -30,11 +32,19 @@ class PenugasanKaderWilayahResource extends Resource
 {
     protected static ?string $model = PenugasanKaderWilayah::class;
 
-    protected static ?string $modelLabel = 'penugasan Wilayah';
+    protected static ?string $modelLabel = 'Kader PPKBD/Sub-PPKBD';
 
-    protected static ?string $pluralModelLabel = 'Penugasan Wilayah';
+    protected static ?string $pluralModelLabel = 'Kader PPKBD/Sub-PPKBD';
+
+    protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedMap;
 
     protected static string|\UnitEnum|null $navigationGroup = 'Master Data';
+
+    protected static ?int $navigationSort = 30;
+
+    protected static ?string $navigationParentItem = 'admin-master-data-kader';
+
+    protected static ?string $navigationLabel = 'Kader PPKBD/Sub-PPKBD';
 
     /** @return array<int, mixed> */
     private static function targetFields(): array
@@ -93,7 +103,7 @@ class PenugasanKaderWilayahResource extends Resource
             SelectFilter::make('status')->label('Status')->options(['aktif' => 'Aktif', 'berakhir' => 'Berakhir', 'batal' => 'Dibatalkan'])->query(fn (Builder $query, array $data): Builder => match ($data['value'] ?? null) {
                 'aktif' => $query->active(), 'berakhir' => $query->whereNotNull('tanggal_berakhir')->whereNull('dibatalkan_at'), 'batal' => $query->whereNotNull('dibatalkan_at'), default => $query
             }),
-        ])->recordActions([
+        ])->recordActionsColumnLabel('Aksi')->recordActions([ActionGroup::make([
             Action::make('replace')->label('Ganti Kader')->visible(fn (PenugasanKaderWilayah $record, Action $action, ListRecords $livewire): bool => self::active($record) || $livewire->isActionMounted($action))->requiresConfirmation()
                 ->modalDescription('Target tetap sama. Tugas lama diakhiri H-1 dari tanggal mulai Kader pengganti.')
                 ->schema([self::kaderField(), self::startField(), self::reasonField()])
@@ -113,7 +123,7 @@ class PenugasanKaderWilayahResource extends Resource
                 ->modalDescription('Untuk kesalahan Kader atau target. Histori dan tanggal asli dipertahankan. Buat pengganti melalui Tambah penugasan.')
                 ->schema([Textarea::make('alasan_pembatalan')->label('Alasan pembatalan')->required()->maxLength(1000)])
                 ->action(fn (PenugasanKaderWilayah $record, array $data, Action $action, Schema $schema) => self::feedback(fn () => app(KaderService::class)->cancel($record->id, $data['alasan_pembatalan']), $action, $schema)),
-        ])->defaultSort('id', 'desc')->paginationPageOptions([25, 50, 100])->defaultPaginationPageOption(25)->emptyStateHeading('Belum ada penugasan Wilayah');
+        ])->label('Aksi lainnya')->tooltip('Aksi lainnya')])->defaultSort('id', 'desc')->paginationPageOptions([25, 50, 100])->defaultPaginationPageOption(25)->emptyStateHeading('Belum ada data Kader PPKBD/Sub-PPKBD');
     }
 
     private static function active(PenugasanKaderWilayah $record): bool

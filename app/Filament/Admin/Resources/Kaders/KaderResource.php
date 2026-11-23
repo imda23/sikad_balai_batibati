@@ -22,6 +22,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -37,7 +38,15 @@ class KaderResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'nama_lengkap';
 
+    protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedIdentification;
+
     protected static string|\UnitEnum|null $navigationGroup = 'Master Data';
+
+    protected static ?int $navigationSort = 10;
+
+    protected static ?string $navigationParentItem = 'admin-master-data-kader';
+
+    protected static ?string $navigationLabel = 'Data Kader';
 
     /** @return array<string, string> */
     private static function labels(): array
@@ -98,15 +107,15 @@ class KaderResource extends Resource
 
     public static function table(Table $table): Table
     {
-        return $table->columns([
+        return $table->heading('Identitas Kader')->searchPlaceholder('Cari nama atau domisili')->stackedOnMobile()->columns([
             TextColumn::make('nama_lengkap')->label('Nama lengkap')->searchable()->sortable(),
             TextColumn::make('nik')->label('NIK')->formatStateUsing(fn (string $state): string => substr($state, 0, 6).'******'.substr($state, -4)),
             TextColumn::make('desaKelurahanDomisili.nama')->label('Desa/Kelurahan domisili')->searchable(),
             TextColumn::make('penugasan_wilayah_count')->label('Tugas Wilayah aktif'),
         ])->filters([
             SelectFilter::make('desa_kelurahan_domisili_kode')->label('Domisili')->relationship('desaKelurahanDomisili', 'nama')->searchable(),
-        ])->recordActions([
-            ViewAction::make()->label('Detail'), EditAction::make()->label('Ubah'),
+        ])->recordActionsColumnLabel('Aksi')->recordActions([
+            ViewAction::make()->label('Lihat detail'), EditAction::make()->label('Ubah'),
             Action::make('history')->label('Riwayat Wilayah')->url(fn (Kader $record): string => PenugasanKaderWilayahResource::getUrl('index', ['filters' => ['kader_id' => ['value' => $record->id]]])),
         ])->defaultSort(fn (Builder $query): Builder => $query->orderBy('nama_lengkap')->orderBy('id'))
             ->paginationPageOptions([25, 50, 100])->defaultPaginationPageOption(25)->emptyStateHeading('Belum ada Kader');

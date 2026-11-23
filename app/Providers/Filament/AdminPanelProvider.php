@@ -10,9 +10,10 @@ use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
-use Filament\Pages\Dashboard;
+use Filament\Navigation\NavigationItem;
 use Filament\Panel;
 use Filament\PanelProvider;
+use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -31,6 +32,33 @@ class AdminPanelProvider extends PanelProvider
             ->brandName('SIKAD')
             ->brandLogo(fn () => view('filament.admin.brand'))
             ->brandLogoHeight('2.5rem')
+            ->sidebarWidth('16rem')
+            ->sidebarCollapsibleOnDesktop()
+            ->navigationItems([
+                NavigationItem::make('Data Kader')
+                    ->key('admin-master-data-kader')
+                    ->group('Master Data')
+                    ->sort(40)
+                    ->icon(Heroicon::OutlinedUserGroup)
+                    ->extraAttributes(['class' => 'sikad-kader-navigation', 'data-sikad-kader-dropdown' => true]),
+                NavigationItem::make('Kartu Pendaftaran')
+                    ->key('admin-dallap-registration')
+                    ->group('Dallap')
+                    ->sort(10)
+                    ->icon(Heroicon::OutlinedClipboardDocumentList)
+                    ->extraAttributes(['data-sikad-sidebar-dropdown' => true]),
+                NavigationItem::make('Register')
+                    ->key('admin-dallap-register')
+                    ->group('Dallap')
+                    ->sort(20)
+                    ->icon(Heroicon::OutlinedListBullet)
+                    ->extraAttributes(['data-sikad-sidebar-dropdown' => true]),
+            ])
+            ->navigationGroups([
+                'Master Data',
+                'Dallap',
+                'Akun',
+            ])
             ->viteTheme('resources/css/filament/theme.css')
             ->defaultThemeMode(ThemeMode::Light)
             ->font('Roboto', url: asset('css/fonts.css'), provider: LocalFontProvider::class)
@@ -42,9 +70,6 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->discoverResources(in: app_path('Filament/Admin/Resources'), for: 'App\Filament\Admin\Resources')
             ->discoverPages(in: app_path('Filament/Admin/Pages'), for: 'App\Filament\Admin\Pages')
-            ->pages([
-                Dashboard::class,
-            ])
             ->discoverWidgets(in: app_path('Filament/Admin/Widgets'), for: 'App\Filament\Admin\Widgets')
             ->widgets([
                 AccountWidget::class,

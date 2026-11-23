@@ -68,7 +68,7 @@ class RtResource extends Resource
         ])->filters([
             TernaryFilter::make('status_aktif')->label('Status')->trueLabel('Aktif')->falseLabel('Nonaktif')->placeholder('Semua'),
             SelectFilter::make('rw_id')->label('RW')->relationship('rw', 'nomor_rw')->searchable(),
-        ])->recordActions([EditAction::make()->label('Ubah')])
+        ])->recordActionsColumnLabel('Aksi')->recordActions([EditAction::make()->label('Ubah')])
             ->defaultSort(fn (Builder $query): Builder => $query->orderBy('nomor_rt')->orderBy('id'))
             ->paginationPageOptions([25, 50, 100])->defaultPaginationPageOption(25)
             ->emptyStateHeading('Belum ada RT');

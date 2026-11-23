@@ -58,12 +58,42 @@ try {
         throw new Error(error.message + ': ' + await evaluate(`document.body.innerText`));
     }
     await until(() => evaluate(`document.readyState === 'complete' && document.body.innerText.includes('Total Kader')`), 'dashboard widgets');
+    const kaderDropdown = '.sikad-kader-navigation details';
+    await until(() => evaluate(`typeof Alpine !== 'undefined' && !!Alpine.store('sidebar')`), 'sidebar hydration');
+    await evaluate(`Alpine.store('sidebar').open()`);
+    await until(() => evaluate(`(() => {
+        const summary = document.querySelector('${kaderDropdown} summary');
+        summary?.focus();
+        return document.activeElement === summary;
+    })()`), 'Kader disclosure focus');
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+    await until(() => evaluate(`document.querySelector('${kaderDropdown}').open`), 'Kader dropdown opens with Enter');
+    const dallapMenus = await evaluate(`[...document.querySelectorAll('li[data-sikad-sidebar-dropdown] > details')].map(menu => ({
+        label: menu.querySelector('summary').getAttribute('aria-label'),
+        children: [...menu.querySelectorAll('li a .fi-sidebar-item-label')].map(link => link.textContent.trim()),
+    }))`);
+    const kinds = ['BKB', 'BKR', 'BKL', 'UPPKA', 'PIK-R'];
+    if (JSON.stringify(dallapMenus) !== JSON.stringify([
+        {label: 'Kartu Pendaftaran', children: kinds}, {label: 'Register', children: kinds},
+    ])) throw new Error('Unexpected Dallap sidebar: ' + JSON.stringify(dallapMenus));
     await delay(1000);
     await writeFile(screenshotPrefix + '-dashboard.png', Buffer.from((await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false })).data, 'base64'));
     await navigate('/admin/registers', 'Tanggal mulai');
     await writeFile(screenshotPrefix + '-desktop.png', Buffer.from((await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false })).data, 'base64'));
     const desktop = await evaluate(`({width: innerWidth, overflow: document.documentElement.scrollWidth > innerWidth + 2})`);
     if (desktop.overflow) throw new Error('Desktop overflow');
+    const timings = await evaluate(`(() => {
+        const navigation = performance.getEntriesByType('navigation')[0];
+        const assets = performance.getEntriesByType('resource').filter(resource => ['link', 'script', 'css'].includes(resource.initiatorType));
+        return {
+            domReadyMs: Math.round(navigation.domContentLoadedEventEnd),
+            loadMs: Math.round(navigation.loadEventEnd),
+            firstContentfulPaintMs: Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? 0),
+            assetCount: assets.length,
+            lastAssetMs: Math.round(Math.max(0, ...assets.map(resource => resource.responseEnd))),
+        };
+    })()`);
     await evaluate(`document.querySelector('input[type=search]').focus()`);
     const focus = [];
     for (let count = 0; count < 5; count++) {
@@ -72,12 +102,20 @@ try {
         focus.push(await evaluate(`({tag: document.activeElement.tagName, visible: document.activeElement.getBoundingClientRect().width > 0, name: document.activeElement.getAttribute('aria-label') || document.activeElement.textContent?.trim() || document.activeElement.getAttribute('title')})`));
     }
     if (focus.some(item => !item.visible || !item.name)) throw new Error('Keyboard controls lack names or visibility: '+JSON.stringify(focus));
+    await evaluate(`document.querySelector('.fi-ta-search-field input').focus()`);
+    const searchStarted = await evaluate('performance.now()');
+    await send('Input.insertText', { text: 'F7 tanpa hasil sintetis' });
+    await until(() => evaluate(`document.querySelector('.fi-ta').textContent.includes('Belum ada keanggotaan sesuai filter')`), 'empty search results');
+    timings.searchEmptyMs = Math.round(await evaluate('performance.now()') - searchStarted);
     await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
     await navigate('/admin/registers', 'Tanggal mulai');
     const mobile = await evaluate(`({width: innerWidth, overflow: document.documentElement.scrollWidth > innerWidth + 2})`);
     if (mobile.overflow) throw new Error('Mobile overflow');
+    await evaluate(`Alpine.store('sidebar').open()`);
+    await evaluate(`document.querySelector('${kaderDropdown} summary').click()`);
+    await until(() => evaluate(`Boolean(document.querySelector('${kaderDropdown} a[href$="/penugasan-kader-wilayahs"]').getClientRects().length)`), 'Kader links visible in mobile sidebar');
     await writeFile(screenshotPrefix + '-mobile.png', Buffer.from((await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false })).data, 'base64'));
-    const result = { desktop, focus, mobile, screenshots: screenshotPrefix, browser: (await send('Browser.getVersion')).product };
+    const result = { desktop, focus, mobile, timings, screenshots: screenshotPrefix, browser: (await send('Browser.getVersion')).product };
     await writeFile(screenshotPrefix + '-result.json', JSON.stringify(result, null, 2));
     console.log(JSON.stringify(result));
 } catch (error) {

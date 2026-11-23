@@ -16,7 +16,7 @@ class AuditLogResource extends Resource
 {
     protected static ?string $model = AuditLog::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClock;
 
     protected static ?string $modelLabel = 'Audit Log';
 
@@ -25,6 +25,7 @@ class AuditLogResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->heading('Jejak perubahan administratif')
             ->columns([
                 TextColumn::make('created_at')
                     ->label('Waktu')
