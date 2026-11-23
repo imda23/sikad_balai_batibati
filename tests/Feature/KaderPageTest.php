@@ -66,7 +66,7 @@ class KaderPageTest extends TestCase
     public function test_full_page_identity_assignment_end_cancel_and_history(): void
     {
         $village = $this->signIn();
-        $this->get('/admin/kaders/create')->assertOk();
+        $this->get('/admin/kaders/create')->assertOk()->assertSee('Tambah Kader')->assertSee('Simpan dan tambah lagi')->assertDontSee('Create Kader');
         $data = array_replace(array_fill_keys(array_keys(KaderService::rules()), null), Kader::factory()->for($village, 'desaKelurahanDomisili')->raw());
         unset($data['provinsi_domisili_kode'], $data['kabupaten_kota_domisili_kode'], $data['kecamatan_domisili_kode']);
         Livewire::test(CreateKader::class)->fillForm($data)

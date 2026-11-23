@@ -54,7 +54,7 @@ try {
         if (login.overflow || login.kaderLink || login.height < 44) throw new Error('Admin login layout or feature flag failed.');
         await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
         const mobileLogin = await evaluate(`document.documentElement.scrollWidth <= innerWidth + 2 &&
-            getComputedStyle(document.querySelector('.sikad-login')).flexDirection === 'column'`);
+            getComputedStyle(document.querySelector('.sikad-login-photo')).display === 'none'`);
         if (!mobileLogin) throw new Error('Mobile Admin login layout failed.');
         await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
     }
@@ -92,7 +92,7 @@ try {
         })()`);
         await send('Input.dispatchMouseEvent', { type: 'mousePressed', ...trigger, button: 'left', clickCount: 1 });
         await send('Input.dispatchMouseEvent', { type: 'mouseReleased', ...trigger, button: 'left', clickCount: 1 });
-        const resetAction = `[...document.querySelectorAll('.fi-dropdown-list-item')].find(item => item.textContent.includes('Reset password') && item.getClientRects().length)`;
+        const resetAction = `[...document.querySelectorAll('.fi-dropdown-list-item')].find(item => item.textContent.includes('Atur ulang kata sandi') && item.getClientRects().length)`;
         await until(() => evaluate(`Boolean(${resetAction})`), 'visible reset password action');
         await evaluate(`${resetAction}.click()`);
         await until(() => evaluate(`[...document.querySelectorAll('textarea')].some(input => input.getBoundingClientRect().width > 0)`), 'reset form');
@@ -161,6 +161,8 @@ try {
     await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
     if (!await evaluate(`document.documentElement.scrollWidth <= innerWidth + 2`)) throw new Error('Mobile Admin dashboard overflow.');
     await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
+    await navigate('/admin/kaders/create', 'Tambah Kader');
+    await until(() => evaluate("document.body.innerText.includes('Simpan dan tambah lagi')"), 'localized Kader create action');
     await navigate('/admin/kaders', 'Kader Browser Sintetis');
     const primaryAction = await evaluate(`(() => {
         const button = document.querySelector('.fi-header .fi-btn.fi-color-primary');
