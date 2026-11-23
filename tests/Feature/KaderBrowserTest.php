@@ -40,9 +40,11 @@ class KaderBrowserTest extends TestCase
         $user = User::factory()->create(['username' => 'f4.browser', 'password' => 'browser synthetic passphrase', 'status_aktif' => true, 'wajib_ganti_password' => false]);
         $kader = Kader::factory()->create(['nama_lengkap' => 'Kader Browser Sintetis']);
         $connection = config('database.connections.mysql');
-        $environment = ['APP_ENV' => 'testing', 'APP_DEBUG' => 'false', 'APP_URL' => 'http://127.0.0.1:8020', 'DB_CONNECTION' => 'mysql', 'DB_DATABASE' => 'db_sikad_balai_testing', 'DB_HOST' => (string) $connection['host'], 'DB_PORT' => (string) $connection['port'], 'DB_USERNAME' => (string) $connection['username'], 'DB_PASSWORD' => (string) $connection['password'], 'DB_URL' => '', 'SESSION_DRIVER' => 'file', 'CACHE_STORE' => 'array', 'KADER_PANEL_ENABLED' => 'false'];
-        $server = new Process([PHP_BINARY, 'artisan', 'serve', '--env=testing', '--host=127.0.0.1', '--port=8020', '--no-reload', '--no-interaction'], base_path(), $environment, null, 150);
-        $browser = new Process(['node', base_path('tests/Fixtures/kader_browser.mjs'), $chrome, 'http://127.0.0.1:8020', (string) $kader->id, sys_get_temp_dir().'/sikad-f4-browser'], base_path(), ['SIKAD_BROWSER_USERNAME' => $user->username, 'SIKAD_BROWSER_PASSWORD' => 'browser synthetic passphrase'], null, 130);
+        $port = '18020';
+        $url = 'http://127.0.0.1:'.$port;
+        $environment = ['APP_ENV' => 'testing', 'APP_DEBUG' => 'false', 'APP_URL' => $url, 'DB_CONNECTION' => 'mysql', 'DB_DATABASE' => 'db_sikad_balai_testing', 'DB_HOST' => (string) $connection['host'], 'DB_PORT' => (string) $connection['port'], 'DB_USERNAME' => (string) $connection['username'], 'DB_PASSWORD' => (string) $connection['password'], 'DB_URL' => '', 'SESSION_DRIVER' => 'file', 'CACHE_STORE' => 'array', 'KADER_PANEL_ENABLED' => 'false'];
+        $server = new Process([PHP_BINARY, 'artisan', 'serve', '--env=testing', '--host=127.0.0.1', '--port='.$port, '--no-reload', '--no-interaction'], base_path(), $environment, null, 150);
+        $browser = new Process(['node', base_path('tests/Fixtures/kader_browser.mjs'), $chrome, $url, (string) $kader->id, sys_get_temp_dir().'/sikad-f4-browser'], base_path(), ['SIKAD_BROWSER_USERNAME' => $user->username, 'SIKAD_BROWSER_PASSWORD' => 'browser synthetic passphrase'], null, 130);
         try {
             $server->start();
             $this->assertTrue($server->waitUntil(fn (string $type, string $output): bool => str_contains($output, 'Server running')), $server->getOutput().$server->getErrorOutput());

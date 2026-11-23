@@ -38,7 +38,7 @@ class KaderPersonalTest extends TestCase
 
     public function test_personal_pages_use_authenticated_identity_and_mask_nik(): void
     {
-        $owner = Kader::factory()->create(['nama_lengkap' => 'Kader Pemilik Sintetis']);
+        $owner = Kader::factory()->create(['nama_lengkap' => 'Kader Pemilik Sintetis', 'tanggal_lahir' => '2000-11-03']);
         $other = Kader::factory()->create(['nama_lengkap' => 'Kader Lain Sintetis']);
         $account = User::factory()->forKader($owner)->create(['status_aktif' => true, 'wajib_ganti_password' => false]);
         $this->actingAs($account, 'web')->withSession([
@@ -51,20 +51,22 @@ class KaderPersonalTest extends TestCase
             ->assertDontSee($other->nama_lengkap)->assertDontSee($owner->nik);
         $this->get('/kader/profil-saya?kader_id='.$other->id)->assertOk()
             ->assertSee($owner->nama_lengkap)->assertSee(substr($owner->nik, 0, 6).'******'.substr($owner->nik, -4))
+            ->assertSee('3 November 2000')
             ->assertDontSee($owner->nik)->assertDontSee($other->nama_lengkap);
         $this->get('/kader/riwayat-penugasan-saya?kader_id='.$other->id)->assertOk()
             ->assertDontSee($owner->nik)->assertDontSee($other->nama_lengkap);
 
         $ownGroup = KelompokKegiatan::factory()->create(['nama_kelompok' => 'Poktan Pemilik Sintetis']);
         $otherGroup = KelompokKegiatan::factory()->create(['nama_kelompok' => 'Poktan Orang Lain Sintetis']);
-        KeanggotaanPoktan::factory()->create(['kader_id' => $owner->id, 'kelompok_kegiatan_id' => $ownGroup->id]);
+        KeanggotaanPoktan::factory()->create(['kader_id' => $owner->id, 'kelompok_kegiatan_id' => $ownGroup->id, 'tanggal_mulai' => '2025-11-03']);
         KeanggotaanPoktan::factory()->create(['kader_id' => $other->id, 'kelompok_kegiatan_id' => $otherGroup->id]);
         PenugasanKaderWilayah::factory()->cancelled()->create(['kader_id' => $owner->id]);
 
         $this->get('/kader')->assertOk()->assertSee($ownGroup->nama_kelompok)
             ->assertSee('Belum ada penugasan aktif')->assertDontSee($otherGroup->nama_kelompok);
         $history = $this->get('/kader/riwayat-penugasan-saya?kader_id='.$other->id)->assertOk()
-            ->assertSee($ownGroup->nama_kelompok)->assertSee('Dibatalkan')->assertDontSee($otherGroup->nama_kelompok);
+            ->assertSee($ownGroup->nama_kelompok)->assertSee('3 November 2025')
+            ->assertSee('Dibatalkan')->assertDontSee($otherGroup->nama_kelompok);
         preg_match_all('/wire:snapshot="([^"]+)"/', $history->getContent(), $matches);
         $snapshot = collect($matches[1])->map(fn (string $value): string => html_entity_decode($value, ENT_QUOTES | ENT_HTML5, 'UTF-8'))
             ->first(fn (string $value): bool => str_ends_with(json_decode($value, true)['memo']['name'], 'RiwayatPenugasanSaya'));

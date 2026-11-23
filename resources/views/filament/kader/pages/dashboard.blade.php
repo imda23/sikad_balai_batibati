@@ -7,7 +7,7 @@
         </x-slot>
     </x-filament::section>
 
-    <x-filament::section heading="Penugasan Wilayah aktif">
+    <x-filament::section heading="Kader PPKBD/Sub-PPKBD Aktif">
         @if ($wilayah)
             @include('filament.kader.pages.periode', ['record' => $wilayah])
         @else
@@ -15,11 +15,11 @@
         @endif
     </x-filament::section>
 
-    <x-filament::section heading="Keanggotaan Poktan aktif">
+    <x-filament::section heading="Kader Poktan Aktif">
         @if ($poktan)
             @include('filament.kader.pages.periode', ['record' => $poktan])
         @else
-            <p>Belum ada keanggotaan Poktan aktif.</p>
+            <p>Belum terdaftar sebagai Kader Poktan aktif.</p>
         @endif
         <x-slot name="footer">
             <x-filament::link :href="route('filament.kader.pages.riwayat-penugasan-saya')">Riwayat Penugasan Saya</x-filament::link>
