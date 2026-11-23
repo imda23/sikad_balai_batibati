@@ -68,8 +68,13 @@ class KaderPageTest extends TestCase
         $village = $this->signIn();
         $this->get('/admin/kaders/create')->assertOk();
         $data = array_replace(array_fill_keys(array_keys(KaderService::rules()), null), Kader::factory()->for($village, 'desaKelurahanDomisili')->raw());
-        Livewire::test(CreateKader::class)->fillForm($data)->call('create')->assertHasNoFormErrors();
+        unset($data['provinsi_domisili_kode'], $data['kabupaten_kota_domisili_kode'], $data['kecamatan_domisili_kode']);
+        Livewire::test(CreateKader::class)->fillForm($data)
+            ->assertSee($village->kecamatan->nama)->call('create')->assertHasNoFormErrors();
         $identity = Kader::sole();
+        $this->assertSame($village->kecamatan_kode, $identity->kecamatan_domisili_kode);
+        $this->assertSame($village->kecamatan->kabupaten_kota_kode, $identity->kabupaten_kota_domisili_kode);
+        $this->assertSame($village->kecamatan->kabupatenKota->provinsi_kode, $identity->provinsi_domisili_kode);
         Livewire::test(EditKader::class, ['record' => $identity->id])->fillForm(['nama_lengkap' => 'Petugas Sintetis Ubah'])->call('save')->assertHasNoFormErrors();
         $this->assertSame('Petugas Sintetis Ubah', $identity->fresh()->nama_lengkap);
         Livewire::test(ListKaders::class)->assertCanSeeTableRecords([$identity])->assertDontSee($identity->nik);
@@ -81,6 +86,28 @@ class KaderPageTest extends TestCase
         Livewire::test(ListPenugasanKaderWilayahs::class)->callAction(TestAction::make('cancel')->table($assignment), ['alasan_pembatalan' => 'Entri salah'])->assertHasNoActionErrors();
         $this->assertNotNull($assignment->fresh()->dibatalkan_at);
         Livewire::test(ListPenugasanKaderWilayahs::class)->assertSee('Dibatalkan')->assertCanSeeTableRecords([$assignment]);
+    }
+
+    public function test_domicile_requires_a_local_village_for_new_or_changed_addresses(): void
+    {
+        $localVillage = $this->signIn();
+        $oldVillage = DesaKelurahan::factory()->create();
+        $identity = Kader::factory()->for($oldVillage, 'desaKelurahanDomisili')->create();
+        $data = Kader::factory()->for($localVillage, 'desaKelurahanDomisili')->raw();
+
+        foreach ([$oldVillage->kode, 'tidak-terdaftar'] as $code) {
+            Livewire::test(CreateKader::class)->fillForm(array_replace($data, ['desa_kelurahan_domisili_kode' => $code]))
+                ->call('create')->assertHasFormErrors(['desa_kelurahan_domisili_kode']);
+        }
+        $this->assertDatabaseCount('kader', 1);
+
+        Livewire::test(EditKader::class, ['record' => $identity->id])->assertSee($oldVillage->kecamatan->nama)
+            ->fillForm(['nama_lengkap' => 'Nama Baru'])->call('save')->assertHasNoFormErrors();
+        $this->assertSame($oldVillage->kode, $identity->fresh()->desa_kelurahan_domisili_kode);
+
+        Livewire::test(EditKader::class, ['record' => $identity->id])
+            ->fillForm(['desa_kelurahan_domisili_kode' => $localVillage->kode])->call('save')->assertHasNoFormErrors();
+        $this->assertSame($localVillage->kode, $identity->fresh()->desa_kelurahan_domisili_kode);
     }
 
     public function test_livewire_validation_and_role_denials(): void

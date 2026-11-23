@@ -40,11 +40,11 @@ class KaderService
     }
 
     /** @param array<string, mixed> $input */
-    public function save(array $input, ?int $id = null, ?string $importConnection = null): Kader
+    public function save(array $input, ?int $id = null, ?string $importConnection = null, bool $deriveDomicile = false): Kader
     {
         $this->keys($input, [...array_keys(self::rules()), 'alasan']);
 
-        return $this->run(function (string $connection, ?User $actor) use ($input, $id): Kader {
+        return $this->run(function (string $connection, ?User $actor) use ($input, $id, $deriveDomicile): Kader {
             $record = $id === null ? new Kader : Kader::on($connection)->lockForUpdate()->findOrFail($id);
             $record->setConnection($connection);
             if ($actor !== null) {
@@ -59,8 +59,20 @@ class KaderService
                     $data[$field] = CoreIdentifierValidator::normalizeOptionalText($data[$field]);
                 }
             }
+            if ($deriveDomicile) {
+                $villageCode = $data['desa_kelurahan_domisili_kode'] ?? null;
+                $village = is_string($villageCode)
+                    ? DesaKelurahan::on($connection)->with('kecamatan.kabupatenKota')->find($villageCode)
+                    : null;
+                if ($village === null) {
+                    $this->invalid('desa_kelurahan_domisili_kode', 'Pilih desa domisili yang terdaftar.');
+                }
+                $data['kecamatan_domisili_kode'] = $village->kecamatan_kode;
+                $data['kabupaten_kota_domisili_kode'] = $village->kecamatan->kabupaten_kota_kode;
+                $data['provinsi_domisili_kode'] = $village->kecamatan->kabupatenKota->provinsi_kode;
+            }
             $data = Validator::make($data, self::rules())->validate();
-            if ($data['kecamatan_domisili_kode'] !== '63.01.05'
+            if ($data['kecamatan_domisili_kode'] !== config('balai.kecamatan_kode')
                 && ($id === null || $record->desa_kelurahan_domisili_kode !== $data['desa_kelurahan_domisili_kode'])) {
                 $this->invalid('desa_kelurahan_domisili_kode', 'Pilih desa domisili di Kecamatan Bati-Bati.');
             }

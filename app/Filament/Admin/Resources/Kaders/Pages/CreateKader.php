@@ -16,7 +16,7 @@ class CreateKader extends CreateRecord
     protected function handleRecordCreation(array $data): Model
     {
         try {
-            return app(KaderService::class)->save($data);
+            return app(KaderService::class)->save($data, deriveDomicile: true);
         } catch (ValidationException $exception) {
             throw ValidationException::withMessages(collect($exception->errors())->mapWithKeys(fn (array $messages, string $field): array => ["data.$field" => $messages])->all());
         }

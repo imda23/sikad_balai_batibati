@@ -17,7 +17,7 @@ class EditKader extends EditRecord
     protected function handleRecordUpdate(Model $record, array $data): Model
     {
         try {
-            return app(KaderService::class)->save($data, $record->getKey());
+            return app(KaderService::class)->save($data, $record->getKey(), deriveDomicile: true);
         } catch (ValidationException $exception) {
             throw ValidationException::withMessages(collect($exception->errors())->mapWithKeys(fn (array $messages, string $field): array => ["data.$field" => $messages])->all());
         }

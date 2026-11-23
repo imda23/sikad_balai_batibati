@@ -8,6 +8,7 @@ use App\Filament\Admin\Resources\Kaders\Pages\ListKaders;
 use App\Filament\Admin\Resources\Kaders\Pages\ViewKader;
 use App\Filament\Admin\Resources\PenugasanKaderWilayahs\PenugasanKaderWilayahResource;
 use App\KaderService;
+use App\Models\DesaKelurahan;
 use App\Models\Kader;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
@@ -19,8 +20,8 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
-use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -56,38 +57,58 @@ class KaderResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        $fields = [];
-        $levels = [
-            'provinsi_domisili_kode' => ['provinsiDomisili', null, null],
-            'kabupaten_kota_domisili_kode' => ['kabupatenKotaDomisili', 'provinsi_kode', 'provinsi_domisili_kode'],
-            'kecamatan_domisili_kode' => ['kecamatanDomisili', 'kabupaten_kota_kode', 'kabupaten_kota_domisili_kode'],
-            'desa_kelurahan_domisili_kode' => ['desaKelurahanDomisili', 'kecamatan_kode', 'kecamatan_domisili_kode'],
+        $identity = [];
+        $domicile = [
+            Select::make('desa_kelurahan_domisili_kode')
+                ->label('Desa/Kelurahan domisili')
+                ->options(fn (?Kader $record): array => DesaKelurahan::query()
+                    ->where(fn (Builder $query): Builder => $query
+                        ->where('kecamatan_kode', config('balai.kecamatan_kode'))
+                        ->orWhere('kode', $record?->desa_kelurahan_domisili_kode))
+                    ->orderBy('nama')->pluck('nama', 'kode')->all())
+                ->searchable()
+                ->required()
+                ->live(),
+            TextEntry::make('wilayah_induk_domisili')
+                ->label('Kecamatan, Kabupaten/Kota, Provinsi')
+                ->state(function (Get $get): ?string {
+                    $code = $get('desa_kelurahan_domisili_kode');
+                    $village = is_string($code) ? DesaKelurahan::query()->with('kecamatan.kabupatenKota.provinsi')->find($code) : null;
+
+                    if ($village === null) {
+                        return null;
+                    }
+
+                    $district = $village->kecamatan;
+
+                    return implode(', ', [$district->nama, $district->kabupatenKota->nama, $district->kabupatenKota->provinsi->nama]);
+                })
+                ->placeholder('Pilih desa untuk melihat wilayah induk.'),
         ];
         foreach (KaderService::rules() as $name => $rules) {
-            if (isset($levels[$name])) {
-                [$relation, $parentColumn, $parentField] = $levels[$name];
-                $children = array_slice(array_keys($levels), array_search($name, array_keys($levels), true) + 1);
-                $field = Select::make($name)->relationship($relation, 'nama', function (Builder $query, Get $get) use ($parentColumn, $parentField): Builder {
-                    return $parentColumn === null ? $query : $query->where($parentColumn, $get($parentField) ?? '');
-                })->searchable(['nama', 'kode'])->optionsLimit(50)->live()
-                    ->afterStateUpdated(function (Set $set) use ($children): void {
-                        foreach ($children as $child) {
-                            $set($child, null);
-                        }
-                    });
-            } else {
-                $field = match ($name) {
-                    'jenis_kelamin' => Select::make($name)->options(['Laki-laki' => 'Laki-laki', 'Perempuan' => 'Perempuan']),
-                    'tanggal_lahir' => DatePicker::make($name)->maxDate(today())->displayFormat('j F Y')->locale('id'),
-                    'alamat_lengkap_tambahan' => Textarea::make($name),
-                    default => TextInput::make($name),
-                };
+            if (in_array($name, ['provinsi_domisili_kode', 'kabupaten_kota_domisili_kode', 'kecamatan_domisili_kode', 'desa_kelurahan_domisili_kode'], true)) {
+                continue;
             }
-            $fields[] = $field->label(self::labels()[$name])->rules($rules)->required(in_array('required', $rules, true));
-        }
-        $fields[] = Textarea::make('alasan')->label('Alasan koreksi NIK')->helperText('Wajib bila NIK berubah. Jangan menulis data pribadi.')->maxLength(1000);
 
-        return $schema->components($fields);
+            $field = match ($name) {
+                'jenis_kelamin' => Select::make($name)->options(['Laki-laki' => 'Laki-laki', 'Perempuan' => 'Perempuan']),
+                'tanggal_lahir' => DatePicker::make($name)->maxDate(today())->displayFormat('j F Y')->locale('id'),
+                'alamat_lengkap_tambahan' => Textarea::make($name),
+                default => TextInput::make($name),
+            };
+            $field->label(self::labels()[$name])->rules($rules)->required(in_array('required', $rules, true));
+            if (str_contains($name, 'domisili') || $name === 'alamat_lengkap_tambahan') {
+                $domicile[] = $field;
+            } else {
+                $identity[] = $field;
+            }
+        }
+        $identity[] = Textarea::make('alasan')->label('Alasan koreksi NIK')->helperText('Wajib bila NIK berubah. Jangan menulis data pribadi.')->maxLength(1000)->columnSpanFull();
+
+        return $schema->components([
+            Section::make('Identitas Kader')->schema($identity)->columns(2)->columnSpanFull(),
+            Section::make('Domisili')->schema($domicile)->columns(2)->columnSpanFull(),
+        ]);
     }
 
     public static function infolist(Schema $schema): Schema
@@ -102,7 +123,9 @@ class KaderResource extends Resource
             $fields[] = $entry;
         }
 
-        return $schema->components($fields);
+        return $schema->components([
+            Section::make('Identitas dan domisili')->schema($fields)->columns(2)->columnSpanFull(),
+        ]);
     }
 
     public static function table(Table $table): Table
