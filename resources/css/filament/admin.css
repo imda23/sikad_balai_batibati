@@ -82,3 +82,42 @@ html:not(.dark) .fi-panel-admin {
         display: none;
     }
 }
+
+.fi-panel-admin .sikad-wilayah-filters {
+    border-block-start: .25rem solid var(--sikad-primary);
+
+    & .fi-select-input-btn {
+        min-height: var(--sikad-control-height);
+        font-size: 1rem;
+    }
+
+    & .fi-in-entry-content-ctn {
+        min-height: var(--sikad-control-height);
+        padding: .5rem .75rem;
+        border: 1px solid var(--sikad-border);
+        border-radius: var(--sikad-control-radius);
+        background-color: var(--sikad-surface);
+
+        @variant dark {
+            border-color: --alpha(var(--color-white) / 10%);
+            background-color: --alpha(var(--color-white) / 5%);
+        }
+    }
+
+    @variant lg {
+        & :is(.fi-fo-field-label-col, .fi-in-entry-label-col) {
+            align-items: center;
+            align-self: center;
+        }
+    }
+
+    @media (width < 64rem) {
+        & :is(.fi-fo-field-has-inline-label, .fi-in-entry-has-inline-label) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        & :is(.fi-fo-field-content-col, .fi-in-entry-content-col) {
+            grid-column: auto;
+        }
+    }
+}

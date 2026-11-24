@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Admin\Pages\DataWilayah;
 use App\Filament\Admin\Resources\DesaKelurahans\Pages\ListDesaKelurahans;
 use App\Filament\Admin\Resources\KabupatenKotas\Pages\ListKabupatenKotas;
 use App\Filament\Admin\Resources\Kecamatans\Pages\ListKecamatans;
@@ -13,6 +14,7 @@ use App\Filament\Admin\Resources\Rws\Pages\CreateRw;
 use App\Filament\Admin\Resources\Rws\Pages\EditRw;
 use App\Filament\Admin\Resources\Rws\Pages\ListRws;
 use App\Models\DesaKelurahan;
+use App\Models\Kecamatan;
 use App\Models\Rt;
 use App\Models\Rw;
 use App\Models\User;
@@ -46,13 +48,13 @@ class LocalAreaPageTest extends TestCase
         }
     }
 
-    private function signIn(): DesaKelurahan
+    private function signIn(?DesaKelurahan $desa = null): DesaKelurahan
     {
         $user = User::factory()->create(['status_aktif' => true, 'wajib_ganti_password' => false]);
         $this->actingAs($user);
         Filament::setCurrentPanel(Filament::getPanel('admin'));
         $this->withSession([SessionOnlyGuard::ACTIVITY_KEY => now()->getTimestamp(), 'password_hash_web' => auth()->guard('web')->hashPasswordForCookie($user->password)]);
-        $desa = DesaKelurahan::factory()->create();
+        $desa ??= DesaKelurahan::factory()->create();
         config(['balai.kecamatan_kode' => $desa->kecamatan_kode]);
 
         return $desa;
@@ -62,11 +64,12 @@ class LocalAreaPageTest extends TestCase
     {
         $desa = $this->signIn();
         $this->get('/admin/rws/create')->assertOk()->assertSee('Tambah RW')->assertSee('Simpan dan tambah lagi');
-        Livewire::test(CreateRw::class)->fillForm(['desa_kelurahan_kode' => $desa->kode, 'nomor_rw' => '001', 'status_aktif' => true])->call('create')->assertHasNoFormErrors();
+        $wilayahUrl = DataWilayah::getUrl(['desa' => $desa->kode]);
+        Livewire::test(CreateRw::class)->fillForm(['desa_kelurahan_kode' => $desa->kode, 'nomor_rw' => '001', 'status_aktif' => true])->call('create')->assertHasNoFormErrors()->assertRedirect($wilayahUrl);
         $rw = Rw::sole();
         $this->assertSame('001', $rw->nomor_rw);
         Livewire::test(CreateRw::class)->fillForm(['desa_kelurahan_kode' => $desa->kode, 'nomor_rw' => '1', 'status_aktif' => true])->call('create')->assertHasFormErrors(['nomor_rw']);
-        Livewire::test(CreateRt::class)->fillForm(['rw_id' => $rw->id, 'nomor_rt' => '01', 'status_aktif' => true])->call('create')->assertHasNoFormErrors();
+        Livewire::test(CreateRt::class)->fillForm(['rw_id' => $rw->id, 'nomor_rt' => '01', 'status_aktif' => true])->call('create')->assertHasNoFormErrors()->assertRedirect($wilayahUrl);
         $rt = Rt::sole();
         Livewire::test(EditRw::class, ['record' => $rw->id])->fillForm(['status_aktif' => false])->call('save')->assertHasNoFormErrors();
         $this->assertFalse($rw->fresh()->status_aktif);
@@ -84,6 +87,40 @@ class LocalAreaPageTest extends TestCase
         Livewire::test(EditRw::class, ['record' => $rw->id])->set('data.desa_kelurahan_kode', $other->kode)->call('save');
         $this->assertSame($desa->kode, $rw->fresh()->desa_kelurahan_kode);
         Livewire::test(EditRw::class, ['record' => $rw->id])->assertActionHidden('delete');
+    }
+
+    public function test_data_wilayah_picker_restores_switches_and_clears_the_selected_village(): void
+    {
+        $village = DesaKelurahan::factory()->inBatiBati()->create();
+        $this->signIn($village);
+        $otherVillage = DesaKelurahan::factory()->for($village->kecamatan)->create();
+        $outsideDistrict = Kecamatan::factory()->for($village->kecamatan->kabupatenKota)->state(['kode' => '63.01.06']);
+        $outsideVillage = DesaKelurahan::factory()->for($outsideDistrict)->create();
+        $rw = Rw::factory()->for($village, 'desaKelurahan')->create(['nomor_rw' => '007']);
+        Rw::factory()->for($otherVillage, 'desaKelurahan')->create(['nomor_rw' => '009']);
+        $rt = Rt::factory()->for($rw)->create(['nomor_rt' => '03']);
+        Rw::factory()->for($outsideVillage, 'desaKelurahan')->create(['nomor_rw' => '008']);
+
+        Livewire::withQueryParams(['desa' => $village->kode])->test(DataWilayah::class)
+            ->assertSee('Kabupaten/Kota')
+            ->assertSee('63 - Kalimantan Selatan')
+            ->assertSee('01 - Tanah Laut')
+            ->assertSee('05 - Bati-Bati')
+            ->assertSee('Cari...')
+            ->assertDontSeeHtml('<select')
+            ->assertDontSeeHtml('id="cari-desa"')
+            ->assertSet('desa', $village->kode)
+            ->assertSee('Kelola RW 007')
+            ->assertSee('RT '.$rt->nomor_rt)
+            ->assertDontSee('Kelola RW 009')
+            ->set('desa', $otherVillage->kode)
+            ->assertSee('Kelola RW 009')
+            ->assertDontSee('Kelola RW 007')
+            ->set('desa', null)
+            ->assertDontSee('Tambah RW')
+            ->set('desa', $outsideVillage->kode)
+            ->assertDontSee('Tambah RW')
+            ->assertDontSee('Kelola RW 008');
     }
 
     public function test_search_status_filter_pagination_and_national_read_only(): void

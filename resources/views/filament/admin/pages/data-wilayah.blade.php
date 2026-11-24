@@ -4,26 +4,8 @@
 @endphp
 
 <x-filament-panels::page>
-    <x-filament::section>
-        <dl>
-            <dt>Provinsi</dt><dd>63 - Kalimantan Selatan</dd>
-            <dt>Kabupaten</dt><dd>01 - Tanah Laut</dd>
-            <dt>Kecamatan</dt><dd>05 - Bati-Bati</dd>
-        </dl>
-
-        <label for="cari-desa">Cari nama atau kode desa</label>
-        <x-filament::input.wrapper>
-            <x-filament::input id="cari-desa" type="search" wire:model.live.debounce.250ms="cariDesa" />
-        </x-filament::input.wrapper>
-        <label for="desa-wilayah">Desa/Kelurahan</label>
-        <x-filament::input.wrapper>
-            <x-filament::input.select id="desa-wilayah" wire:model.live="desa">
-                <option value="">Pilih desa</option>
-                @foreach ($villages as $option)
-                    <option value="{{ $option->kode }}">{{ $option->kode }} - {{ $option->nama }}</option>
-                @endforeach
-            </x-filament::input.select>
-        </x-filament::input.wrapper>
+    <x-filament::section class="sikad-wilayah-filters">
+        {{ $this->wilayahFilters }}
     </x-filament::section>
 
     @if ($village)
