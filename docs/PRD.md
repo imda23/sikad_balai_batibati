@@ -8,13 +8,13 @@
 - **Cakupan:** satu Balai, satu kecamatan operasional, beberapa desa/kelurahan
 - **Rujukan visual:** SIGA Kemendukbangga; bukan integrasi otomatis atau duplikasi fitur SIGA
 
-> **Status aturan:** **Disepakati** = kebutuhan yang dikonfirmasi; **Baseline teknis developer** = keputusan implementasi untuk melanjutkan pekerjaan setelah penyerahan pengerjaan oleh Balai; **Perlu verifikasi lapangan** = data/kebijakan instansi belum tersedia; **Ditunda** = di luar MVP; **Keputusan terbuka (gerbang)** = keputusan yang harus diambil pihak berwenang sebelum pekerjaan terkait dilanjutkan (mis. K-08). Delegasi pengerjaan tidak sama dengan pengalihan kepemilikan akun, data, atau kewenangan administratif Balai.
+> **Status aturan:** **Disepakati** = kebutuhan yang dikonfirmasi; **Baseline teknis developer** = keputusan implementasi untuk melanjutkan pekerjaan setelah penyerahan pengerjaan oleh Balai; **Perlu verifikasi lapangan** = data/kebijakan instansi belum tersedia; **Ditunda** = di luar MVP; **Keputusan terbuka (gerbang)** = keputusan yang harus diambil pihak berwenang sebelum pekerjaan terkait dilanjutkan. Delegasi pengerjaan tidak sama dengan pengalihan kepemilikan akun, data, atau kewenangan administratif Balai.
 
 ## 1. Ringkasan dan tujuan
 
 Website internal untuk mengelola referensi wilayah, RW/RT, PLKB, identitas dan penugasan Kader, kelompok kegiatan BKB/BKR/BKL/UPPKA/PIK-R, akun, dashboard, dan riwayat/audit. Tujuan: menghindari data identitas ganda, menjaga riwayat penugasan, memastikan hak akses, dan memudahkan administrasi Balai. Bukan pengganti SIGA nasional.
 
-**Ukuran keberhasilan MVP (rancangan AC):** seluruh skenario penerimaan prioritas P0 yang berlaku pada §9 lulus (fitur Kader bersyarat K-08; flag mati tetap wajib diuji); tidak ada akses silang Kader; data riwayat tidak hilang akibat perubahan penugasan; backup dan uji pemulihan terdokumentasi sebelum go-live.
+**Ukuran keberhasilan MVP (rancangan AC):** seluruh skenario penerimaan prioritas P0 yang berlaku pada §9 lulus (fitur Kader termasuk dalam MVP; flag mati tetap wajib diuji); tidak ada akses silang Kader; data riwayat tidak hilang akibat perubahan penugasan; backup dan uji pemulihan terdokumentasi sebelum go-live.
 
 **Ukuran keberhasilan adopsi (ditetapkan bersama Balai, lihat §16.4):** persentase Kader/PLKB/Poktan yang sudah terdata dibanding data awal Balai; jumlah duplikat NIK/kode yang tertolak sistem; waktu Admin menyiapkan rekap keanggotaan per jenis kelompok dibanding cara lama; jumlah permintaan koreksi data per bulan.
 
@@ -28,7 +28,7 @@ Website internal untuk mengelola referensi wilayah, RW/RT, PLKB, identitas dan p
 | Pimpinan Balai | Tidak | Persetujuan offline untuk pemulihan Admin darurat |
 | Pendukung teknis | Tidak sebagai role aplikasi | Pemeliharaan teknis melalui prosedur terotorisasi |
 
-**Aturan:** hanya role `admin` dan `kader`; tidak ada registrasi publik. Penugasan aktif tidak otomatis memberikan akses ketika akun nonaktif. Kader tanpa penugasan aktif tetap dapat mengakses profil/riwayat miliknya jika akun aktif. Hak Kader bersifat baca-saja kecuali mengubah password sendiri (K-07); apakah panel Kader termasuk MVP menunggu keputusan K-08.
+**Aturan:** hanya role `admin` dan `kader`; tidak ada registrasi publik. Penugasan aktif tidak otomatis memberikan akses ketika akun nonaktif. Kader tanpa penugasan aktif tetap dapat mengakses profil/riwayat miliknya jika akun aktif. Hak Kader bersifat baca-saja kecuali mengubah password sendiri (K-07); panel Kader termasuk MVP sesuai K-08.
 
 ## 3. Ruang lingkup MVP dan pengecualian
 
@@ -174,7 +174,7 @@ Audit membandingkan nilai setelah normalisasi domain dan sebelum redaksi: input 
 
 ### FR-08 Akun, login, profil
 
-- **Ubah password sendiri pada sesi normal:** Admin dan Kader wajib memasukkan password lama yang benar, password baru minimal 12 karakter dan konfirmasinya. Password lama kosong/salah atau konfirmasi tidak cocok ditolak backend, termasuk request Livewire dimodifikasi, tanpa mengubah password atau flag akun; jangan log input rahasia. Operasi hanya untuk akun pengguna yang sedang login, bukan ID akun dari request. Kader tetap tidak boleh mengubah identitas/kontak; panel pribadi bersyarat K-08. Ketentuan ini mengatur perubahan sukarela pada sesi normal, bukan menyamakan alur forced change password sementara dengan perubahan sukarela.
+- **Ubah password sendiri pada sesi normal:** Admin dan Kader wajib memasukkan password lama yang benar, password baru minimal 12 karakter dan konfirmasinya. Password lama kosong/salah atau konfirmasi tidak cocok ditolak backend, termasuk request Livewire dimodifikasi, tanpa mengubah password atau flag akun; jangan log input rahasia. Operasi hanya untuk akun pengguna yang sedang login, bukan ID akun dari request. Kader tetap tidak boleh mengubah identitas/kontak; panel pribadi termasuk MVP sesuai K-08. Ketentuan ini mengatur perubahan sukarela pada sesi normal, bukan menyamakan alur forced change password sementara dengan perubahan sukarela.
 - **Sesi sesudah perubahan password sukarela:** setelah password dan audit wajib berhasil commit, pertahankan hanya sesi pengguna yang melakukan perubahan dengan regenerasi ID sesi; ID lama tidak boleh dapat digunakan kembali. Cabut seluruh sesi lain akun itu di semua perangkat, tanpa mencabut sesi pengguna lain. Sesi yang dipertahankan memakai kredensial/keadaan autentikasi terbaru dan tetap mengikuti idle 30 menit tanpa remember-me. Kegagalan validasi/audit tidak mengubah password atau mencabut sesi; kegagalan pembersihan storage setelah commit tidak boleh membolehkan sesi lain/ID lama digunakan. Rancangan pembeda sesi aktif dan sesi direvokasi direview manusia sesuai driver/paket; ini tidak melonggarkan aturan reset/pemulihan darurat yang mewajibkan login baru dan forced change.
 
 - **Integritas role dan identitas:** backend dan CHECK database wajib menegakkan `(role = 'admin' AND kader_id IS NULL) OR (role = 'kader' AND kader_id IS NOT NULL)`. `kader_id` non-NULL tetap FK ke identitas Kader yang ada dan UNIQUE agar satu identitas maksimal satu akun. Aturan tidak berubah saat flag Kader mati. Constraint bukan izin mengubah role/kaitan identitas: otorisasi backend tetap wajib, tidak ada tambah Admin lewat UI atau pengalihan akun lewat parameter yang dipalsukan. Verifikasi enforcement MySQL sebelum migration final; laporkan ketidakcocokan untuk keputusan, bukan fallback diam-diam.
@@ -234,7 +234,7 @@ Audit membandingkan nilai setelah normalisasi domain dan sebelum redaksi: input 
 | US-17 | Sebagai pengelola instansi, saya ingin memulihkan data | Backup harian terenkripsi dan terpisah; tujuh backup harian terakhir tersedia; prosedur restore diuji | P0 |
 | US-18 | Sebagai pengguna, saya ingin login dengan aman | HTTPS, password hash, session idle 30 menit, pembatasan percobaan login sesuai K-01 (§11, baseline developer) | P0 |
 
-**Catatan K-08:** US-11, US-12, US-13 dan US-15 (serta pengujian terkait) bergantung pada keputusan cakupan panel Kader (K-08, §11). Bila ditunda, keempatnya ditandai Ditunda di `docs/CHANGELOG.md`.
+**Catatan K-08:** US-11, US-12, US-13 dan US-15 (serta pengujian terkait) masuk cakupan MVP sesuai K-08 (§11).
 
 **AC pembatalan US-03/US-04:** non-Admin atau alasan kosong ditolak; histori/audit utuh; posisi bebas tanpa konflik tanggal dari entri batal; kegagalan audit rollback; pembatalan versus penugasan serentak diuji pada MySQL nyata. Semua masih belum dijalankan.
 
@@ -302,7 +302,7 @@ Audit membandingkan nilai setelah normalisasi domain dan sebelum redaksi: input 
 
 ## 11. Keputusan K-01 s.d. K-11 — baseline teknis untuk konfirmasi Balai
 
-**Status:** K-01 s.d. K-07, K-09 dan K-10 adalah **baseline implementasi oleh pengembang**; K-08 adalah keputusan cakupan terbuka oleh Balai; K-11 tetap **usulan**, bukan baseline implementasi wajib. Tidak diklaim sebagai persetujuan formal instansi. Jika informasi lapangan berbeda, catat keputusan dan perbarui dokumen + pengujian sebelum rilis.
+**Status:** K-01 s.d. K-07, K-09 dan K-10 adalah **baseline implementasi oleh pengembang**; K-08 menetapkan Opsi A; K-11 tetap **usulan**, bukan baseline implementasi wajib. Tidak diklaim sebagai persetujuan formal instansi. Jika informasi lapangan berbeda, catat keputusan dan perbarui dokumen + pengujian sebelum rilis.
 
 ### K-01 — Pembatasan login (baseline developer)
 
@@ -349,7 +349,7 @@ Audit membandingkan nilai setelah normalisasi domain dan sebelum redaksi: input 
 - **Batas pengukuran waktu respons:** ukur dari klien uji saat request HTTP/Livewire mulai dikirim hingga seluruh respons selesai diterima. Mencakup perjalanan jaringan, pemrosesan server dan transfer respons; bukan hanya TTFB atau waktu handler server. Ukur request awal dan aksi Livewire terpisah per jenis operasi; jangan mencampur sampelnya menjadi satu persentil. Rendering browser, pemuatan aset dan waktu sampai tampilan selesai diperbarui diperiksa terpisah pada pengujian UX, tanpa otomatis memakai ambang p95 HTTP K-05. APM/log server hanya pelengkap diagnosis, bukan pengganti pengukuran dari klien. Nilai target/beban K-05 tidak berubah.
 - **Profil beban uji awal:** 20 pengguna serentak, fixture sintetis ≥ 1.000 Kader, ≥ 200 kelompok, ≥ 50 PLKB, dan ≥ 10.000 baris audit. Target dapat disesuaikan setelah data volume nyata dan paket hosting diketahui.
 - **Finalisasi operasi pada F7:** tetapkan rincian halaman/aksi, bobot operasi di dalam kategori baca/tulis, data sasaran dan urutan aktivitas berdasarkan fitur yang benar-benar tersedia, sebelum F7-06 dijalankan. Simpan profil skenario berversi beserta tanggal/revisi aplikasi dan keputusan cakupan K-08; profil harus memenuhi seluruh ketentuan K-05 yang sudah disepakati. Penundaan rincian ini bukan pembebasan prasyarat benchmark: tanpa profil lengkap yang tercatat, benchmark belum boleh dinyatakan siap/lulus. Perubahan target/beban/proporsi/role/durasi/jeda harus dicatat sebagai perubahan baseline, bukan diubah diam-diam saat menyusun skenario.
-- **Komposisi role:** bila panel Kader aktif, 20 pengguna terdiri dari 5 Admin dan 15 Kader; bila panel ditunda berdasarkan keputusan tertulis K-08 dan flag mati, gunakan 20 Admin. Catat keputusan K-08, nilai flag dan komposisi akun sintetis pada hasil benchmark. Kader hanya membaca data sendiri; seluruh aktivitas perubahan data dilakukan Admin. Bobot global tetap 80% baca/20% perubahan data; komposisi role bukan persentase aktivitas dan penjadwalan harus menghasilkan bobot tersebut tanpa memberi izin tulis kepada Kader. Ketiadaan keputusan K-08 tidak dianggap penundaan: rencana tetap Opsi A modular sampai keputusan Balai dicatat.
+- **Komposisi role:** gunakan 5 Admin di `/admin` dan 15 Kader di `/kader` secara serentak dengan akun sintetis dan panel Kader aktif di staging. Kader hanya membaca data sendiri dan semua perubahan data dilakukan Admin. Pertahankan bobot aktivitas global 80% baca dan 20% perubahan data. Catat keputusan K-08, nilai flag, dan komposisi akun uji pada hasil benchmark.
 - **Durasi uji awal:** pemanasan 5 menit, lalu fase pengukuran 15 menit dengan 20 pengguna serentak. Simpan data kedua fase terpisah; p50/p95 dan rasio HTTP 5xx untuk penerimaan dihitung dari fase pengukuran saja, bukan digabung dengan pemanasan. Catat kondisi cache, waktu mulai/akhir, jumlah sampel per operasi dan kegagalan pada kedua fase; pemanasan yang gagal tidak boleh disembunyikan atau dianggap bukti lulus. Durasi ini baseline uji, bukan SLA.
 - **Jeda pengguna simulasi:** setelah satu aktivitas selesai (berhasil atau gagal), masing-masing pengguna menunggu jeda acak 2–5 detik sebelum aktivitas berikutnya, pada fase pemanasan maupun pengukuran. Gunakan distribusi seragam dalam rentang tersebut; catat algoritme dan seed acak untuk pengulangan. Jeda tidak termasuk durasi request/p50/p95, tidak menambah durasi fase pengukuran dan tidak menggantikan cooldown limiter K-01. Tidak ada pengujian utama tanpa jeda dari keputusan ini.
 - **Campuran aktivitas:** satu profil beban gabungan dengan **80% aktivitas baca dan 20% perubahan data**, dihitung dari jumlah aktivitas, bukan jumlah pengguna atau request HTTP. Total tetap 20 pengguna serentak, bukan 20 per jenis aktivitas. Baca/tulis berjalan dalam fase pengukuran sama; latency tetap dipisahkan per jenis operasi. Satu aktivitas bisnis dapat menghasilkan beberapa request (misalnya membuka form lalu menyimpan), sehingga bobot aktivitas dan sampel request dilaporkan terpisah. Tetapkan bobot 80/20 pada jadwal aktivitas yang dijalankan; laporkan jumlah aktivitas terjadwal, dicoba, berhasil dan gagal per kategori, jangan menghitung hanya aktivitas sukses atau menghapus kegagalan agar proporsi tampak sesuai. Pembagian operasi dalam kategori difinalkan pada F7 sebelum benchmark sesuai profil skenario berversi; aturan role, flag Kader dan keamanan tetap berlaku.
@@ -369,13 +369,13 @@ Audit membandingkan nilai setelah normalisasi domain dan sebelum redaksi: input 
 - Kader membaca dashboard, profil dan riwayat penugasan miliknya sendiri, serta mengubah password sendiri. Kader **tidak** dapat mengubah identitas atau kontak; koreksi dilakukan Admin dengan audit.
 - Perubahan hak edit kontak oleh Kader memerlukan perubahan kebutuhan, user story, validasi dan audit yang disetujui.
 
-### K-08 — Cakupan panel Kader pada MVP (KEPUTUSAN TERBUKA)
+### K-08 — Cakupan panel Kader pada MVP (DIPUTUSKAN: OPSI A)
 
 - **Konteks:** Kader hanya membaca data miliknya, namun panel/akun Kader menambah beban: manajemen akun, reset password, throttling dua panel, tes IDOR/Livewire, dan permukaan serangan.
 - **Opsi A (status quo):** panel Kader tetap bagian MVP.
 - **Opsi B:** MVP hanya panel Admin; Kader tetap tercatat sebagai data tanpa akun. Kolom `users.role='kader'`/`kader_id` tetap ada di skema agar tidak perlu migrasi ulang; `KaderPanelProvider` dan manajemen akun Kader dinonaktifkan lewat feature flag `KADER_PANEL_ENABLED`. US-11, US-12, US-13, US-15 dan tes terkait ditandai Ditunda.
-- **Keputusan:** diambil perwakilan Balai, ditanyakan pada DG-1 (§15.5) dan dicatat di berita acara/`docs/CHANGELOG.md`.
-- **Selama belum diputuskan:** rencanakan Opsi A secara modular; fitur `[K-08]` setelah fitur Admin F6 dan sebelum F7, di balik feature flag. Fondasi dua panel dan pengamanan bersama tetap dibangun pada F0/F1 dengan data sintetis. Keputusan ini tidak menutup K-08.
+- **Keputusan:** Opsi A. Panel Kader wajib masuk MVP berdasarkan konfirmasi pengguna bahwa mandat Balai mencakup penetapan ruang lingkup MVP. Lihat [catatan keputusan](CHANGELOG.md#keputusan-k-08-dan-status-dg-1).
+- **Penerapan:** panel Kader tetap modular di balik `KADER_PANEL_ENABLED`. Cakupan pengujian MVP dan UAT mencakup panel Kader. Aktivasi produksi mengikuti proses rilis dan pemrosesan data nyata menunggu G0.
 
 ### K-09 — Impor data awal (baseline developer; format sumber perlu verifikasi Balai)
 
@@ -396,7 +396,7 @@ Audit membandingkan nilai setelah normalisasi domain dan sebelum redaksi: input 
 
 ### Gerbang rilis dan bukti delegasi
 
-Pengembang memakai K-01 s.d. K-07, K-09 dan K-10 sebagai acuan prototipe/implementasi; K-08 menunggu keputusan cakupan, K-11 hanya usulan tambahan retensi. Sebelum data nyata dan rilis produksi: pastikan pihak berwenang di Balai mengetahui ruang lingkup, melakukan UAT dan menerima serah terima; simpan bukti persetujuan serta penanggung jawab hosting, domain, backup dan kredensial. Delegasi lisan tidak memindahkan kepemilikan sistem.
+Pengembang memakai K-01 s.d. K-07, K-09 dan K-10 sebagai acuan prototipe/implementasi; K-08 menetapkan panel Kader masuk MVP, K-11 hanya usulan tambahan retensi. Sebelum data nyata dan rilis produksi: pastikan pihak berwenang di Balai mengetahui ruang lingkup, melakukan UAT dan menerima serah terima; simpan bukti persetujuan serta penanggung jawab hosting, domain, backup dan kredensial. Delegasi lisan tidak memindahkan kepemilikan sistem.
 
 ## 12. Keterlacakan ke dokumen lain
 
@@ -451,13 +451,13 @@ Isian tabel ini dilengkapi dari berita acara bertanda tangan (`docs/persetujuan_
 | F3 | PLKB dan wilayah binaan | CRUD PLKB, NIP opsional unik, penugasan banyak-ke-banyak PLKB–Desa dengan sejarah, akhiri/nonaktif terkontrol | US-06/07, FR-05 | Validasi field dan pasangan aktif, alasan/tanggal, penguncian konkurensi dan audit lulus |
 | F4 | Identitas dan penugasan Kader Wilayah | CRUD identitas Kader, domisili nasional + RW/RT teks, PPKBD/Sub PPKBD, koreksi, pergantian, riwayat | US-02/03/04, FR-02/03 | Tidak ada NIK/target aktif ganda; H-1 dan pembatalan berlaku; histori terjaga; tes konkurensi lulus |
 | F5 | Poktan dan keanggotaan | Kelompok lima jenis menggunakan satu model/Resource berfilter, kode SIGA manual unik, keanggotaan satu aktif per Kader, perpindahan dan riwayat | US-05/08/09, FR-04/06 | Jenis tak dapat dipalsukan; data wilayah valid; perpindahan atomik; deaktivasi aman; tes P0 lulus |
-| F6 | Fitur Admin, lalu kelompok fitur Kader bersyarat | Register read-only dan dashboard Admin selesai dahulu; kemudian seluruh fitur `[K-08]` (akun, dashboard, profil dan riwayat pribadi) sebelum F7 | US-10/11/12/13/14/15, FR-07/08/09 | Register tidak dapat dimutasi; statistik cocok fixture; fitur Kader dan IDOR diuji bila aktif, atau ditunda berdasarkan keputusan tertulis dan akses Kader ditolak |
+| F6 | Fitur Admin, lalu kelompok fitur Kader dalam MVP | Register read-only dan dashboard Admin selesai dahulu; kemudian seluruh fitur `[K-08]` (akun, dashboard, profil dan riwayat pribadi) sebelum F7 | US-10/11/12/13/14/15, FR-07/08/09 | Register tidak dapat dimutasi; statistik cocok fixture; fitur Kader dan IDOR diuji dengan flag aktif, serta penolakan akses diuji dengan flag mati |
 | F7 | Pengujian menyeluruh dan hardening | finalisasi Audit Log Admin read-only (filter/pagination), lintas-modul E2E/feature tests, security review, beban staging, perbaikan dan dokumentasi | US-16/18, P0 fitur/integritas/keamanan F0-F7, NFR-06/07/08 | P0 fitur/integritas/keamanan yang berlaku lulus; constraint/konkurensi di MySQL; tes race condition serta negatif/Livewire terdokumentasi; target performa terukur, bukan diklaim otomatis |
 | F8 | Deployment, pemulihan dan serah terima | Managed hosting instansi, HTTPS, scheduler, backup terpisah, uji restore, manual Admin, UAT dan berita acara | US-17, NFR-03/04/05/09/10 | Seluruh P0 yang berlaku lulus termasuk operasional F8; restore teruji; domain/hosting/kredensial di bawah instansi; UAT disetujui; keputusan lapangan diverifikasi; baru go-live |
 
 ### 15.1 Aturan pelaksanaan lintas fase
 
-**Gerbang P0 per fase:** F7 wajib meluluskan seluruh P0 fitur, integritas data dan keamanan yang berlaku untuk F0–F7, dengan MySQL untuk constraint/konkurensi. P0 operasional yang memerlukan lingkungan produksi/serah terima, backup dan restore serta UAT ditutup di F8. Bukti keamanan fitur tidak boleh ditunda ke F8 dengan alasan pengujian operasional. Skenario gabungan diberi bukti per bagian/fase; bagian F8 yang belum dijalankan tidak boleh ditandai passed di F7. Seluruh P0 yang berlaku tetap wajib lulus sebelum go-live, dengan penundaan fitur Kader hanya berdasarkan keputusan tertulis K-08; penolakan flag mati tetap wajib.
+**Gerbang P0 per fase:** F7 wajib meluluskan seluruh P0 fitur, integritas data dan keamanan yang berlaku untuk F0–F7, dengan MySQL untuk constraint/konkurensi. P0 operasional yang memerlukan lingkungan produksi/serah terima, backup dan restore serta UAT ditutup di F8. Bukti keamanan fitur tidak boleh ditunda ke F8 dengan alasan pengujian operasional. Skenario gabungan diberi bukti per bagian/fase; bagian F8 yang belum dijalankan tidak boleh ditandai passed di F7. Seluruh P0 yang berlaku tetap wajib lulus sebelum go-live, termasuk fitur Kader dan penolakan akses saat flag mati.
 
 1. **Keamanan tidak boleh ditunda:** autentikasi, policy, query scope, validasi, audit dan pengujian negatif harus hadir sejak modul terkait dikembangkan. F7 hanya mengonsolidasikan audit dan hardening.
 2. **Database bertahap tetapi konsisten:** buat migration berdasar 14 tabel inti `schema_database.md`, pastikan dependensi FK dan indeks. Tidak menambah tabel bisnis atas asumsi Filament; tabel teknis Laravel sesuai kebutuhan paket.
@@ -483,7 +483,7 @@ Mulai dari **F0** dan tugas **F1** yang tidak memerlukan data Balai nyata. Janga
 1. **Konfirmasi hosting dan kecamatan operasional pada F0** (F0-09, F0-10); F8 hanya memverifikasi ulang. Hosting menentukan versi PHP/ekstensi yang mungkin memaksa perubahan stack, dan staging F7 harus sama dengan hosting target.
 2. **Halaman Audit Log dasar pada F1** (F1-14) agar audit dapat diperiksa sejak modul pertama; F7 hanya menyempurnakan.
 3. **Impor data awal** dibangun bertahap bersama modulnya (F3-06, F4-10, F5-08) dan dijalankan pada data nyata hanya di F8 setelah G0.
-4. Fondasi dua panel dibangun pada F0/F1 dengan data sintetis: F0 membuktikan kerangka `/admin` dan `/kader` saat `KADER_PANEL_ENABLED` aktif; F1 menguji keamanan bersama (login username, akses silang, status akun, forced password change, throttle, Policy dan Livewire), termasuk penolakan akses Kader saat flag mati. Ini bukan implementasi fitur Kader. Fitur `[K-08]` dikerjakan setelah seluruh fitur Admin F6 selesai dan sebelum F7, di balik flag. K-08 tetap keputusan Balai pada DG-1; bila Balai menunda, tugas dan US terkait ditandai Ditunda berdasarkan keputusan tertulis di CHANGELOG, bukan dianggap selesai.
+4. Fondasi dua panel dibangun pada F0/F1 dengan data sintetis: F0 membuktikan kerangka `/admin` dan `/kader` saat `KADER_PANEL_ENABLED` aktif; F1 menguji keamanan bersama (login username, akses silang, status akun, forced password change, throttle, Policy dan Livewire), termasuk penolakan akses Kader saat flag mati. Ini bukan implementasi fitur Kader. Fitur `[K-08]` dikerjakan setelah seluruh fitur Admin F6 selesai dan sebelum F7, di balik flag. K-08 menetapkan panel Kader dalam cakupan MVP.
 5. Pemeriksaan sumber, versi, lisensi, struktur dan pemetaan kode dataset wilayah adalah prasyarat F1-01/F1-02. Catat versi dataset yang dipilih serta keputusan tipe, panjang, charset/collation FK induk dan anak sebelum migration inti difinalkan. F2 membangun dan menguji importer memakai hasil pemeriksaan ini, lalu mencatat tanggal impor aktual; belum ada dataset/versi/collation yang dinyatakan terverifikasi.
 6. F3 dan F4 bergantung pada F0-F2 dan boleh paralel setelah migration bersama stabil; DG-2 menunggu keduanya selesai.
 7. **Demo antar fase DG-1..DG-4** mengikuti §15.5; UAT tetap di F8.
@@ -536,7 +536,7 @@ Glosarium menjelaskan istilah yang dipakai dalam PRD ini. Kepanjangan istilah pr
 | **KB** | Keluarga Berencana. |
 | **PLKB** | Petugas/Penyuluh Lapangan KB. Pada sistem hanya sebagai entitas data dengan wilayah binaan; **tidak memiliki akun login**. |
 | **NIP** | Nomor Induk Pegawai PLKB; atribut terpisah dari NIK, opsional dan unik bila diisi. |
-| **Kader** | Relawan/petugas masyarakat yang dicatat identitas, penugasan wilayah dan keanggotaan kelompoknya. Dapat memiliki akun login (cakupan menunggu K-08). |
+| **Kader** | Relawan/petugas masyarakat yang dicatat identitas, penugasan wilayah dan keanggotaan kelompoknya. Dapat memiliki akun login (termasuk cakupan MVP sesuai K-08). |
 | **PPKBD** | Pembantu Pembina KB Desa; Kader yang ditugaskan di tingkat Desa/Kelurahan. Satu PPKBD aktif per Desa. |
 | **Sub PPKBD** | Kader pembantu PPKBD yang ditugaskan di tingkat RW. Satu Sub PPKBD aktif per RW. |
 | **Kader Wilayah** | Kader yang memegang penugasan PPKBD atau Sub PPKBD. Satu Kader maksimal satu penugasan Wilayah aktif. |
@@ -630,7 +630,7 @@ Glosarium menjelaskan istilah yang dipakai dalam PRD ini. Kepanjangan istilah pr
 | **AC** | Acceptance Criteria; syarat agar suatu fitur dianggap memenuhi kebutuhan. |
 | **P0 / P1** | Prioritas pengujian: P0 wajib lulus sebelum go-live; P1 lebih rendah. |
 | **ADR** | Architecture Decision Record; catatan keputusan arsitektur (§14). |
-| **K-01 … K-11** | K-01–K-07, K-09 dan K-10 baseline; K-08 keputusan cakupan terbuka; K-11 usulan retensi tambahan (§11). |
+| **K-01 … K-11** | K-01–K-07, K-09 dan K-10 baseline; K-08 menetapkan Opsi A; K-11 usulan retensi tambahan (§11). |
 | **Baseline developer** | Keputusan sementara pengembang agar pekerjaan berjalan; belum disetujui Balai. |
 | **Keputusan terbuka (gerbang)** | Keputusan yang harus diambil pihak berwenang sebelum pekerjaan terkait dilanjutkan. |
 | **F0 … F8** | Fase pengembangan (§15). |

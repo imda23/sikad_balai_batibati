@@ -1,6 +1,6 @@
 # Implementation Tasks — Sistem Informasi Balai Penyuluhan KB
 
-**Versi:** 0.8 | **Tanggal baseline:** 27 Oktober 2026 | **Status terkini 17 November 2026:** F1-01 sampai F1-10 dan F1-12 sampai F1-15 selesai berdasarkan bukti pada masing-masing task; F1-11 mengikuti kelompok K-08 dan F1-16 masih terbuka; F2-01 sampai F2-06, F3-01 sampai F3-07, F4-01 sampai F4-10 dan F5-01 sampai F5-09 selesai teknis dengan bukti pada testing.md; DG-1/DG-2/DG-3 dan keputusan PLKB pending Balai. F0-09 hosting, F0-11 bukti permintaan kelembagaan dan task berikutnya tetap terbuka. Prototipe hanya memakai data sintetis; G0 belum ditutup.
+**Versi:** 0.8 | **Tanggal baseline:** 27 Oktober 2026 | **Status ringkas:** F1-01 sampai F1-10 dan F1-12 sampai F1-15 selesai berdasarkan bukti pada masing-masing task; F1-11 mengikuti kelompok K-08 dan F1-16 masih terbuka; F2-01 sampai F2-06, F3-01 sampai F3-07, F4-01 sampai F4-10 dan F5-01 sampai F5-09 selesai teknis dengan bukti pada testing.md; DG-1 selesai; DG-2 berikutnya, DG-3 dan keputusan PLKB pending Balai. F0-09 hosting, F0-11 bukti permintaan kelembagaan dan task berikutnya tetap terbuka. Prototipe hanya memakai data sintetis; G0 belum ditutup.
 **Basis:** `PRD.md` §15–§16, `architecture.md`, `schema_database.md`, `security.md`, `testing.md`; stack Laravel 13 + Filament 5 dua panel + MySQL + Laragon Windows.
 
 ## Prioritas pengerjaan website - 15 November 2026
@@ -41,7 +41,7 @@ F0-09 dan F0-11/G0 tetap terbuka sesuai bukti; konfirmasi hosting dilakukan keti
 - `[ ]` belum dilakukan; `[x]` hanya setelah ada bukti kode dan pengujian yang benar-benar berhasil. Simpan commit/PR, perintah pengujian, dan hasilnya pada catatan pelaksanaan fase.
 - Gunakan **satu tugas atau satu kelompok kecil** per permintaan AI; jangan menghasilkan semua fitur sekaligus. Bila ada konflik, hentikan bagian terkait dan laporkan, jangan mengambil asumsi diam-diam.
 - `[BLOCKER-LAPANGAN]` membutuhkan informasi/persetujuan instansi sebelum produksi; prototipe dengan data sintetis dapat berlanjut.
-- `[K-08]` = bergantung keputusan cakupan panel Kader (PRD §11). Kerjakan setelah Admin F6 dan sebelum F7; fondasi F0/F1 lebih awal, di balik `KADER_PANEL_ENABLED`.
+- `[K-08]` = menandai fitur panel Kader dalam MVP (PRD §11). Kerjakan setelah Admin F6 dan sebelum F7; fondasi F0/F1 lebih awal, di balik `KADER_PANEL_ENABLED`.
 - `[P1]` = prioritas lebih rendah dari P0.
 - Pengamanan bersifat **lintas fase**; setiap form/aksi harus memiliki server-side validation, policy, audit (bila sensitif), dan tes negatif saat dibangun. Area kritis dikerjakan test-first (lihat `testing.md`).
 - **Gerbang G0:** data pribadi nyata tidak boleh diproses sebelum berita acara lengkap PRD §16.1 diverifikasi melalui checklist G0. F0-11 hanya permintaan persetujuan, bukan bukti G0 terpenuhi.
@@ -133,8 +133,8 @@ F0-09 dan F0-11/G0 tetap terbuka sesuai bukti; konfirmasi hosting dilakukan keti
   Status RT tetap independen saat RW nonaktif/aktif kembali; pilihan operasional RT baru mensyaratkan RT dan RW induk aktif (FR-01). Validasi ulang pada service termasuk request dimodifikasi; histori/relasi lama tidak diakhiri otomatis. Verifikasi T-56 dan terapkan konsisten pada pilihan lokasi modul terkait.
 - [x] **F2-05** — Bangun Resource/tabel pencarian/filter/paginasi dengan create/edit halaman penuh di panel Admin; pilihan wilayah memakai select yang dapat dicari (bukan memuat seluruh referensi).
 - [x] **F2-06** — Uji impor ulang, konflik unik, invalid hierarchy, akses Kader dan referensi dipakai.
-  Bukti F2-01–F2-06: [catatan pelaksanaan dan batas cakupan](testing.md#f2---wilayah-nasional-dan-rwrt-15-november-2026). Suite penuh final 709 passed/6567 assertions; impor nasional development pada 15 November 2026 pukul 13:18:52 dan 13:21:34 WITA, jumlah tetap 91.599 baris. DG-1 belum dilaksanakan.
-- [ ] **DG-1** — Demo ke Balai (data sintetis): login Admin, wilayah, RW/RT. Minta keputusan tertulis Balai atas **K-08** (tetap terbuka sampai bukti tersedia), konfirmasi kecamatan operasional dan zona waktu, tetapkan metrik adopsi (PRD §16.4). Catat di `CHANGELOG.md`.
+  Bukti F2-01–F2-06: [catatan pelaksanaan dan batas cakupan](testing.md#f2---wilayah-nasional-dan-rwrt-15-november-2026). Suite penuh final 709 passed/6567 assertions; impor nasional development pada 15 November 2026 pukul 13:18:52 dan 13:21:34 WITA, jumlah tetap 91.599 baris.
+- [x] **DG-1** — Demo login Admin, wilayah, dan RW/RT sudah dilaksanakan berdasarkan konfirmasi pengguna. K-08 ditetapkan sebagai Opsi A. Hasil konfirmasi kecamatan operasional, zona waktu, dan metrik adopsi masih perlu dicatat. **Demo berikutnya adalah DG-2.** [Catatan keputusan](CHANGELOG.md#keputusan-k-08-dan-status-dg-1).
 
 **Exit criteria:** Wilayah nasional read-only, RW/RT valid, tes negatif P0 lulus, hasil DG-1 tercatat.
 
@@ -205,14 +205,14 @@ Rencana eksekusi F4 (16 November 2026): gunakan `KaderService` untuk identitas (
   Urutan bawaan nama Kader A–Z, lalu ID keanggotaan menaik untuk nama sama; verifikasi urutan dan pagination stabil melalui T-11b.
 - [x] **F6-02** — Buat dashboard Admin: total Kader, PLKB/kelompok/akun aktif, grafik 5 jenis, PPKBD/Sub, terbaru.
 - [x] **F6-06** - Uji agregasi dashboard Admin, URL langsung/IDOR/Livewire dan Register read-only; pengujian fitur Kader menyusul pada kelompok [K-08].
-  Bukti teknis lokal 17 November 2026: suite MySQL 797 passed/8018 assertions, 4 browser opt-in skipped; tes F6 terbaru 5 passed/83 assertions; browser F6 1 passed/10 assertions, desktop dan mobile Admin diperiksa; Pint lulus. Lihat bagian F6 di [testing.md](testing.md#f6---register-dan-dashboard-admin-17-november-2026). DG-4/K-08 tetap pending Balai, bukan penutupan fase operasional.
+  Bukti teknis lokal 17 November 2026: suite MySQL 797 passed/8018 assertions, 4 browser opt-in skipped; tes F6 terbaru 5 passed/83 assertions; browser F6 1 passed/10 assertions, desktop dan mobile Admin diperiksa; Pint lulus. Lihat bagian F6 di [testing.md](testing.md#f6---register-dan-dashboard-admin-17-november-2026). DG-4 tetap pending Balai.
 - [ ] **DG-4** — Demo ke Balai: Register, dashboard, akun. Tanyakan kebutuhan **ekspor/cetak**, kanal password sementara, dan format impor data awal.
 
-**Exit criteria Admin F6:** Register read-only dan dashboard Admin benar. Fitur Kader menyusul pada kelompok [K-08]; DG-4 setelah kelompok selesai atau ditunda tertulis, dengan demo akun Kader hanya bila aktif.
+**Exit criteria Admin F6:** Register read-only dan dashboard Admin benar. Fitur Kader menyusul pada kelompok [K-08]; DG-4 mencakup demo akun Kader dengan panel aktif untuk demo.
 
 ## Kelompok fitur Kader [K-08] - setelah Admin F6, sebelum F7
 
-Fondasi dua panel menggunakan data sintetis: F0 membuktikan kerangka /admin dan /kader dengan KADER_PANEL_ENABLED aktif; F1 membuktikan keamanan bersama, flag aktif/mati, akses silang HTTP/Livewire, akun nonaktif, forced password change dan throttle. Fitur [K-08] dikerjakan setelah seluruh fitur Admin F6 selesai dan sebelum F7, di balik flag. K-08 tetap kewenangan Balai pada DG-1; bila ditunda, catat tugas/US terkait sebagai Ditunda berdasarkan keputusan tertulis di CHANGELOG, bukan selesai.
+Fondasi dua panel menggunakan data sintetis: F0 membuktikan kerangka /admin dan /kader dengan KADER_PANEL_ENABLED aktif; F1 membuktikan keamanan bersama, flag aktif/mati, akses silang HTTP/Livewire, akun nonaktif, forced password change dan throttle. Fitur [K-08] dikerjakan setelah seluruh fitur Admin F6 selesai dan sebelum F7, di balik flag. Opsi A memasukkan panel Kader dalam cakupan MVP.
 
 ID asal dipertahankan untuk keterlacakan; penempatan di kelompok ini menentukan urutan eksekusi.
 
@@ -226,15 +226,15 @@ ID asal dipertahankan untuk keterlacakan; penempatan di kelompok ini menentukan 
 
 **Bukti teknis:** implementasi F1-11/F6-03/F6-04/F6-05 tersedia pada flag aktif. Regresi terkait 116 lulus dan 955 assertion. Smoke test Chrome Admin desktop dan Kader mobile lulus terpisah dengan 7 assertion. Lihat [bukti K-08](testing.md#k-08--panel-pribadi-dan-akun-kader-18-november-2026).
 
-**Pending Balai:** keputusan tertulis cakupan K-08 (DG-1) dan demo DG-4, termasuk kanal aman penyerahan password sementara, kebutuhan ekspor/cetak, dan format impor data awal. Flag tetap mati secara default. F7 mengikuti exit criteria kelompok ini.
+**Pending Balai:** demo DG-4, termasuk kanal aman penyerahan password sementara, kebutuhan ekspor/cetak, dan format impor data awal. Flag tetap mati secara default. F7 mengikuti exit criteria kelompok ini.
 
-**Exit criteria:** fitur Kader lulus bila aktif atau ditunda tertulis oleh Balai.
+**Exit criteria:** fitur Kader lulus saat flag aktif dan akses ditolak saat flag mati.
 
 ## F7 — Audit menyeluruh, hardening dan benchmark
 
-**Rujukan:** FR-10; US-16/18; seluruh P0; NFR-06/07/08/12/13. **Dependensi:** F0–F6. Kelompok fitur [K-08] harus selesai atau ditunda tertulis sebelum F7.
+**Rujukan:** FR-10; US-16/18; seluruh P0; NFR-06/07/08/12/13. **Dependensi:** F0–F6. Kelompok fitur [K-08] masuk cakupan F7 sesuai Opsi A.
 
-**Konsolidasi 21 November 2026:** [hasil dan cakupan pengujian F7](testing.md#konsolidasi-f7--21-november-2026). F7-11 menunggu konfirmasi dan akses hosting F0-09. F7-06 menunggu staging serta keputusan K-08 untuk memilih komposisi pengguna pada [profil K-05 v1](performance.md#profil-skenario-f7-v1). F7-10 tetap terbuka sampai bukti review manusia yang diwajibkan dapat ditelusuri. Keputusan K-08, demo DG-4, kanal kredensial, kebutuhan ekspor/cetak, format data awal dan kebijakan operasional instansi tetap pending Balai.
+**Konsolidasi 21 November 2026:** [hasil dan cakupan pengujian F7](testing.md#konsolidasi-f7--21-november-2026). F7-11 menunggu konfirmasi dan akses hosting F0-09. F7-06 menunggu staging untuk menjalankan [profil K-05 v1](performance.md#profil-skenario-f7-v1). F7-10 tetap terbuka sampai bukti review manusia yang diwajibkan dapat ditelusuri. Demo DG-4, kanal kredensial, kebutuhan ekspor/cetak, format data awal dan kebijakan operasional instansi tetap pending Balai.
 
 - [x] **F7-01** — Sempurnakan halaman Audit Log: filter/search/pagination, tanpa edit/hapus dan tanpa ekspos secret/PII berlebihan (NIK tersamar).
   Pencarian metadata aktor, aksi, entitas dan ID dapat digabung dengan filter aksi. Urutan dan pagination stabil, alasan tersamar dalam HTTP dan Livewire, serta tidak ada aksi mutasi. [Bukti F7](testing.md#konsolidasi-f7--21-november-2026).
@@ -243,7 +243,7 @@ ID asal dipertahankan untuk keterlacakan; penempatan di kelompok ini menentukan 
 - [x] **F7-03** — Audit batas tanggal, race condition menggunakan MySQL asli, rollback, referential integrity, retention audit ≥2 tahun.
   Verifikasi T-20/T-47/T-52/T-53 sesuai PRD §9: dua pembuatan konflik tepat satu berhasil; pembatalan/pengganti boleh dua berhasil bila pembatalan commit dahulu, atau pembuatan ditolak jika diperiksa dahulu saat masih konflik. Uji dua urutan lock dengan penghalang sinkronisasi pada MySQL nyata, periksa keadaan akhir/histori/audit; deadlock/timeout tak tertangani bukan bukti lulus. Berlaku juga saat membangun modul terkait, bukan ditunda ke F7.
   Cakupan lokal mencakup kedua urutan konkurensi Wilayah, PLKB dan Poktan, serta proteksi audit pada tiga umur di sekitar batas dua tahun. Bukti pemulihan audit dan kunci versi lama ditargetkan F8. [Matriks bukti](testing.md#konsolidasi-f7--21-november-2026).
-- [ ] **F7-04** — Jalankan semua P0 fitur, integritas dan keamanan yang berlaku untuk F0–F7 dari `testing.md` dan US terkait; simpan matriks fase target/status/bukti. Pisahkan bagian operasional/restore/UAT yang wajib ditutup F8 sebagai belum dijalankan pada F7, bukan passed. Fitur Kader hanya ditunda berdasarkan keputusan tertulis K-08; penolakan flag mati tetap wajib.
+- [ ] **F7-04** — Jalankan semua P0 fitur, integritas dan keamanan yang berlaku untuk F0–F7 dari `testing.md` dan US terkait; simpan matriks fase target/status/bukti. Pisahkan bagian operasional/restore/UAT yang wajib ditutup F8 sebagai belum dijalankan pada F7, bukan passed. Uji fitur Kader dan penolakan akses saat flag mati.
 - [ ] **F7-05** — Uji UX responsif, keyboard, validasi error, performance/pagination/N+1 dengan fixture sintetis.
   Target aksesibilitas MVP adalah checklist dasar NFR-07/AC F-11: alur utama keyboard, fokus terlihat/tidak terjebak, label/error jelas, status bertulisan dan layout desktop/mobile. Catat langkah/perangkat/browser/expected/actual/bukti, perbaiki penghalang alur utama; tidak menambah standar/sertifikasi formal atau menganggap default paket sebagai bukti passed.
   Verifikasi format tanggal `3 November 2026` di kedua panel pada tabel/detail/riwayat/Register; timestamp audit tetap berjam di zona Balai, nilai kosong `—`. Date picker/input dan DATE penyimpanan tetap valid; uji locale/bulan, mobile dan batas zona waktu (PRD §7, F-11).
@@ -253,7 +253,7 @@ ID asal dipertahankan untuk keterlacakan; penempatan di kelompok ini menentukan 
   Sebelum eksekusi, finalisasi rincian operasi berdasarkan fitur tersedia: halaman/aksi, bobot dalam kategori baca/tulis, data sasaran dan urutan aktivitas. Simpan profil skenario berversi, tanggal/revisi aplikasi/keputusan K-08, dan verifikasi konsistensi K-05. Profil belum lengkap/tercatat berarti benchmark belum siap, bukan passed; perubahan baseline perlu keputusan tercatat.
   Ukur dari klien uji: mulai mengirim request sampai seluruh respons diterima, per request awal/jenis aksi Livewire; pisahkan sampel p95. Catat alat/definisi metrik/jaringan; APM server/TTFB bukan pengganti pengukuran ini. Rendering/aset/UI diperiksa pada F7-05 secara terpisah.
   Ikuti durasi K-05: pemanasan 5 menit dan pengukuran 15 menit dengan 20 pengguna serentak. Pisahkan sampel/error tiap fase; p50/p95 dan rasio 5xx penerimaan hanya fase pengukuran. Catat waktu fase, jumlah sampel per operasi dan kondisi cache; error pemanasan tetap dilaporkan (T-30).
-  Komposisi K-05: flag Kader aktif = 5 Admin + 15 Kader; ditunda tertulis K-08 dan flag mati = 20 Admin. Catat keputusan/flag/akun sintetis; Kader baca milik sendiri dan semua mutasi oleh Admin, dengan bobot aktivitas global tetap 80/20. Jangan menganggap K-08 belum diputuskan sebagai penundaan.
+  Komposisi K-05: aktifkan panel Kader di staging dan simulasikan 5 Admin di `/admin` dan 15 Kader di `/kader` secara serentak dengan akun sintetis. Kader membaca data sendiri dan seluruh mutasi dilakukan Admin, dengan bobot aktivitas global tetap 80% baca dan 20% perubahan data. Catat keputusan, flag, dan komposisi pada hasil uji.
   Terapkan jeda acak seragam 2–5 detik per pengguna setelah tiap aktivitas selesai (sukses/gagal), pada kedua fase. Catat algoritme/seed; jeda tidak masuk p50/p95, tidak memperpanjang fase, dan tidak menggantikan cooldown K-01 (T-30).
   Gunakan satu profil 80% aktivitas baca/20% perubahan data, berdasarkan jumlah aktivitas bisnis (bukan pengguna/request); total 20 pengguna serentak. Jadwalkan menurut bobot tersebut dan catat jumlah terjadwal/dicoba/berhasil/gagal per kategori. Baca/tulis berjalan pada fase sama, latency request tetap terpisah. Pembagian operasi dalam kategori difinalkan pada F7 sebelum eksekusi sesuai profil skenario berversi (K-05/T-30).
 - [ ] **F7-07** — Review keamanan konfigurasi Laravel/Filament, log sensitif, `.env`, asset build, header keamanan dan error exposure.
@@ -290,7 +290,7 @@ ID asal dipertahankan untuk keterlacakan; penempatan di kelompok ini menentukan 
 Ketentuan tanggal akhir untuk tugas penugasan/keanggotaan terkait: service menolak tanggal akhir melewati hari ini di zona Balai pada pengakhiran, koreksi dan impor; tanggal akhir tidak sebelum mulai dan alasan tetap wajib. Verifikasi dengan T-51, tanpa menandai tugas selesai sebelum bukti tes ada.
 Ketentuan lintas tugas F3-03/F3-06, F4-03/F4-05/F4-06/F4-08/F4-10 dan F5-05/F5-06/F5-08: validasi tanggal mulai maksimal hari ini di zona Balai pada service, termasuk koreksi dan impor (PRD K-04, T-50). Tambahkan tes negatif sebelum implementasi area kritis. Bukti implementasi/pengujian PLKB dan Kader Wilayah tercatat pada F3/F4 di testing.md; bukti implementasi/pengujian F5 tercatat pada testing.md; pengesahan baseline/DG-3 tetap pending Balai.
 
-`F0 → F1 → F2 → DG-1 → F3/F4 → DG-2 → F5 → DG-3 → F6 Admin → kelompok fitur [K-08] (atau ditunda tertulis) → DG-4 → F7 → F8`. F3 dan F4 boleh dikerjakan paralel **hanya** jika F1/F2 selesai dan migrasi stabil; F5 bergantung pada Kader serta wilayah.
+`F0 → F1 → F2 → DG-1 → F3/F4 → DG-2 → F5 → DG-3 → F6 Admin → kelompok fitur [K-08] → DG-4 → F7 → F8`. F3 dan F4 boleh dikerjakan paralel **hanya** jika F1/F2 selesai dan migrasi stabil; F5 bergantung pada Kader serta wilayah.
 
 - **Tidak dikerjakan pada MVP:** Yan KB, Laporan Internal Kantor, Laporan Kegiatan Poktan, Laporan Dallap, ekspor/cetak, akun PLKB/Pimpinan, integrasi SIGA real-time, registrasi publik.
 - Form create/edit gunakan **halaman penuh Filament**, bukan modal default. Jangan membuat tambahan field SIGA yang tidak ada di PRD.
@@ -318,12 +318,12 @@ Masalah, keputusan, tindak lanjut:
 | G0 (persetujuan Balai) | Belum | — |
 | F0 | Berjalan; F0-01 sampai F0-08 selesai | [Inventaris](evidence/F0-01-environment.md), [stack lokal](evidence/F0-02-stack.md), [repository private](evidence/F0-03-repository.md), [MySQL terpisah](evidence/F0-04-mysql.md), [fondasi panel](evidence/F0-05-panels.md), [build/server](evidence/F0-06-assets.md); [CI terbaru berhasil setelah perbaikan baseline flag](evidence/F0-07-ci.md); exit fase F0 belum terpenuhi |
 | F1 | Berjalan; F1-01 sampai F1-10 dan F1-12 sampai F1-15 selesai; F1-16 terbuka, F1-11 pada kelompok K-08 | [Hasil F1-09](evidence/F1-09-final-review.md); tugas F1 berikutnya dan exit fase belum selesai |
-| F2 + DG-1 | F2-01 sampai F2-06 selesai; DG-1 pending Balai | [Bukti importer, CRUD, MySQL/Livewire dan suite penuh](testing.md#f2---wilayah-nasional-dan-rwrt-15-november-2026); keputusan pada CHANGELOG |
+| F2 + DG-1 | F2-01 sampai F2-06 selesai; DG-1 selesai berdasarkan konfirmasi pengguna | [Bukti importer, CRUD, MySQL/Livewire dan suite penuh](testing.md#f2---wilayah-nasional-dan-rwrt-15-november-2026); keputusan pada CHANGELOG |
 | F3 | F3-01 sampai F3-07 selesai; keputusan resmi PLKB pending Balai | [Bukti CRUD, penugasan, impor, MySQL/Livewire/browser dan regresi](testing.md#f3---plkb-dan-penugasan-desa-15-november-2026) |
 | F4 + DG-2 | F4-01 sampai F4-10 selesai teknis; DG-2 pending Balai | [Bukti domain, HTTP/Livewire, impor, enam kasus dua Admin MySQL dan browser](testing.md#f4---identitas-kader-dan-penugasan-wilayah-16-november-2026); exit fase menunggu DG-2 |
 | F5 + DG-3 | F5-01 sampai F5-09 selesai teknis; DG-3 pending Balai | [Bukti domain, lima submenu, impor, 12 kasus konkurensi MySQL, browser dan regresi](testing.md#f5---kelompok-dan-keanggotaan-poktan-17-november-2026) |
-| F6 + DG-4 | F6-01/02/06 selesai teknis; K-08 dan DG-4 pending Balai | Suite 797 passed, tes F6 5 passed, browser F6 1 passed; lihat testing.md |
-| Kelompok fitur [K-08] | F1-11/F6-03/F6-04/F6-05/K08-01 selesai teknis; K-08 dan DG-4 pending Balai | [Bukti K-08](testing.md#k-08--panel-pribadi-dan-akun-kader-18-november-2026) |
+| F6 + DG-4 | F6-01/02/06 selesai teknis; K-08 diputuskan Opsi A; DG-4 pending Balai | Suite 797 passed, tes F6 5 passed, browser F6 1 passed; lihat testing.md |
+| Kelompok fitur [K-08] | F1-11/F6-03/F6-04/F6-05/K08-01 selesai teknis; K-08 diputuskan Opsi A; DG-4 pending Balai | [Bukti K-08](testing.md#k-08--panel-pribadi-dan-akun-kader-18-november-2026) |
 | F7 | Berjalan; staging dan benchmark terblokir | [Hasil konsolidasi](testing.md#konsolidasi-f7--21-november-2026) |
 | F8 | Belum dimulai | — |
 

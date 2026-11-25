@@ -1,5 +1,11 @@
 # CHANGELOG dokumen
 
+## Keputusan K-08 dan status DG-1
+
+- K-08 ditetapkan sebagai **Opsi A**. Panel Kader wajib masuk MVP berdasarkan konfirmasi pengguna bahwa mandat Balai mencakup penetapan ruang lingkup MVP. Rujukan berita acara belum diberikan.
+- Pengguna mengonfirmasi DG-1 sudah dilaksanakan. DG-2 menjadi demo berikutnya. Hasil konfirmasi kecamatan operasional, zona waktu, dan metrik adopsi masih perlu dicatat.
+- Panel Kader masuk cakupan pengujian MVP dan UAT. Benchmark F7-06 memakai panel Kader aktif di staging dengan 5 Admin di `/admin` dan 15 Kader di `/kader` secara serentak. Aktivasi produksi mengikuti proses rilis dan pemrosesan data nyata menunggu G0.
+
 ## 21 November 2026 — Konsolidasi F7
 
 - Audit Log Admin menerima pencarian metadata dan filter aksi. Pengujian mencakup kombinasi keduanya, pagination stabil, akses baca-saja dan NIK tersamar.
