@@ -35,6 +35,12 @@ class AdminPanelProvider extends PanelProvider
             ->sidebarWidth('16rem')
             ->sidebarCollapsibleOnDesktop()
             ->navigationItems([
+                NavigationItem::make('Data PLKB')
+                    ->key('admin-master-data-plkb')
+                    ->group('Master Data')
+                    ->sort(20)
+                    ->icon(Heroicon::OutlinedIdentification)
+                    ->extraAttributes(['data-sikad-sidebar-dropdown' => true]),
                 NavigationItem::make('Data Kader')
                     ->key('admin-master-data-kader')
                     ->group('Master Data')

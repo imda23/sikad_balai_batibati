@@ -36,6 +36,8 @@ class PenugasanPlkbResource extends Resource
 
     protected static string|\UnitEnum|null $navigationGroup = 'Master Data';
 
+    protected static ?string $navigationParentItem = 'admin-master-data-plkb';
+
     protected static ?int $navigationSort = 30;
 
     public static function form(Schema $schema): Schema

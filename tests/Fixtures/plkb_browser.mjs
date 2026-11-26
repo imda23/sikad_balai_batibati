@@ -15,7 +15,11 @@ async function until(operation, description, timeout = 25000) {
 }
 try {
     const port = await until(async () => (await readFile(join(profile, 'DevToolsActivePort'), 'utf8')).split('\n')[0], 'browser connection');
-    const target = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT', signal: AbortSignal.timeout(5000) })).json();
+    const target = await until(async () => {
+        const response = await fetch(`http://127.0.0.1:${port}/json/list`, { signal: AbortSignal.timeout(5000) });
+        if (!response.ok) return null;
+        return (await response.json()).find(target => target.type === 'page' && target.url === 'about:blank');
+    }, 'Chrome DevTools page');
     socket = new WebSocket(target.webSocketDebuggerUrl);
     await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = reject; });
     let sequence = 0;
@@ -41,14 +45,48 @@ try {
     await send('Page.enable');
     await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
     await navigate('/admin/login', 'Username');
+    await until(() => evaluate(`Boolean(window.Livewire?.all().length)`), 'Livewire login form');
     const credentials = { username: process.env.SIKAD_BROWSER_USERNAME, password: process.env.SIKAD_BROWSER_PASSWORD };
     for (const [field, value] of Object.entries(credentials)) {
         const selector = field === 'username' ? 'input[autocomplete="username"]' : 'input[type="password"]';
-        const filled = await evaluate(`(() => { const input = document.querySelector(${JSON.stringify(selector)}); if (!input) return false; input.focus(); input.value = ${JSON.stringify(value)}; input.dispatchEvent(new Event('input', { bubbles: true })); input.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`);
-        if (!filled) throw new Error('Login field missing.');
+        const focused = await evaluate(`(() => {
+            const input = document.querySelector(${JSON.stringify(selector)});
+            input?.focus();
+            return Boolean(input && document.activeElement === input);
+        })()`);
+        if (!focused) throw new Error('Login field cannot receive focus.');
+        await send('Input.insertText', { text: value });
     }
     await evaluate(`document.querySelector('button[type=submit]').click()`);
-    await until(() => evaluate(`location.pathname === '/admin' && document.body.innerText.includes('SIKAD')`), 'Admin login');
+    try {
+        await until(() => evaluate(`['/admin', '/admin/'].includes(location.pathname) && document.readyState === 'complete' && Boolean(document.querySelector('.fi-sidebar'))`), 'Admin login');
+    } catch (error) {
+        const state = await evaluate(`({ path: location.pathname, rejected: document.body.innerText.includes('Tidak dapat masuk'), error: document.title.includes('Server Error') })`);
+        throw new Error(error.message + ': ' + JSON.stringify(state));
+    }
+    await navigate('/admin/plkbs', 'Petugas Browser Sintetis');
+    const plkbMenu = '[data-sikad-sidebar-dropdown]:has(> details > summary[aria-label="Data PLKB"])';
+    const dropdown = await evaluate(`(() => {
+        const details = document.querySelector(${JSON.stringify(plkbMenu)})?.querySelector('details');
+        if (!details?.open || details.closest('.fi-sidebar-group')?.querySelector('.fi-sidebar-group-label')?.textContent.trim() !== 'Master Data') return null;
+        return [...details.querySelectorAll('a')].map(link => ({
+            label: link.textContent.trim(),
+            path: new URL(link.href).pathname,
+            active: link.getAttribute('aria-current') === 'page',
+        }));
+    })()`);
+    if (dropdown?.length !== 2 || dropdown[0].label !== 'Data PLKB' || dropdown[0].path !== '/admin/plkbs' || !dropdown[0].active || dropdown[1].label !== 'Penugasan PLKB' || dropdown[1].path !== '/admin/penugasan-plkbs') {
+        throw new Error('PLKB sidebar hierarchy, links or active state failed.');
+    }
+    const detailsSelector = JSON.stringify(plkbMenu + ' > details');
+    await evaluate(`document.querySelector(${detailsSelector}).querySelector('summary').focus()`);
+    for (const open of [false, true]) {
+        await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+        await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+        await until(() => evaluate(`document.querySelector(${detailsSelector}).open === ${open}`), 'PLKB dropdown keyboard toggle');
+    }
+    await evaluate(`document.querySelector(${detailsSelector}).querySelectorAll('a')[1].click()`);
+    await until(() => evaluate(`location.pathname === ${JSON.stringify(dropdown[1].path)} && document.querySelector(${detailsSelector})?.open && document.querySelector(${detailsSelector})?.querySelectorAll('a')[1]?.getAttribute('aria-current') === 'page'`), 'Penugasan PLKB navigation');
     await navigate('/admin/plkbs', 'Petugas Browser Sintetis');
     await writeFile(screenshotPrefix + '-desktop.png', Buffer.from((await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false })).data, 'base64'));
     const desktop = await evaluate(`({ width: innerWidth, overflow: document.documentElement.scrollWidth > innerWidth + 2, hasStatus: document.body.innerText.includes('Aktif'), hasSearch: !!document.querySelector('input[type=search]') })`);
