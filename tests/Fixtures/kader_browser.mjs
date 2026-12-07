@@ -15,13 +15,21 @@ async function until(operation, description, timeout = record === 'k08' ? 60000 
 }
 try {
     const port = await until(async () => (await readFile(join(profile, 'DevToolsActivePort'), 'utf8')).split('\n')[0], 'browser connection');
-    const target = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT', signal: AbortSignal.timeout(5000) })).json();
+    const target = await until(async () => {
+        const response = await fetch(`http://127.0.0.1:${port}/json/list`, { signal: AbortSignal.timeout(5000) });
+        if (!response.ok) return false;
+        return (await response.json()).find(candidate => candidate.type === 'page' && candidate.webSocketDebuggerUrl);
+    }, 'browser page target');
     socket = new WebSocket(target.webSocketDebuggerUrl);
     await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = reject; });
     let sequence = 0;
+    const livewireResponses = [];
     const pending = new Map(); const pendingTimer = new Map();
     socket.onmessage = event => {
         const message = JSON.parse(event.data);
+        if (message.method === 'Network.responseReceived' && new URL(message.params.response.url).pathname.endsWith('/update')) {
+            livewireResponses.push({ id: message.params.requestId, status: message.params.response.status });
+        }
         if (message.id && pending.has(message.id)) {
             const { resolve, reject } = pending.get(message.id);
             pending.delete(message.id); clearTimeout(pendingTimer.get(message.id)); pendingTimer.delete(message.id);
@@ -34,9 +42,19 @@ try {
         if (result.exceptionDetails) throw new Error('Browser evaluation failed.');
         return result.result.value;
     };
+    async function pressKey(key, windowsVirtualKeyCode) {
+        const params = { key, code: key, windowsVirtualKeyCode };
+        await send('Input.dispatchKeyEvent', { type: 'keyDown', ...params, ...(key === 'Enter' ? { text: '\r' } : {}) });
+        await send('Input.dispatchKeyEvent', { type: 'keyUp', ...params });
+    }
     async function navigate(path, text) {
         try { await send('Page.navigate', { url: base + path }); } catch (error) { throw new Error(path + ': ' + error.message); }
-        await until(() => evaluate(`document.readyState === 'complete' && document.body.innerText.includes(${JSON.stringify(text)})`), path);
+        try {
+            await until(() => evaluate(`location.pathname === ${JSON.stringify(path)} && document.body?.innerText.includes(${JSON.stringify(text)})`), path);
+        } catch (error) {
+            const state = await evaluate(`({ path: location.pathname, title: document.title, ready: document.readyState })`);
+            throw new Error(error.message + ' ' + JSON.stringify({ ...state, livewireResponses }));
+        }
     }
     await send('Page.enable');
     if (record === 'k08') {
@@ -79,6 +97,91 @@ try {
     await until(() => evaluate(`location.pathname === '/admin' && (${visibleBrand})`), 'Admin login and visible logo');
     if (record === 'k08') {
         await writeFile(join(tmpdir(), 'sikad-admin-desktop.png'), Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
+        await navigate('/admin/pendataan-tpk', 'Bentuk tim');
+        const createTeam = "[...document.querySelectorAll('button')].find(button => button.textContent.trim() === 'Bentuk tim')";
+        await until(() => evaluate('typeof Livewire !== "undefined" && Livewire.all().length > 0 && Boolean(' + createTeam + ')'), 'TPK table hydration');
+        for (let tabs = 0; tabs < 70 && !await evaluate(`document.activeElement === (${createTeam})`); tabs++) {
+            await pressKey('Tab', 9);
+        }
+        if (!await evaluate(`document.activeElement === (${createTeam})`)) throw new Error('TPK button could not be reached with Tab.');
+        await evaluate(`window.tpkRequest = null;
+            Livewire.hook('request', ({ succeed, fail }) => {
+                window.tpkRequest = 'sent';
+                succeed(({ status }) => { window.tpkRequest = status; });
+                fail(({ status }) => { window.tpkRequest = status; });
+            }); true`);
+        await pressKey('Enter', 13);
+        const teamDialog = 'document.querySelector(".fi-modal-open .fi-modal-window")';
+        try {
+            await until(() => evaluate(`Boolean((${teamDialog})?.querySelector('input[type=date]')?.getClientRects().length)`), 'desktop TPK dialog');
+        } catch (error) {
+            const state = await evaluate(`({ request: window.tpkRequest, open: !!(${teamDialog}),
+                focus: document.activeElement?.tagName })`);
+            throw new Error(error.message + ' ' + JSON.stringify(state));
+        }
+        await until(() => evaluate(`(${teamDialog}).contains(document.activeElement)`), 'TPK dialog focus');
+        if (!await evaluate('document.documentElement.scrollWidth <= innerWidth + 2')) throw new Error('Desktop TPK table overflow.');
+        const villageControl = `(${teamDialog})?.querySelector('button[aria-haspopup=listbox]')`;
+        await until(() => evaluate(`Boolean(${villageControl})`), 'TPK village selector hydration');
+        await evaluate(`(${villageControl}).focus()`);
+        await pressKey('Enter', 13);
+        await until(() => evaluate(`document.activeElement?.matches('input') && (${teamDialog}).contains(document.activeElement)`), 'TPK village search focus');
+        try {
+            await until(() => evaluate(`[...document.querySelectorAll('[role=option]')].some(option => option.getClientRects().length && option.textContent.trim() === 'Desa Pembentukan Browser')`), 'TPK initial village options');
+        } catch (error) {
+            const options = await evaluate(`[...document.querySelectorAll('[role=listbox]')].map(list => ({ busy: list.getAttribute('aria-busy'), count: list.querySelectorAll('[role=option]').length }))`);
+            const responses = await Promise.all(livewireResponses.map(async ({ id, status }) => {
+                try {
+                    const { body } = await send('Network.getResponseBody', { requestId: id });
+                    return { status, expectedVillage: body.includes('Desa Pembentukan Browser'), returns: JSON.parse(body).components?.map(component => component.effects?.returns?.map(value => Array.isArray(value) ? value.length : typeof value)) };
+                } catch {
+                    return { status };
+                }
+            }));
+            throw new Error(error.message + ' ' + JSON.stringify({ options, responses }));
+        }
+        await send('Input.insertText', { text: 'Desa Pembentukan Browser' });
+        try {
+            await until(() => evaluate(`[...document.querySelectorAll('[role=option]')].filter(
+                option => option.getClientRects().length && option.innerText.trim() === 'Desa Pembentukan Browser'
+            ).length === 1`), 'TPK village search result');
+        } catch (error) {
+            const state = await evaluate(`({ search: document.activeElement?.value,
+                optionCount: (${teamDialog})?.querySelectorAll('[role=option]').length,
+                expectedOption: (${teamDialog})?.innerText.includes('Desa Pembentukan Browser') })`);
+            throw new Error(error.message + ' ' + JSON.stringify(state));
+        }
+        await pressKey('ArrowDown', 40);
+        await pressKey('Enter', 13);
+        await until(() => evaluate(`(${villageControl})?.innerText.includes('Desa Pembentukan Browser')`), 'TPK village selection');
+        await evaluate(`(() => {
+            const form = ${teamDialog};
+            const date = form.querySelector('input[type=date]');
+            date.value = '2025-01-01';
+            date.dispatchEvent(new Event('input', { bubbles: true }));
+            date.dispatchEvent(new Event('change', { bubbles: true }));
+            form.querySelector('button[type=submit]').focus();
+            window.tpkRequest = null;
+            window.tpkNoticeSeen = false;
+            const observer = new MutationObserver(() => {
+                if (!document.body.innerText.includes('Data TPK diperbarui')) return;
+                window.tpkNoticeSeen = true;
+                observer.disconnect();
+            });
+            observer.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true });
+        })()`);
+        await pressKey('Enter', 13);
+        try {
+            await until(() => evaluate(`document.querySelector('table')?.innerText.includes('Desa Pembentukan Browser')
+                && window.tpkNoticeSeen`), 'new TPK team and success notification');
+        } catch (error) {
+            const state = await evaluate(`({ request: window.tpkRequest,
+                saved: document.querySelector('table')?.innerText.includes('Desa Pembentukan Browser'),
+                dialog: (${teamDialog})?.innerText.slice(0, 500),
+                notices: [...document.querySelectorAll('.fi-no-notification')].map(notice => notice.innerText)
+            })`);
+            throw new Error(error.message + ' ' + JSON.stringify(state));
+        }
         await navigate('/admin/akun-kader', 'Buat akun Kader');
         const desktop = await evaluate(`({ width: innerWidth, overflow: document.documentElement.scrollWidth > innerWidth + 2 })`);
         if (desktop.overflow) throw new Error('Admin account page overflow.');
@@ -128,19 +231,42 @@ try {
         const personalCredentials = { username: process.env.SIKAD_BROWSER_KADER_USERNAME, password: process.env.SIKAD_BROWSER_PASSWORD };
         for (const [field, value] of Object.entries(personalCredentials)) {
             const selector = field === 'username' ? 'input[autocomplete="username"]' : 'input[type="password"]';
-            await evaluate(`(() => { const input = document.querySelector(${JSON.stringify(selector)}); input.focus(); input.value = ${JSON.stringify(value)}; input.dispatchEvent(new Event('input', { bubbles: true })); input.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+            const filled = await evaluate(`(() => {
+                const input = document.querySelector(${JSON.stringify(selector)});
+                if (!input) return false;
+                input.focus();
+                input.value = ${JSON.stringify(value)};
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+                input.dispatchEvent(new Event('change', { bubbles: true }));
+                return true;
+            })()`);
+            if (!filled) throw new Error('Kader login field missing.');
         }
+        const responseCountBeforeLogin = livewireResponses.length;
         await evaluate(`document.querySelector('button[type=submit]').click()`);
-        await until(() => evaluate(`location.pathname === '/kader' && document.body.innerText.includes('Belum ada penugasan aktif')`), 'Kader login');
+        try {
+            await until(() => evaluate(`location.pathname === '/kader' && Boolean(document.querySelector('main a[href$="/profil-saya"]'))`), 'Kader login');
+        } catch (error) {
+            const state = await evaluate(`({ path: location.pathname, title: document.title,
+                validation: Boolean(document.querySelector('.sikad-login-error, [aria-invalid="true"]')) })`);
+            throw new Error(error.message + ' ' + JSON.stringify({ ...state, statuses: livewireResponses.slice(responseCountBeforeLogin).map(response => response.status) }));
+        }
         await until(() => evaluate(visibleBrand), 'visible Kader logo');
         await writeFile(join(tmpdir(), 'sikad-kader-mobile.png'), Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
         await evaluate(`document.querySelector('main a[href$="/profil-saya"]').focus()`);
-        await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
-        await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+        await pressKey('Enter', 13);
         await until(() => evaluate(`location.pathname.endsWith('/profil-saya') && document.querySelector('main').innerText.includes('Identitas dan domisili')`), 'profile keyboard navigation');
         const mobile = await evaluate(`({ width: innerWidth, overflow: document.documentElement.scrollWidth > innerWidth + 2, masked: document.querySelector('main').innerText.includes('******') })`);
         if (mobile.overflow || !mobile.masked) throw new Error('Kader profile mobile check failed.');
-        await navigate('/kader/riwayat-penugasan-saya', 'Belum ada riwayat');
+        await navigate('/kader/riwayat-penugasan-saya', 'Kader PKK · Desa TPK Browser');
+        if (!await evaluate(`(() => {
+            const main = document.querySelector('main');
+            const history = [...main.querySelectorAll('.fi-section')].find(section => section.innerText.includes('Kader PKK'));
+            return document.documentElement.scrollWidth <= innerWidth + 2
+                && history?.innerText.includes('1 Januari 2025')
+                && history.innerText.includes('Aktif')
+                && !main.innerText.includes('Desa TPK Akun Lain');
+        })()`)) throw new Error('Mobile TPK history content, isolation, or layout failed.');
         console.log(JSON.stringify({ desktop, mobile, focused, browser: (await send('Browser.getVersion')).product }));
     } else {
     await until(() => evaluate(`document.querySelector('.sikad-admin-brand') &&

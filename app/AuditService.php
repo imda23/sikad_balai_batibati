@@ -5,6 +5,7 @@ namespace App;
 use App\Models\AuditLog;
 use App\Models\Kader;
 use App\Models\KeanggotaanPoktan;
+use App\Models\KeanggotaanTpk;
 use App\Models\KelompokKegiatan;
 use App\Models\PenugasanKaderWilayah;
 use App\Models\PenugasanPlkb;
@@ -58,7 +59,7 @@ class AuditService
                 $identity = Plkb::on($connection->getName())->lockForUpdate()->findOrFail($subject->plkb_id);
                 $context = array_replace($identity->only(['nik', 'no_hp', 'alamat']), $context);
             }
-            if ($subject instanceof PenugasanKaderWilayah || $subject instanceof KeanggotaanPoktan) {
+            if ($subject instanceof PenugasanKaderWilayah || $subject instanceof KeanggotaanPoktan || $subject instanceof KeanggotaanTpk) {
                 $identity = Kader::on($connection->getName())->lockForUpdate()->findOrFail($subject->kader_id);
                 $context = array_replace($identity->only(['nik', 'no_telepon', 'alamat_lengkap_tambahan']), $context);
             }

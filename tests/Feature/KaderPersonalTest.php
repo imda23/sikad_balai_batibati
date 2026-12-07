@@ -4,8 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\Kader;
 use App\Models\KeanggotaanPoktan;
+use App\Models\KeanggotaanTpk;
 use App\Models\KelompokKegiatan;
 use App\Models\PenugasanKaderWilayah;
+use App\Models\TimTpk;
 use App\Models\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -64,9 +66,23 @@ class KaderPersonalTest extends TestCase
 
         $this->get('/kader')->assertOk()->assertSee($ownGroup->nama_kelompok)
             ->assertSee('Belum ada penugasan aktif')->assertDontSee($otherGroup->nama_kelompok);
+        $town = $ownGroup->desaKelurahan;
+        $otherTown = $otherGroup->desaKelurahan;
+        foreach ([[$town, $owner], [$otherTown, $other]] as [$village, $kader]) {
+            $team = TimTpk::query()->forceCreate([
+                'desa_kelurahan_kode' => $village->kode,
+                'tanggal_mulai' => '2025-01-01',
+            ]);
+            KeanggotaanTpk::query()->forceCreate([
+                'tim_tpk_id' => $team->id, 'kader_id' => $kader->id,
+                'peran' => 'pkk', 'tanggal_mulai' => '2025-02-01',
+            ]);
+        }
+
         $history = $this->get('/kader/riwayat-penugasan-saya?kader_id='.$other->id)->assertOk()
             ->assertSee($ownGroup->nama_kelompok)->assertSee('3 November 2025')
-            ->assertSee('Dibatalkan')->assertDontSee($otherGroup->nama_kelompok);
+            ->assertSee('Dibatalkan')->assertDontSee($otherGroup->nama_kelompok)
+            ->assertSee($town->nama)->assertSee('Kader PKK')->assertDontSee($otherTown->nama);
         preg_match_all('/wire:snapshot="([^"]+)"/', $history->getContent(), $matches);
         $snapshot = collect($matches[1])->map(fn (string $value): string => html_entity_decode($value, ENT_QUOTES | ENT_HTML5, 'UTF-8'))
             ->first(fn (string $value): bool => str_ends_with(json_decode($value, true)['memo']['name'], 'RiwayatPenugasanSaya'));
