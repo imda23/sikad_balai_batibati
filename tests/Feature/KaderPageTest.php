@@ -11,6 +11,7 @@ use App\KaderService;
 use App\Models\AuditLog;
 use App\Models\DesaKelurahan;
 use App\Models\Kader;
+use App\Models\Kecamatan;
 use App\Models\PenugasanKaderWilayah;
 use App\Models\Rw;
 use App\Models\User;
@@ -91,7 +92,10 @@ class KaderPageTest extends TestCase
     public function test_domicile_requires_a_local_village_for_new_or_changed_addresses(): void
     {
         $localVillage = $this->signIn();
-        $oldVillage = DesaKelurahan::factory()->create();
+        $outsideDistrict = Kecamatan::factory()
+            ->for($localVillage->kecamatan->kabupatenKota)
+            ->create(['kode' => '63.01.06']);
+        $oldVillage = DesaKelurahan::factory()->for($outsideDistrict)->create();
         $identity = Kader::factory()->for($oldVillage, 'desaKelurahanDomisili')->create();
         $data = Kader::factory()->for($localVillage, 'desaKelurahanDomisili')->raw();
 

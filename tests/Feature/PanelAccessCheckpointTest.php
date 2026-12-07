@@ -8,6 +8,7 @@ use Filament\Facades\Filament;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 use Illuminate\Auth\SessionGuard;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
@@ -106,13 +107,16 @@ class PanelAccessCheckpointTest extends TestCase
         $token = str()->random(40);
         $this->withSession(['_token' => $token]);
 
-        $this->app->instance('env', 'local');
-        try {
-            $this->refreshSnapshot($snapshot)->assertStatus(419);
-            $this->withHeader('X-CSRF-TOKEN', $token)->refreshSnapshot($snapshot)->assertOk();
-        } finally {
-            $this->app->instance('env', 'testing');
-        }
+        $this->app->instance(PreventRequestForgery::class, new class($this->app, $this->app['encrypter']) extends PreventRequestForgery
+        {
+            protected function runningUnitTests(): bool
+            {
+                return false;
+            }
+        });
+
+        $this->refreshSnapshot($snapshot)->assertStatus(419);
+        $this->withHeader('X-CSRF-TOKEN', $token)->refreshSnapshot($snapshot)->assertOk();
     }
 
     public function test_panel_access_rejects_unknown_panel_and_unsaved_accounts(): void

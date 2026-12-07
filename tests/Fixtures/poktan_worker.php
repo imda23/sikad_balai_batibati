@@ -4,6 +4,7 @@ use App\LocalAreaTransaction;
 use App\Models\KelompokKegiatan;
 use App\Models\User;
 use App\PoktanService;
+use App\TpkService;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Database\Events\TransactionBeginning;
@@ -47,6 +48,7 @@ try {
     }
     $service = app(PoktanService::class);
     match ($argv[2]) {
+        'isiTpk' => app(TpkService::class)->isi((int) $argv[5], 'kb', (int) $argv[3], '2025-02-02'),
         'assign' => $service->assign(['kader_id' => (int) $argv[3], 'kelompok_kegiatan_id' => (int) $argv[5], 'tanggal_mulai' => '2025-01-01', 'alasan' => 'Riwayat sintetis']),
         'importDeactivate' => (function () use ($service): void {
             auth('web')->logout();

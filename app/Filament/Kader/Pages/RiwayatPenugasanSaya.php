@@ -4,6 +4,7 @@ namespace App\Filament\Kader\Pages;
 
 use App\AccountAuthorization;
 use App\Models\Kader;
+use App\Models\KeanggotaanTpk;
 use Filament\Pages\Page;
 use Livewire\WithPagination;
 
@@ -26,6 +27,8 @@ class RiwayatPenugasanSaya extends Page
         $kader = Kader::findOrFail($context['kader_id']);
 
         return [
+            'tpk' => KeanggotaanTpk::query()->where('kader_id', $kader->getKey())->with('tim.desa')
+                ->latest('tanggal_mulai')->latest('id')->simplePaginate(15, pageName: 'tpk'),
             'wilayah' => $kader->penugasanWilayah()->with(['desaKelurahan', 'rw.desaKelurahan'])
                 ->latest('tanggal_mulai')->latest('id')->simplePaginate(15, pageName: 'wilayah'),
             'poktan' => $kader->keanggotaanPoktan()->with('kelompokKegiatan')

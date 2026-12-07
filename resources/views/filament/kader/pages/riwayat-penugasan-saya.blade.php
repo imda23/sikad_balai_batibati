@@ -1,5 +1,5 @@
 <x-filament-panels::page>
-    @foreach (['Kader PPKBD/Sub-PPKBD' => $wilayah, 'Kader Poktan' => $poktan] as $heading => $periods)
+    @foreach (['Kader PPKBD/Sub-PPKBD' => $wilayah, 'Kader Poktan' => $poktan, 'TPK' => $tpk] as $heading => $periods)
         <x-filament::section :heading="$heading" wire:key="history-{{ $periods->getPageName() }}">
             <ul style="display: grid; gap: 1rem;">
                 @forelse ($periods as $record)

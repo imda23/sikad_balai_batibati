@@ -6,6 +6,8 @@
             PPKBD · {{ $record->desaKelurahan?->nama }}
         @endif
     </strong></p>
+@elseif ($record instanceof \App\Models\KeanggotaanTpk)
+    <p><strong>{{ \App\Models\KeanggotaanTpk::PERAN[$record->peran] }} · {{ $record->tim->desa->nama }}</strong></p>
 @else
     <p><strong>{{ $record->kelompokKegiatan->jenis_kelompok }} · {{ $record->kelompokKegiatan->nama_kelompok }}</strong></p>
 @endif
