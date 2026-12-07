@@ -2,6 +2,25 @@
 
 **Versi:** 0.8 | **Status:** test plan fitur/domain tetap planned/not run. Bukti infrastruktur F0-04/F0-05 tersedia: suite 6 tes/29 assertion untuk contoh Unit/HTTP, koneksi MySQL dan fondasi guest routes/flag/discovery panel. Ini bukan kelulusan skenario T/F, konkurensi, benchmark, restore, impor atau UAT.
 
+## Verifikasi TPK
+
+- **7 Desember 2026.** Pengujian gabungan `php vendor/bin/phpunit tests/Feature/KaderAccountsTest.php tests/Feature/TpkTest.php` dengan `SIKAD_K08_BROWSER_CHECK=1` lulus **7 tes dan 113 asersi** tanpa tes dilewati. Fixture login Kader kini memakai pengisian input dan tombol submit yang sama seperti alur Admin.
+- **Cakupan.** Chrome memverifikasi pembentukan tim dengan keyboard di Admin pada 1440 × 1000, lalu login dan riwayat TPK Kader pada 390 × 844. Riwayat menunjukkan desa, peran, periode dan status akun uji tanpa overflow horizontal. Data milik akun Kader lain tersedia dalam fixture dan tidak tampil di riwayat akun yang masuk. Pengisian dan pergantian slot, rollback saat audit gagal, serta konflik dua Admin diverifikasi melalui tes fitur MySQL.
+
+### Riwayat temuan sebelum pengujian ulang
+
+- **Pengujian ulang 28 November 2026.** Tes Chrome opt-in melewati pembentukan tim di Admin desktop. Pada viewport Kader 390 × 844, permintaan Livewire untuk login menerima HTTP 200, tetapi validasi tampil dan browser tetap di `/kader/login`. Tes gagal sebelum membuka riwayat TPK.
+
+- **Pembaruan pemeriksaan browser.** Port tetap `8028` masih digunakan server uji dari percobaan sebelumnya. Tes kini meminta port loopback tersendiri. Pada Chrome 1440 × 1000, alur **Bentuk tim** berhasil sampai pemilihan desa, penyimpanan lewat keyboard, dan notifikasi sukses. Tes selanjutnya berhenti pada pemeriksaan login Kader di viewport 390 × 844.
+
+- **Keputusan tahap ini.** Selesaikan verifikasi teknis dengan akun sintetis di `db_sikad_balai_testing`. Tes fitur TPK sebelumnya lulus 2 tes dan 42 assertion. Pemeriksaan browser masih terbuka. Urutannya adalah diagnosis dialog Admin, verifikasi pengisian dan pergantian slot, pemeriksaan riwayat kedua akun Kader pada viewport ponsel, lalu pengujian ulang dan pencatatan hasil. Penetapan cakupan MVP dan penggunaan data nyata mengikuti keputusan Balai.
+
+- **Status per 26 November 2026.** Tes Chrome `test_browser_admin_password_dialog_and_kader_mobile_profile` gagal dengan pesan `Timed out: desktop TPK dialog`. Chrome mencapai halaman Admin TPK, tetapi setelah tombol **Bentuk tim** diaktifkan dengan Enter, tes tidak mendeteksi dialog yang terlihat dan memuat label **Tanggal mulai**. Penyebabnya belum terkonfirmasi. Tes berhenti sebelum mencapai riwayat Kader di ponsel.
+- **Verifikasi Admin di desktop sebelum rilis TPK.** Dengan akun dan data uji, gunakan Tab untuk memfokuskan **Bentuk tim**, lalu tekan Enter. Pastikan dialog terbuka, fokus masuk ke dialog, dan formulir dapat diisi serta disimpan dengan keyboard. Jika gagal, rekam apakah Enter memicu permintaan Livewire, apakah server mengembalikan error, dan apakah dialog muncul dengan keadaan berbeda dari yang diperiksa tes.
+- **Pemeriksaan ulang Admin pada 1440 × 1000.** Dengan `SIKAD_K08_BROWSER_CHECK=1`, jalankan `vendor/bin/phpunit tests/Feature/KaderAccountsTest.php --filter test_browser_admin_password_dialog_and_kader_mobile_profile`. Pemeriksaan navigasi kini menunggu tombol **Bentuk tim**. Chrome berhasil membuka dialog dengan Enter dan memindahkan fokus ke dalam formulir. Tes kemudian berhenti pada `Timed out: TPK village search result`, sehingga penyimpanan serta riwayat Kader pada 390 × 844 masih terbuka.
+- **Verifikasi Kader di ponsel sebelum rilis TPK.** Buka **Riwayat Penugasan Saya** memakai akun uji yang punya keanggotaan TPK. Pastikan bagian **TPK** menampilkan desa, peran, periode, dan status milik akun tersebut serta dapat dibaca tanpa menggulir halaman ke samping.
+- **Hasil regresi dan tindak lanjut.** `vendor/bin/phpunit tests/Feature/TpkTest.php` lulus 2 tes dan 42 assertion. Pada Chrome, kolom pencarian menerima `Desa Pembentukan Browser`, tetapi daftar opsi tidak memuat desa tersebut. Percobaan dengan fixture kecamatan Bati-Bati menghasilkan kegagalan yang sama. Periksa hasil pemuatan opsi Select dan respons Livewire sebelum mengubah kode aplikasi.
+
 ## Level pengujian
 
 - **Unit:** validator dan aturan periode/format, helper tanggal berzona Balai, masker NIK.

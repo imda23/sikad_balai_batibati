@@ -6,7 +6,10 @@ use App\AuditFailure;
 use App\AuditService;
 use App\Filament\Admin\Pages\AkunKader;
 use App\KaderAccounts;
+use App\Models\DesaKelurahan;
 use App\Models\Kader;
+use App\Models\KeanggotaanTpk;
+use App\Models\TimTpk;
 use App\Models\User;
 use App\SessionOnlyGuard;
 use Filament\Facades\Filament;
@@ -165,27 +168,56 @@ class KaderAccountsTest extends TestCase
         $password = 'browser synthetic passphrase';
         $admin = User::factory()->create(['username' => 'k08.admin', 'password' => $password, 'status_aktif' => true, 'wajib_ganti_password' => false]);
         $kader = User::factory()->forKader()->create(['username' => 'k08.kader', 'password' => $password, 'status_aktif' => true, 'wajib_ganti_password' => false]);
-        User::factory()->forKader()->create(['username' => 'k08.for-reset', 'status_aktif' => true, 'wajib_ganti_password' => false]);
+        $otherKader = User::factory()->forKader()->create(['username' => 'k08.for-reset', 'status_aktif' => true, 'wajib_ganti_password' => false]);
+        $village = DesaKelurahan::factory()->create(['nama' => 'Desa TPK Browser']);
+        $newVillage = DesaKelurahan::factory()->create(['nama' => 'Desa Pembentukan Browser', 'kecamatan_kode' => $village->kecamatan_kode]);
+        $otherVillage = DesaKelurahan::factory()->create(['nama' => 'Desa TPK Akun Lain', 'kecamatan_kode' => $village->kecamatan_kode]);
+        $otherTeam = TimTpk::query()->forceCreate(['desa_kelurahan_kode' => $otherVillage->kode, 'tanggal_mulai' => '2025-01-01']);
+        $team = TimTpk::query()->forceCreate(['desa_kelurahan_kode' => $village->kode, 'tanggal_mulai' => '2025-01-01']);
+        KeanggotaanTpk::query()->forceCreate([
+            'tim_tpk_id' => $otherTeam->id, 'kader_id' => $otherKader->kader_id,
+            'peran' => 'kb', 'tanggal_mulai' => '2025-01-01',
+        ]);
+        KeanggotaanTpk::query()->forceCreate([
+            'tim_tpk_id' => $team->id, 'kader_id' => $kader->kader_id, 'peran' => 'pkk', 'tanggal_mulai' => '2025-01-01',
+        ]);
         $connection = config('database.connections.mysql');
-        $url = 'http://127.0.0.1:8028';
-        $server = new Process([PHP_BINARY, 'artisan', 'serve', '--env=testing', '--host=127.0.0.1', '--port=8028', '--no-reload', '--no-interaction'], base_path(), [
+        $listener = stream_socket_server('tcp://127.0.0.1:0');
+        $this->assertNotFalse($listener);
+        $address = stream_socket_get_name($listener, false);
+        fclose($listener);
+        $this->assertIsString($address);
+        $port = substr(strrchr($address, ':'), 1);
+        $url = 'http://'.$address;
+        $server = new Process([PHP_BINARY, 'artisan', 'serve', '--env=testing', '--host=127.0.0.1', '--port='.$port, '--tries=1', '--no-reload', '--no-interaction'], base_path(), [
             'APP_ENV' => 'testing', 'APP_DEBUG' => 'false', 'APP_URL' => $url,
             'DB_CONNECTION' => 'mysql', 'DB_DATABASE' => 'db_sikad_balai_testing', 'DB_HOST' => (string) $connection['host'],
             'DB_PORT' => (string) $connection['port'], 'DB_USERNAME' => (string) $connection['username'],
             'DB_PASSWORD' => (string) $connection['password'], 'DB_URL' => '', 'SESSION_DRIVER' => 'file',
-            'CACHE_STORE' => 'array', 'KADER_PANEL_ENABLED' => 'true',
-        ], null, 240);
+            'CACHE_STORE' => 'database', 'KADER_PANEL_ENABLED' => 'true', 'BALAI_KECAMATAN_KODE' => $village->kecamatan_kode,
+            'AUDIT_HMAC_KEY' => 'base64:'.base64_encode(str_repeat('s', 32)), 'AUDIT_HMAC_KEY_VERSION' => 'synthetic-v1',
+        ], null, 420);
         $browser = new Process(['node', base_path('tests/Fixtures/kader_browser.mjs'), $chrome, $url, 'k08'], base_path(), [
             'SIKAD_BROWSER_USERNAME' => $admin->username, 'SIKAD_BROWSER_PASSWORD' => $password,
             'SIKAD_BROWSER_KADER_USERNAME' => $kader->username,
-        ], null, 200);
+        ], null, 360);
 
         try {
             $server->start();
-            $this->assertTrue($server->waitUntil(fn (string $type, string $output): bool => str_contains($output, 'Server running')));
+            $deadline = microtime(true) + 45;
+            do {
+                $socket = @stream_socket_client('tcp://'.$address, $error, $message, 0.25);
+                if ($socket !== false) {
+                    fclose($socket);
+                    break;
+                }
+                usleep(100_000);
+            } while ($server->isRunning() && microtime(true) < $deadline);
+            $this->assertNotFalse($socket, 'Browser test server did not accept a connection. '.$server->getOutput().$server->getErrorOutput());
             $browser->run();
             $this->assertSame(0, $browser->getExitCode(), $browser->getOutput().$browser->getErrorOutput());
             $this->assertStringContainsString('"focused":true', $browser->getOutput());
+            $this->assertDatabaseHas('tim_tpk', ['desa_kelurahan_kode' => $newVillage->kode, 'tanggal_mulai' => '2025-01-01']);
         } finally {
             $browser->stop(1);
             $server->stop(1);
