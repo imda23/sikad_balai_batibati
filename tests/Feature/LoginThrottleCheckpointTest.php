@@ -260,6 +260,7 @@ class LoginThrottleCheckpointTest extends TestCase
      */
     private function attempt(string $role, mixed $username, string $password, string $ip, array $headers = [], array $arguments = []): void
     {
+        Livewire::flushState();
         $this->app['auth']->forgetGuards();
         $this->app->forgetInstance('auth.driver');
         $this->app['session']->forgetDrivers();
