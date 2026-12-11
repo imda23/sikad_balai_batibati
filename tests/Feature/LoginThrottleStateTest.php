@@ -189,10 +189,12 @@ class LoginThrottleStateTest extends TestCase
     {
         config(['database.connections.throttle_locks' => config('database.connections.mysql'),
             'cache.stores.database.lock_connection' => 'throttle_locks']);
+        Cache::purge('database');
         $connection = DB::connection('throttle_locks');
         $connection->beginTransaction();
         $called = false;
         try {
+            $this->assertSame($connection, Cache::store('database')->getStore()->getLockConnection());
             try {
                 $this->service()->handle('synthetic_user', '192.0.2.10', static function () use (&$called): bool {
                     $called = true;
