@@ -46,15 +46,19 @@ class AuditLogPageTest extends TestCase
     public function test_admin_can_combine_action_filter_and_metadata_search(): void
     {
         $this->signIn();
-        $match = AuditLog::factory()->create(['aksi' => 'kader.update', 'id_entitas' => 'fixture-101']);
-        $otherAction = AuditLog::factory()->create(['aksi' => 'kader.create', 'id_entitas' => 'fixture-101']);
-        $otherEntity = AuditLog::factory()->create(['aksi' => 'kader.update', 'id_entitas' => 'fixture-202']);
+        $match = AuditLog::factory()->create(['aksi' => 'kader.updated', 'id_entitas' => 'fixture-101']);
+        $otherAction = AuditLog::factory()->create(['aksi' => 'kader.created', 'id_entitas' => 'fixture-101']);
+        $otherEntity = AuditLog::factory()->create(['aksi' => 'kader.updated', 'id_entitas' => 'fixture-202']);
 
         Livewire::test(ListAuditLogs::class)
+            ->searchTable('Data Kader diperbarui')
+            ->assertCanSeeTableRecords([$match, $otherEntity])
+            ->assertCanNotSeeTableRecords([$otherAction])
+            ->assertSee('Data Kader diperbarui')
             ->searchTable('fixture-101')
             ->assertCanSeeTableRecords([$match, $otherAction])
             ->assertCanNotSeeTableRecords([$otherEntity])
-            ->filterTable('aksi', 'kader.update')
+            ->filterTable('aksi', 'kader.updated')
             ->assertCanSeeTableRecords([$match])
             ->assertCanNotSeeTableRecords([$otherAction, $otherEntity]);
     }
@@ -110,7 +114,7 @@ class AuditLogPageTest extends TestCase
     public function test_empty_audit_list_is_readable_and_forced_change_still_applies(): void
     {
         $user = $this->signIn();
-        $this->get('/admin/audit-logs')->assertOk()->assertSee('Belum ada audit log');
+        $this->get('/admin/audit-logs')->assertOk()->assertSee('Belum ada Audit Log');
         DB::table('users')->where('id', $user->id)->update(['wajib_ganti_password' => true]);
 
         $this->get('/admin/audit-logs')->assertRedirect(route('filament.admin.pages.ubah-password'));
@@ -129,9 +133,11 @@ class AuditLogPageTest extends TestCase
     {
         $user = User::factory()->create(['status_aktif' => true, 'wajib_ganti_password' => false]);
         $this->actingAs($user);
+        config(['balai.admin_two_factor_enabled' => false]);
         Filament::setCurrentPanel(Filament::getPanel('admin'));
         $this->withSession([
             SessionOnlyGuard::ACTIVITY_KEY => now()->getTimestamp(),
+            SessionOnlyGuard::VERSION_KEY => $user->session_version,
             'password_hash_web' => auth()->guard('web')->hashPasswordForCookie($user->password),
         ]);
 

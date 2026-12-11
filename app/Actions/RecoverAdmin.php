@@ -75,7 +75,13 @@ class RecoverAdmin
                 $mutating = true;
                 $wasForced = $current->wajib_ganti_password;
                 $newHash = Hash::make($temporary);
-                if (! $current->forceFill(['password' => $newHash, 'wajib_ganti_password' => true, 'remember_token' => null])->save()) {
+                if (! $current->forceFill([
+                    'password' => $newHash,
+                    'wajib_ganti_password' => true,
+                    'remember_token' => null,
+                    'app_authentication_secret' => null,
+                    'app_authentication_recovery_codes' => null,
+                ])->save()) {
                     throw new PasswordChangeFailure(false);
                 }
                 $audit = app(AuditService::class)->record($current, 'account.emergency_recovered',

@@ -1,5 +1,11 @@
 # CHANGELOG dokumen
 
+## 7 Desember 2026 — Prioritas Tim TPK dan status DG-2
+
+- Pengguna memprioritaskan penyelesaian fitur Tim TPK dan menunda kelanjutan DG-2.
+- Gladi bersih DG-2 dengan data sintetis menghasilkan 42 tes lulus dan 704 asersi. Pemeriksaan tampilan di Chrome belum menghasilkan bukti verifikasi.
+- DG-2 tetap terbuka. Konfirmasi pengguna masih diperlukan untuk validasi PLKB (K-02), aturan periode dan koreksi penugasan (K-04), kolom dan pilihan identitas Kader (K-06), serta penggunaan format impor aplikasi sebagai acuan sementara (K-09). Saat DG-2 dilanjutkan, keputusan yang masih terbuka dikonfirmasi langsung kepada pengguna tanpa menunggu rapat Balai. Pemrosesan data nyata tetap menunggu G0.
+
 ## 21 November 2026 — Konsolidasi F7
 
 - Audit Log Admin menerima pencarian metadata dan filter aksi. Pengujian mencakup kombinasi keduanya, pagination stabil, akses baca-saja dan NIK tersamar.

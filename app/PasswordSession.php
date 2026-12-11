@@ -5,6 +5,7 @@ namespace App;
 use App\Models\User;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Auth\AuthManager;
+use Illuminate\Auth\SessionGuard;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -18,8 +19,10 @@ class PasswordSession
     public function assertCurrent(User $user): void
     {
         $stamp = $this->request->hasSession() ? $this->request->session()->get('password_hash_web') : null;
+        /** @var SessionGuard $guard */
+        $guard = $this->auth->guard('web');
         if (($this->request->hasSession() ? $this->request->session()->get(SessionOnlyGuard::VERSION_KEY) : null) !== $user->session_version
-            || ! is_string($stamp) || $stamp === '' || ! hash_equals($this->auth->guard('web')->hashPasswordForCookie($user->password), $stamp)) {
+            || ! is_string($stamp) || $stamp === '' || ! hash_equals($guard->hashPasswordForCookie($user->password), $stamp)) {
             $route = 'filament.'.$user->role.'.auth.login';
 
             throw new AuthenticationException('Unauthenticated.', ['web'], route(Route::has($route) ? $route : 'filament.admin.auth.login'));
@@ -28,6 +31,7 @@ class PasswordSession
 
     public function complete(User $user): void
     {
+        /** @var SessionGuard $guard */
         $guard = $this->auth->guard('web');
         $session = $this->request->session();
         $oldId = $session->getId();
@@ -61,6 +65,7 @@ class PasswordSession
 
     public function revokeCurrent(): void
     {
+        /** @var SessionGuard $guard */
         $guard = $this->auth->guard('web');
         try {
             if ($this->request->hasSession()) {

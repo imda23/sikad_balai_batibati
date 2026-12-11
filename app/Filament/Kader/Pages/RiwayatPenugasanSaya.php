@@ -6,11 +6,14 @@ use App\AccountAuthorization;
 use App\Models\Kader;
 use App\Models\KeanggotaanTpk;
 use Filament\Pages\Page;
+use Filament\Support\Icons\Heroicon;
 use Livewire\WithPagination;
 
 class RiwayatPenugasanSaya extends Page
 {
     use WithPagination;
+
+    protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedClock;
 
     protected static ?string $title = 'Riwayat Penugasan Saya';
 

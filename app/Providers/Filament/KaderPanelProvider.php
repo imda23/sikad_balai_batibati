@@ -41,6 +41,8 @@ class KaderPanelProvider extends PanelProvider
             ->defaultThemeMode(ThemeMode::Light)
             ->font('Roboto', url: asset('css/fonts.css'), provider: LocalFontProvider::class)
             ->path('kader')
+            ->sidebarWidth('16rem')
+            ->sidebarCollapsibleOnDesktop()
             ->authGuard('web')
             ->login(Login::class)
             ->colors([

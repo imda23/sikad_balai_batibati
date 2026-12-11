@@ -16,6 +16,7 @@ use Filament\Schemas\Components\Text;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
@@ -24,6 +25,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 class KelompokKegiatanResource extends Resource
 {
+    protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+
     protected static ?string $model = KelompokKegiatan::class;
 
     protected static ?string $recordTitleAttribute = 'nama_kelompok';

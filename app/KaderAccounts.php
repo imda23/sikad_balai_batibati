@@ -93,11 +93,12 @@ class KaderAccounts
     private function run(Closure $operation): void
     {
         $principal = auth('web')->user();
-        abort_unless(config('balai.kader_panel_enabled') === true && AccountAuthorization::isAdmin($principal), 403);
+        abort_unless(config('balai.kader_panel_enabled') === true
+            && $principal instanceof User && AccountAuthorization::isAdmin($principal), 403);
 
         $this->transaction->run(function (string $connection) use ($principal, $operation): void {
             $actor = User::on($connection)->where('role', 'admin')->whereNull('kader_id')->where('status_aktif', true)
-                ->where('wajib_ganti_password', false)->lockForUpdate()->find($principal->getKey());
+                ->where('wajib_ganti_password', false)->lockForUpdate()->find($principal->getAuthIdentifier());
             abort_unless($actor instanceof User, 403);
 
             $operation($connection, $actor);

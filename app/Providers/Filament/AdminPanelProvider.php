@@ -2,10 +2,14 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\AdminAppAuthentication;
+use App\Filament\AdminTwoFactorSetup;
 use App\Filament\Login;
 use App\Http\Middleware\EnsureActiveSession;
 use App\Http\Middleware\EnsureCurrentPasswordSession;
+use Filament\Actions\Action;
 use Filament\Enums\ThemeMode;
+use Filament\Facades\Filament;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -65,6 +69,17 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->authGuard('web')
             ->login(Login::class)
+            ->multiFactorAuthentication(
+                config('balai.admin_two_factor_enabled') === true ? [AdminAppAuthentication::make()->recoverable()] : [],
+                setUpRequiredAction: AdminTwoFactorSetup::class,
+                isRequired: config('balai.admin_two_factor_enabled') === true,
+            )
+            ->multiFactorAuthenticationRequiredMiddlewareName(EnsureCurrentPasswordSession::class)
+            ->userMenuItems([
+                Action::make('manageTwoFactor')->label('Autentikasi dua faktor')
+                    ->visible(fn (): bool => config('balai.admin_two_factor_enabled') === true)
+                    ->url(fn (): ?string => Filament::getSetUpRequiredMultiFactorAuthenticationUrl()),
+            ])
             ->colors([
                 'primary' => '#2369AF',
             ])

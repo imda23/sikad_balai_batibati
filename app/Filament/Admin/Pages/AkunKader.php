@@ -54,14 +54,15 @@ class AkunKader extends Page implements HasTable
                     $this->usernameField(),
                 ])
                 ->action(function (array $data, KaderAccounts $accounts, Schema $schema): void {
-                    $this->dispatch('kader-password-issued', password: $this->validateAction($schema, fn (): string => $accounts->create((int) $data['kader_id'], $data['username'])));
+                    $password = $this->validateAction($schema, fn (): string => $accounts->create((int) $data['kader_id'], $data['username']));
+                    $this->dispatch('kader-password-issued', username: Username::normalize($data['username']), password: $password);
                 }),
         ];
     }
 
     public function table(Table $table): Table
     {
-        return $table->heading('Akun login Kader')->query(fn () => User::query()->where('role', 'kader')->whereHas('kader')
+        return $table->heading('Akun Kader')->query(fn () => User::query()->where('role', 'kader')->whereHas('kader')
             ->when(! static::canAccess(), fn ($query) => $query->whereRaw('1 = 0'))->with('kader'))
             ->columns([
                 TextColumn::make('kader.nama_lengkap')->label('Nama Kader')->searchable(),
@@ -81,7 +82,8 @@ class AkunKader extends Page implements HasTable
                     ->modalDescription('Kader perlu masuk kembali dengan password sementara, lalu menggantinya.')
                     ->schema([$this->reasonField()])
                     ->action(function (User $record, array $data, KaderAccounts $accounts, Schema $schema): void {
-                        $this->dispatch('kader-password-issued', password: $this->validateAction($schema, fn (): string => $accounts->reset($record->id, $data['reason'])));
+                        $password = $this->validateAction($schema, fn (): string => $accounts->reset($record->id, $data['reason']));
+                        $this->dispatch('kader-password-issued', username: $record->username, password: $password);
                     }),
                 $this->statusAction(true),
                 $this->statusAction(false),
