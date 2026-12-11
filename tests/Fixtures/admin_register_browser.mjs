@@ -39,20 +39,21 @@ try {
         try { await until(() => evaluate(`document.readyState === 'complete' && document.body.innerText.includes(${JSON.stringify(text)})`), path); } catch (error) { throw new Error(error.message + ': ' + await evaluate('location.pathname + ": " + document.body.innerText')); }
     }
     await send('Page.enable');
+    await send('Network.enable');
+    await send('Network.setBlockedURLs', { urls: ['https://ui-avatars.com/*'] });
     await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
     await navigate('/admin/login', 'Username');
-    await until(() => evaluate(`typeof Livewire !== 'undefined' && typeof Alpine !== 'undefined' && Livewire.all().length > 0`), 'login hydration');
-    await delay(300);
+    await until(() => evaluate(`Boolean(document.querySelector('input[autocomplete="username"]')?._x_model &&
+        document.querySelector('input[type="password"]')?._x_model)`), 'Admin login field bindings');
     const credentials = { username: process.env.SIKAD_BROWSER_USERNAME, password: process.env.SIKAD_BROWSER_PASSWORD };
     for (const [field, value] of Object.entries(credentials)) {
         const selector = field === 'username' ? 'input[autocomplete="username"]' : 'input[type="password"]';
         const filled = await evaluate(`(() => { const input = document.querySelector(${JSON.stringify(selector)}); if (!input) return false; input.focus(); input.value = ${JSON.stringify(value)}; input.dispatchEvent(new Event('input', { bubbles: true })); input.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`);
         if (!filled) throw new Error('Login field missing.');
     }
-    await delay(300);
     await evaluate(`document.querySelector('button[type=submit]').click()`);
     try {
-        await until(() => evaluate(`location.pathname === '/admin' && document.body.innerText.includes('SIKAD')`), 'Admin login');
+        await until(() => evaluate(`location.pathname === '/admin' && document.querySelector('.fi-topbar img.sikad-admin-brand')?.naturalWidth > 0`), 'Admin login');
     } catch (error) {
         await writeFile(screenshotPrefix + '-login-failure.png', Buffer.from((await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false })).data, 'base64'));
         throw new Error(error.message + ': ' + await evaluate(`document.body.innerText`));
@@ -69,7 +70,7 @@ try {
     await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
     await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
     await until(() => evaluate(`document.querySelector('${kaderDropdown}').open`), 'Kader dropdown opens with Enter');
-    const dallapMenus = await evaluate(`[...document.querySelectorAll('li[data-sikad-sidebar-dropdown] > details')].map(menu => ({
+    const dallapMenus = await evaluate(`[...document.querySelectorAll('[data-group-label="Dallap"] li[data-sikad-sidebar-dropdown] > details')].map(menu => ({
         label: menu.querySelector('summary').getAttribute('aria-label'),
         children: [...menu.querySelectorAll('li a .fi-sidebar-item-label')].map(link => link.textContent.trim()),
     }))`);

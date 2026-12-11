@@ -1,0 +1,19 @@
+{
+    "Unauthorized": "Belum masuk",
+    "Forbidden": "Akses ditolak",
+    "Not Found": "Halaman tidak ditemukan",
+    "Page Expired": "Halaman kedaluwarsa",
+    "Too Many Requests": "Terlalu banyak permintaan",
+    "Server Error": "Terjadi kesalahan pada server",
+    "Service Unavailable": "Layanan sementara tidak tersedia",
+    "Whoops!": "Terjadi kesalahan",
+    "Hello!": "Halo",
+    "Regards": "Salam",
+    "Go to page :page": "Buka halaman :page",
+    "Showing": "Menampilkan",
+    "to": "sampai",
+    "of": "dari",
+    "results": "hasil",
+    "The given data was invalid.": "Data yang diisi tidak sah.",
+    "CSRF token mismatch.": "Sesi formulir tidak sah. Muat ulang halaman dan coba lagi."
+}

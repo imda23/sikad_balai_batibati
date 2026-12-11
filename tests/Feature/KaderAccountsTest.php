@@ -9,6 +9,8 @@ use App\KaderAccounts;
 use App\Models\DesaKelurahan;
 use App\Models\Kader;
 use App\Models\KeanggotaanTpk;
+use App\Models\PenugasanKaderWilayah;
+use App\Models\R1Pus;
 use App\Models\TimTpk;
 use App\Models\User;
 use App\SessionOnlyGuard;
@@ -106,6 +108,7 @@ class KaderAccountsTest extends TestCase
             ->callAction('createKaderAccount', ['kader_id' => $kader->id, 'username' => ' KADER.UI '])
             ->assertHasNoActionErrors()->assertDispatched('kader-password-issued');
         $effect = collect($component->effects['dispatches'])->firstWhere('name', 'kader-password-issued');
+        $this->assertSame('kader.ui', $effect['params']['username'] ?? null);
         $temporary = $effect['params']['password'];
         $this->assertTrue(Hash::check($temporary, $kader->user()->firstOrFail()->password));
         $this->assertStringNotContainsString($temporary, json_encode($component->snapshot));
@@ -170,6 +173,14 @@ class KaderAccountsTest extends TestCase
         $kader = User::factory()->forKader()->create(['username' => 'k08.kader', 'password' => $password, 'status_aktif' => true, 'wajib_ganti_password' => false]);
         $otherKader = User::factory()->forKader()->create(['username' => 'k08.for-reset', 'status_aktif' => true, 'wajib_ganti_password' => false]);
         $village = DesaKelurahan::factory()->create(['nama' => 'Desa TPK Browser']);
+        PenugasanKaderWilayah::factory()->create([
+            'kader_id' => $kader->kader_id, 'jenis_penugasan' => 'PPKBD', 'desa_kelurahan_kode' => $village->kode,
+            'rw_id' => null, 'tanggal_mulai' => today()->subDay(), 'tanggal_berakhir' => null,
+        ]);
+        $pendingReport = R1Pus::factory()->create([
+            'desa_kelurahan_kode' => $village->kode,
+            'periode' => today()->startOfMonth()->subMonth()->toDateString(),
+        ]);
         $newVillage = DesaKelurahan::factory()->create(['nama' => 'Desa Pembentukan Browser', 'kecamatan_kode' => $village->kecamatan_kode]);
         $otherVillage = DesaKelurahan::factory()->create(['nama' => 'Desa TPK Akun Lain', 'kecamatan_kode' => $village->kecamatan_kode]);
         $otherTeam = TimTpk::query()->forceCreate(['desa_kelurahan_kode' => $otherVillage->kode, 'tanggal_mulai' => '2025-01-01']);
@@ -200,6 +211,8 @@ class KaderAccountsTest extends TestCase
         $browser = new Process(['node', base_path('tests/Fixtures/kader_browser.mjs'), $chrome, $url, 'k08'], base_path(), [
             'SIKAD_BROWSER_USERNAME' => $admin->username, 'SIKAD_BROWSER_PASSWORD' => $password,
             'SIKAD_BROWSER_KADER_USERNAME' => $kader->username,
+            'SIKAD_BROWSER_R1_VILLAGE' => $village->kode, 'SIKAD_BROWSER_R1_PERIOD' => today()->format('Y-m'),
+            'SIKAD_BROWSER_R1_ADMIN_PERIOD' => substr($pendingReport->periode, 0, 7),
         ], null, 360);
 
         try {
@@ -215,8 +228,10 @@ class KaderAccountsTest extends TestCase
             } while ($server->isRunning() && microtime(true) < $deadline);
             $this->assertNotFalse($socket, 'Browser test server did not accept a connection. '.$server->getOutput().$server->getErrorOutput());
             $browser->run();
+            $this->assertTrue(Hash::check($password, $kader->fresh()->password), 'The login fixture must retain its original password.');
             $this->assertSame(0, $browser->getExitCode(), $browser->getOutput().$browser->getErrorOutput());
             $this->assertStringContainsString('"focused":true', $browser->getOutput());
+            $this->assertNull($pendingReport->fresh()->catatan_koreksi);
             $this->assertDatabaseHas('tim_tpk', ['desa_kelurahan_kode' => $newVillage->kode, 'tanggal_mulai' => '2025-01-01']);
         } finally {
             $browser->stop(1);

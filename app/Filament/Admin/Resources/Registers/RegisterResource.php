@@ -9,6 +9,7 @@ use App\Models\KeanggotaanPoktan;
 use App\PoktanService;
 use Carbon\CarbonImmutable;
 use Filament\Resources\Resource;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -17,6 +18,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class RegisterResource extends Resource
 {
+    protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentText;
+
     public const KIND = 'BKB';
 
     public static function getNavigationLabel(): string

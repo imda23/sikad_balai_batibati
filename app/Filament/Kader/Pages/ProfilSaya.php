@@ -5,9 +5,12 @@ namespace App\Filament\Kader\Pages;
 use App\AccountAuthorization;
 use App\Models\Kader;
 use Filament\Pages\Page;
+use Filament\Support\Icons\Heroicon;
 
 class ProfilSaya extends Page
 {
+    protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedUserCircle;
+
     protected static ?string $title = 'Profil Saya';
 
     protected static ?string $slug = 'profil-saya';

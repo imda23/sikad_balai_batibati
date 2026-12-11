@@ -27,6 +27,10 @@ class PanelFoundationTest extends TestCase
         $this->get('/admin')->assertRedirect(route('filament.admin.auth.login'));
         $this->get('/kader')->assertRedirect(route('filament.kader.auth.login'));
         $this->assertSame(['admin', 'kader'], array_keys(Filament::getPanels()));
+        $this->assertSame('Dashboard', __('filament-panels::pages/dashboard.title'));
+        $this->assertSame('Password', __('filament-panels::auth/pages/login.form.password.label'));
+        $this->assertSame('Pilih opsi', __('filament-forms::components.select.placeholder'));
+        $this->assertSame('Username wajib diisi.', __('validation.required', ['attribute' => 'Username']));
     }
 
     public function test_panel_component_discovery_is_scoped_to_each_panel(): void
@@ -37,6 +41,9 @@ class PanelFoundationTest extends TestCase
 
         $admin = Filament::getPanel('admin');
         $kader = Filament::getPanel('kader');
+
+        $this->assertTrue($kader->isSidebarCollapsibleOnDesktop());
+        $this->assertSame($admin->getSidebarWidth(), $kader->getSidebarWidth());
 
         $this->assertSame(['App\\Filament\\Admin\\Resources'], $admin->getResourceNamespaces());
         $this->assertSame(['App\\Filament\\Admin\\Pages'], $admin->getPageNamespaces());

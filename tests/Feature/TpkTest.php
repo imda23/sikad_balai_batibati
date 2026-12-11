@@ -17,6 +17,7 @@ use App\Models\User;
 use App\TpkService;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
+use Illuminate\Auth\SessionGuard;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -51,9 +52,11 @@ class TpkTest extends TestCase
     {
         config(['audit.hmac_key' => 'base64:'.base64_encode(str_repeat('s', 32)), 'audit.key_version' => 'synthetic-v1']);
         $admin = User::factory()->create(['status_aktif' => true, 'wajib_ganti_password' => false]);
+        /** @var SessionGuard $guard */
+        $guard = auth()->guard('web');
         $this->actingAs($admin, 'web')->withSession([
             'auth_activity_web' => now()->getTimestamp(),
-            'password_hash_web' => auth()->guard('web')->hashPasswordForCookie($admin->password),
+            'password_hash_web' => $guard->hashPasswordForCookie($admin->password),
         ]);
         $village = DesaKelurahan::factory()->create();
         $secondVillage = DesaKelurahan::factory()->create(['kecamatan_kode' => $village->kecamatan_kode]);

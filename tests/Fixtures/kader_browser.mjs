@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process';
+import { createHmac } from 'node:crypto';
 import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -24,9 +25,23 @@ try {
     await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = reject; });
     let sequence = 0;
     const livewireResponses = [];
+    let kaderLoginRequest;
+    let inspectKaderLogin = false;
+    let browserDialog;
     const pending = new Map(); const pendingTimer = new Map();
     socket.onmessage = event => {
         const message = JSON.parse(event.data);
+        if (message.method === 'Page.javascriptDialogOpening') browserDialog = message.params;
+        if (inspectKaderLogin && message.method === 'Network.requestWillBeSent' && new URL(message.params.request.url).pathname.endsWith('/update')) {
+            const component = JSON.parse(message.params.request.postData ?? '{}').components?.find(entry =>
+                entry.calls?.some(call => call.method === 'authenticate'));
+            if (component) {
+                kaderLoginRequest = {
+                    usernameMatches: component.updates?.['data.username'] === process.env.SIKAD_BROWSER_KADER_USERNAME,
+                    passwordMatches: component.updates?.['data.password'] === process.env.SIKAD_BROWSER_PASSWORD,
+                };
+            }
+        }
         if (message.method === 'Network.responseReceived' && new URL(message.params.response.url).pathname.endsWith('/update')) {
             livewireResponses.push({ id: message.params.requestId, status: message.params.response.status });
         }
@@ -47,6 +62,47 @@ try {
         await send('Input.dispatchKeyEvent', { type: 'keyDown', ...params, ...(key === 'Enter' ? { text: '\r' } : {}) });
         await send('Input.dispatchKeyEvent', { type: 'keyUp', ...params });
     }
+    async function setBrowserZoom(factor) {
+        await send('Page.navigate', { url: 'chrome://settings/appearance' });
+        await until(() => evaluate(`typeof chrome.settingsPrivate?.setDefaultZoom === 'function'`), 'Chrome zoom setting');
+        await evaluate(`chrome.settingsPrivate.setDefaultZoom(${factor})`);
+        await until(() => evaluate(`new Promise(resolve => chrome.settingsPrivate.getDefaultZoom(value => resolve(Math.abs(value - ${factor}) < 0.01)))`), 'Chrome zoom applied');
+    }
+    async function checkPasswordValidation(panel, expectedWidth) {
+        await navigate(`/${panel}/ubah-password`, 'Password lama');
+        const form = `document.querySelector('main form:has(input[autocomplete="current-password"])')`;
+        const fields = `Array.from((${form}).querySelectorAll('input[type=password]'))`;
+        await until(() => evaluate(`(${fields}).length === 3 && (${fields}).every(input => input._x_model)`), `${panel} password field bindings`);
+        const layout = await evaluate(`(() => {
+            const inputs = ${fields};
+            return { width: innerWidth, ratio: devicePixelRatio, overflow: document.documentElement.scrollWidth > innerWidth + 2,
+                labelled: inputs.every(input => input.required && input.labels.length > 0 && input.getBoundingClientRect().height >= 44) };
+        })()`);
+        if (layout.width !== expectedWidth || Math.abs(layout.ratio - 2) > 0.01 || layout.overflow || !layout.labelled) {
+            throw new Error(`${panel} password form at 200%: ${JSON.stringify(layout)}`);
+        }
+        await evaluate(`(${fields})[0].focus()`);
+        const values = ['kata sandi lama keliru', 'kata sandi baru sintetis', 'kata sandi baru sintetis'];
+        for (const [index, value] of values.entries()) {
+            await until(() => evaluate(`document.activeElement === (${fields})[${index}]`), `${panel} password focus order`);
+            await send('Input.insertText', { text: value });
+            await until(() => evaluate(`(${fields})[${index}]._x_model.get() === ${JSON.stringify(value)}`), `${panel} password input binding`);
+            await pressKey('Tab', 9);
+            await pressKey('Tab', 9);
+        }
+        if (!await evaluate(`document.activeElement === (${form}).querySelector('button[type=submit]')`)) {
+            throw new Error(`${panel} password submit was not reachable in keyboard order.`);
+        }
+        await pressKey('Enter', 13);
+        await until(() => evaluate(`(() => {
+            const input = (${fields})[0];
+            const describedBy = (input.getAttribute('aria-describedby') ?? '').split(/\\s+/);
+            return input.getAttribute('aria-invalid') === 'true' && describedBy.some(id => {
+                const error = document.getElementById(id);
+                return error?.getClientRects().length && /password lama/i.test(error.textContent);
+            });
+        })()`), `${panel} visible and associated password validation`);
+    }
     async function navigate(path, text) {
         try { await send('Page.navigate', { url: base + path }); } catch (error) { throw new Error(path + ': ' + error.message); }
         try {
@@ -57,13 +113,11 @@ try {
         }
     }
     await send('Page.enable');
-    if (record === 'k08') {
-        await send('Network.enable');
-        await send('Network.setBlockedURLs', { urls: ['https://ui-avatars.com/*'] });
-    }
+    await send('Network.enable');
+    await send('Network.setBlockedURLs', { urls: ['https://ui-avatars.com/*'] });
     await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
     await navigate('/admin/login', 'Username');
-    if (record !== 'k08') {
+    if (record !== 'k08' && record !== 'mfa') {
         const login = await evaluate(`({
             overflow: document.documentElement.scrollWidth > innerWidth + 2,
             kaderLink: !!document.querySelector('a[href$="/kader/login"]'),
@@ -76,7 +130,8 @@ try {
         if (!mobileLogin) throw new Error('Mobile Admin login layout failed.');
         await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
     }
-    if (record === 'k08') await until(() => evaluate(`typeof Livewire !== "undefined" && typeof Alpine !== "undefined" && Livewire.all().length > 0`), 'Admin login hydration');
+    await until(() => evaluate(`Boolean(document.querySelector('input[autocomplete="username"]')?._x_model &&
+        document.querySelector('input[type="password"]')?._x_model)`), 'Admin login field bindings');
     const credentials = { username: process.env.SIKAD_BROWSER_USERNAME, password: process.env.SIKAD_BROWSER_PASSWORD };
     for (const [field, value] of Object.entries(credentials)) {
         const selector = field === 'username' ? 'input[autocomplete="username"]' : 'input[type="password"]';
@@ -92,6 +147,56 @@ try {
         await evaluate(`document.querySelector('[data-username-storage-key] input[type=checkbox]').click()`);
     }
     await evaluate(`document.querySelector('button[type=submit]').click()`);
+    if (record === 'mfa' && process.env.SIKAD_BROWSER_MFA_TEST_CODE) {
+        await until(() => evaluate(`Boolean(document.querySelector('#multiFactorChallengeForm input[inputmode=numeric]'))`), 'TOTP challenge');
+        for (const [selector, value] of [
+            ['#multiFactorChallengeForm input[type=password]', credentials.password],
+            ['#multiFactorChallengeForm input[inputmode=numeric]', process.env.SIKAD_BROWSER_MFA_TEST_CODE],
+        ]) {
+            await evaluate(`document.querySelector(${JSON.stringify(selector)}).focus()`);
+            await send('Input.insertText', { text: value });
+        }
+        await evaluate(`document.querySelector('#multiFactorChallengeForm button[type=submit]').click()`);
+        await until(() => evaluate(`location.pathname === '/admin'`), 'dashboard after TOTP verification');
+        console.log('TOTP sign-in verified.');
+    } else if (record === 'mfa') {
+        try {
+            await until(() => evaluate(`location.pathname.endsWith('/set-up') &&
+                document.body.innerText.includes('Siapkan aplikasi autentikator')`), 'mandatory authenticator setup');
+        } catch (error) {
+            const state = await evaluate(`({ path: location.pathname, title: document.title, ready: document.readyState })`);
+            throw new Error(error.message + ' ' + JSON.stringify({ ...state, livewireResponses }));
+        }
+        await until(() => evaluate(`typeof Livewire !== 'undefined' && Livewire.all().length > 0`), 'setup hydration');
+        const secret = await evaluate(`document.body.innerText.match(/\\b[A-Z2-7]{16}\\b/)?.[0]`);
+        if (!secret) throw new Error('Authenticator setup key missing.');
+        const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+        const bits = [...secret].map(char => alphabet.indexOf(char).toString(2).padStart(5, '0')).join('');
+        const key = Buffer.from(bits.match(/.{8}/g).map(byte => parseInt(byte, 2)));
+        const counter = Buffer.alloc(8);
+        counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000)));
+        const digest = createHmac('sha1', key).update(counter).digest();
+        const code = String((digest.readUInt32BE(digest.at(-1) & 15) & 0x7fffffff) % 1000000).padStart(6, '0');
+        for (const [selector, value] of [['input[autocomplete="current-password"]', credentials.password], ['input[autocomplete="one-time-code"]', code]]) {
+            await evaluate(`(() => { const input = document.querySelector(${JSON.stringify(selector)});
+                input.focus(); input.value = ${JSON.stringify(value)};
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+                input.dispatchEvent(new Event('change', { bubbles: true }));
+            })()`);
+        }
+        await evaluate(`[...document.querySelectorAll('button')].find(button => button.textContent.trim() === 'Simpan autentikator').focus()`);
+        await pressKey('Enter', 13);
+        try {
+            await until(() => evaluate(`document.body.innerText.includes('Kode cadangan baru') &&
+                (document.body.innerText.match(/\\b[A-Za-z0-9]{10}-[A-Za-z0-9]{10}\\b/g) ?? []).length === 8`), 'eight recovery codes');
+        } catch (error) {
+            const state = await evaluate(`({ path: location.pathname, resultVisible: document.body.innerText.includes('Kode cadangan baru'),
+                validationFailed: document.body.innerText.includes('Verifikasi gagal') })`);
+            throw new Error(error.message + ' ' + JSON.stringify({ ...state, livewireResponses }));
+        }
+        await navigate('/admin', 'Dashboard');
+        console.log('Authenticator enrollment and dashboard access verified.');
+    } else {
     const visibleBrand = `[...document.querySelectorAll('.fi-topbar img.sikad-admin-brand')].some(logo =>
         logo.src.endsWith('/images/logo-sikad-hitam.svg') && logo.naturalWidth > 0 && logo.getClientRects().length > 0)`;
     await until(() => evaluate(`location.pathname === '/admin' && (${visibleBrand})`), 'Admin login and visible logo');
@@ -185,12 +290,14 @@ try {
         await navigate('/admin/akun-kader', 'Buat akun Kader');
         const desktop = await evaluate(`({ width: innerWidth, overflow: document.documentElement.scrollWidth > innerWidth + 2 })`);
         if (desktop.overflow) throw new Error('Admin account page overflow.');
+        const resetTrigger = `[...document.querySelectorAll('tr')].find(row =>
+            [...row.cells].some(cell => cell.textContent.trim() === 'k08.for-reset'))?.querySelector('button[aria-label="Aksi lainnya"]')`;
         await until(() => evaluate(`(() => {
-            const trigger = document.querySelector('button[aria-label="Aksi lainnya"]');
+            const trigger = ${resetTrigger};
             return !!trigger?.closest('.fi-dropdown')?._x_dataStack && trigger.getClientRects().length > 0;
         })()`), 'account action menu hydration');
         const trigger = await evaluate(`(() => {
-            const rect = document.querySelector('button[aria-label="Aksi lainnya"]').getBoundingClientRect();
+            const rect = (${resetTrigger}).getBoundingClientRect();
             return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
         })()`);
         await send('Input.dispatchMouseEvent', { type: 'mousePressed', ...trigger, button: 'left', clickCount: 1 });
@@ -208,11 +315,36 @@ try {
             field.form.requestSubmit();
         })()`);
         await until(() => evaluate(`!!document.querySelector('dialog[open] [x-ref="password"]')?.textContent`), 'one-time password result');
+        if (!await evaluate(`document.querySelector('dialog[open] [x-ref="username"]')?.textContent === 'k08.for-reset'`)) {
+            throw new Error('Password dialog did not identify the reset account.');
+        }
         const focused = await evaluate(`document.activeElement.textContent.trim() === 'Tutup'`);
         if (!focused) throw new Error('Password dialog did not receive keyboard focus.');
         await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
         await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
         await until(() => evaluate(`!document.querySelector('dialog[open]') && !document.querySelector('[x-ref="password"]').textContent`), 'secret cleared on close');
+
+        const adminReportPeriod = process.env.SIKAD_BROWSER_R1_ADMIN_PERIOD;
+        const adminReportQuery = new URLSearchParams({ desa: process.env.SIKAD_BROWSER_R1_VILLAGE, periode: adminReportPeriod });
+        await setBrowserZoom(2);
+        await send('Page.navigate', { url: `${base}/admin/register-r1-pus?${adminReportQuery}` });
+        await until(() => evaluate(`Boolean(document.querySelector('#catatan')?._x_model)`), 'Admin R1/PUS correction form ready');
+        const zoomed = await evaluate(`({ width: innerWidth, ratio: devicePixelRatio, overflow: document.documentElement.scrollWidth > innerWidth + 2 })`);
+        if (zoomed.width !== 720 || Math.abs(zoomed.ratio - 2) > 0.01 || zoomed.overflow) {
+            throw new Error('Admin R1/PUS 200% browser zoom failed: ' + JSON.stringify(zoomed));
+        }
+        await evaluate(`document.querySelector('#catatan').focus()`);
+        await send('Input.insertText', { text: 'Catatan browser sintetis' });
+        await evaluate(`setTimeout(() => document.querySelector('#catatan').form.requestSubmit(), 0); true`);
+        await until(() => browserDialog?.type === 'confirm', 'Admin R1/PUS correction confirmation');
+        const expectedCorrectionPrompt = `Kembalikan laporan Desa TPK Browser periode ${adminReportPeriod} kepada PPKBD untuk koreksi?`;
+        const correctionPromptMatches = browserDialog.message === expectedCorrectionPrompt;
+        await send('Page.handleJavaScriptDialog', { accept: false });
+        if (!correctionPromptMatches) throw new Error('Correction confirmation did not identify the village and period.');
+        await until(() => evaluate(`document.querySelector('#catatan')?.value === 'Catatan browser sintetis'`), 'Admin correction preserved after cancellation');
+        browserDialog = undefined;
+        await checkPasswordValidation('admin', 720);
+        await setBrowserZoom(1);
 
         await send('Network.enable');
         await send('Network.clearBrowserCookies');
@@ -227,30 +359,33 @@ try {
 
         await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
         await navigate('/kader/login', 'Username');
-        await until(() => evaluate(`typeof Livewire !== "undefined" && typeof Alpine !== "undefined" && Livewire.all().length > 0`), 'Kader login hydration');
+        await until(() => evaluate(`Boolean(document.querySelector('input[autocomplete="username"]')?._x_model &&
+            document.querySelector('input[type="password"]')?._x_model)`), 'Kader login field bindings');
         const personalCredentials = { username: process.env.SIKAD_BROWSER_KADER_USERNAME, password: process.env.SIKAD_BROWSER_PASSWORD };
         for (const [field, value] of Object.entries(personalCredentials)) {
             const selector = field === 'username' ? 'input[autocomplete="username"]' : 'input[type="password"]';
-            const filled = await evaluate(`(() => {
+            const focused = await evaluate(`(() => {
                 const input = document.querySelector(${JSON.stringify(selector)});
                 if (!input) return false;
                 input.focus();
-                input.value = ${JSON.stringify(value)};
-                input.dispatchEvent(new Event('input', { bubbles: true }));
-                input.dispatchEvent(new Event('change', { bubbles: true }));
-                return true;
+                input.select();
+                return document.activeElement === input;
             })()`);
-            if (!filled) throw new Error('Kader login field missing.');
+            if (!focused) throw new Error('Kader login field could not receive focus.');
+            await send('Input.insertText', { text: value });
+            await until(() => evaluate(`document.querySelector(${JSON.stringify(selector)})?._x_model?.get() === ${JSON.stringify(value)}`), `Kader ${field} bound to Livewire`);
         }
         const responseCountBeforeLogin = livewireResponses.length;
-        await evaluate(`document.querySelector('button[type=submit]').click()`);
+        inspectKaderLogin = true;
+        await pressKey('Enter', 13);
         try {
             await until(() => evaluate(`location.pathname === '/kader' && Boolean(document.querySelector('main a[href$="/profil-saya"]'))`), 'Kader login');
         } catch (error) {
             const state = await evaluate(`({ path: location.pathname, title: document.title,
                 validation: Boolean(document.querySelector('.sikad-login-error, [aria-invalid="true"]')) })`);
-            throw new Error(error.message + ' ' + JSON.stringify({ ...state, statuses: livewireResponses.slice(responseCountBeforeLogin).map(response => response.status) }));
+            throw new Error(error.message + ' ' + JSON.stringify({ ...state, request: kaderLoginRequest, statuses: livewireResponses.slice(responseCountBeforeLogin).map(response => response.status) }));
         }
+        inspectKaderLogin = false;
         await until(() => evaluate(visibleBrand), 'visible Kader logo');
         await writeFile(join(tmpdir(), 'sikad-kader-mobile.png'), Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
         await evaluate(`document.querySelector('main a[href$="/profil-saya"]').focus()`);
@@ -267,7 +402,36 @@ try {
                 && history.innerText.includes('Aktif')
                 && !main.innerText.includes('Desa TPK Akun Lain');
         })()`)) throw new Error('Mobile TPK history content, isolation, or layout failed.');
-        console.log(JSON.stringify({ desktop, mobile, focused, browser: (await send('Browser.getVersion')).product }));
+
+        const registerPath = '/kader/register-r1-pus';
+        const registerQuery = new URLSearchParams({ desa: process.env.SIKAD_BROWSER_R1_VILLAGE, periode: process.env.SIKAD_BROWSER_R1_PERIOD });
+        await send('Page.navigate', { url: `${base}${registerPath}?${registerQuery}` });
+        const addRow = `[...document.querySelectorAll('button')].find(button => button.textContent.trim() === 'Tambah pasangan')`;
+        await until(() => evaluate(`Boolean((${addRow})?._x_marker && Livewire.all().length > 0)`), 'R1/PUS form hydration');
+        await evaluate(`(${addRow}).click()`);
+        const husbandName = `document.querySelector('input[id$=".nama_suami"]')`;
+        await until(() => evaluate(`Boolean((${husbandName})?._x_model)`), 'R1/PUS couple row added');
+        await evaluate(`(${husbandName}).focus()`);
+        await pressKey('Home', 36);
+        await send('Input.insertText', { text: 'Suami Browser Sintetis' });
+        await evaluate(`document.querySelector('button[aria-label="Hapus"]').click()`);
+        await until(() => evaluate(`document.querySelector('.fi-modal-open')?.innerText.includes('Hapus baris pasangan?')`), 'R1/PUS delete confirmation');
+        await pressKey('Escape', 27);
+        await until(() => evaluate(`!document.querySelector('.fi-modal-open')`), 'R1/PUS delete cancelled');
+        await evaluate(`setTimeout(() => [...document.querySelectorAll('main a')].find(link => link.textContent.trim() === 'Kembali').click(), 0); true`);
+        await until(() => browserDialog?.type === 'beforeunload', 'R1/PUS unsaved changes warning');
+        await send('Page.handleJavaScriptDialog', { accept: false });
+        const registerPreserved = await evaluate(`(${husbandName})?.value === 'Suami Browser Sintetis'`);
+        if (!registerPreserved) throw new Error('R1/PUS draft disappeared after cancelling navigation.');
+        browserDialog = undefined;
+        const zoomNavigation = send('Page.navigate', { url: 'chrome://settings/appearance' });
+        await until(() => browserDialog?.type === 'beforeunload', 'R1/PUS leave confirmed');
+        await send('Page.handleJavaScriptDialog', { accept: true });
+        await zoomNavigation;
+        await send('Emulation.setDeviceMetricsOverride', { width: 780, height: 844, deviceScaleFactor: 1, mobile: false });
+        await setBrowserZoom(2);
+        await checkPasswordValidation('kader', 390);
+        console.log(JSON.stringify({ desktop, mobile, focused, registerPreserved, browser: (await send('Browser.getVersion')).product }));
     } else {
     await until(() => evaluate(`document.querySelector('.sikad-admin-brand') &&
         document.body.innerText.includes('Kader Wilayah aktif')`), 'Admin dashboard shell and assignment summary');
@@ -322,6 +486,7 @@ try {
     if (mobile.overflow || mobile.requiredFields < 3 || !mobile.submit) throw new Error('Mobile form layout failed.');
     await writeFile(screenshotPrefix + '-mobile.png', Buffer.from((await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false })).data, 'base64'));
     console.log(JSON.stringify({ desktop, focus, mobile, screenshots: screenshotPrefix, browser: (await send('Browser.getVersion')).product }));
+    }
     }
 } catch (error) {
     console.error(error.message);
