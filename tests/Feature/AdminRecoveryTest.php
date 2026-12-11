@@ -56,12 +56,18 @@ class AdminRecoveryTest extends TestCase
         $admin = User::factory()->create(['status_aktif' => true, 'wajib_ganti_password' => false, 'password' => Hash::make($old)]);
         $other = User::factory()->create(['status_aktif' => true]);
         $otherHash = $other->password;
+        $admin->forceFill([
+            'app_authentication_secret' => 'SYNTHETIC-SECRET',
+            'app_authentication_recovery_codes' => ['SYNTHETIC-CODE'],
+        ])->saveOrFail();
         $credentials = app(RecoverAdmin::class)->handle($admin->username, 'SYNTHETIC-APPROVAL-01', true);
         $this->assertNotNull($credentials);
         $temporary = $credentials->consumeTemporaryPassword();
         $this->assertTrue(Hash::check($temporary, $admin->fresh()->password));
         $this->assertFalse(Hash::check($old, $admin->fresh()->password));
         $this->assertTrue($admin->fresh()->wajib_ganti_password);
+        $this->assertNull($admin->fresh()->app_authentication_secret);
+        $this->assertNull($admin->fresh()->app_authentication_recovery_codes);
         $this->assertTrue(hash_equals($otherHash, $other->fresh()->password));
         $audit = AuditLog::sole();
         $this->assertSame('system:recovery', $audit->actor_username_snapshot);

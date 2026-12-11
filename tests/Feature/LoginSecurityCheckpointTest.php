@@ -2,8 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Actions\RecoverAdmin;
+use App\Filament\Admin\Pages\ChangePassword;
+use App\Filament\AdminAppAuthentication;
+use App\Filament\AdminTwoFactorSetup;
 use App\Models\User;
 use App\SessionOnlyGuard;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
+use Filament\Facades\Filament;
 use Illuminate\Auth\Events\Login as LoginEvent;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Illuminate\Support\Facades\DB;
@@ -15,6 +21,7 @@ use Livewire\Livewire;
 use Mockery;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
+use Symfony\Component\Process\Process;
 use Tests\TestCase;
 
 class LoginSecurityCheckpointTest extends TestCase
@@ -61,6 +68,158 @@ class LoginSecurityCheckpointTest extends TestCase
         } finally {
             parent::tearDown();
         }
+    }
+
+    public function test_pending_admin_challenge_is_rejected_after_offline_recovery(): void
+    {
+        [$admin, $password] = $this->account('admin');
+        $provider = AppAuthentication::make()->recoverable();
+        Filament::getPanel('admin')->multiFactorAuthentication([$provider]);
+        $admin->saveAppAuthenticationSecret($provider->generateSecret());
+
+        $login = $this->snapshot($this->get('/admin/login')->assertOk(), 'login');
+        $challenge = $this->callComponent($login, [
+            'data.username' => $admin->username,
+            'data.password' => $password,
+        ], 'authenticate')->assertOk();
+        $pending = $challenge->json('components.0.snapshot');
+        $state = json_decode($pending, true, flags: JSON_THROW_ON_ERROR)['data'];
+        $this->assertNotEmpty($state['userUndertakingMultiFactorAuthentication']);
+        $this->assertNotEmpty($state['challengePasswordStamp']);
+        $challenge->assertDontSee($password, false);
+        $this->assertGuest('web');
+
+        $temporary = app(RecoverAdmin::class)->handle($admin->username, 'SYNTHETIC-MFA-RESET', true)->consumeTemporaryPassword();
+        $response = $this->callComponent($pending, [
+            'data.multiFactor.passwordConfirmation' => $temporary,
+        ], 'authenticate')->assertOk();
+        $response->assertDontSee($temporary, false);
+        $this->assertGuest('web');
+        $state = json_decode($response->json('components.0.snapshot'), true, flags: JSON_THROW_ON_ERROR)['data'];
+        $this->assertNull($state['userUndertakingMultiFactorAuthentication']);
+    }
+
+    public function test_admin_can_sign_in_with_a_recovery_code_only_once(): void
+    {
+        [$admin, $password] = $this->account('admin');
+        $provider = AdminAppAuthentication::make()->recoverable();
+        Filament::getPanel('admin')->multiFactorAuthentication([$provider]);
+        $admin->saveAppAuthenticationSecret($provider->generateSecret());
+        $recoveryCode = $provider->generateRecoveryCodes()[0];
+        $provider->saveRecoveryCodes($admin, [$recoveryCode]);
+
+        foreach ([true, false] as $firstUse) {
+            $this->resetClient();
+            $login = $this->snapshot($this->get('/admin/login')->assertOk(), 'login');
+            $challenge = $this->callComponent($login, [
+                'data.username' => $admin->username,
+                'data.password' => $password,
+            ], 'authenticate')->assertOk();
+            $this->assertGuest('web');
+            $response = $this->callComponent($challenge->json('components.0.snapshot'), [
+                'data.multiFactor.passwordConfirmation' => $password,
+                'data.multiFactor.app.useRecoveryCode' => true,
+                'data.multiFactor.app.recoveryCode' => $recoveryCode,
+            ], 'authenticate')->assertOk()->assertDontSee($password, false)->assertDontSee($recoveryCode, false);
+
+            if ($firstUse) {
+                $this->assertAuthenticatedAs($admin, 'web');
+                $response->assertJsonPath('components.0.effects.redirect', url('/admin'));
+            } else {
+                $this->assertGuest('web');
+            }
+        }
+    }
+
+    public function test_admin_can_submit_a_valid_authenticator_code_after_confirming_password(): void
+    {
+        [$admin, $password] = $this->account('admin');
+        $provider = AdminAppAuthentication::make()->recoverable();
+        Filament::getPanel('admin')->multiFactorAuthentication([$provider]);
+        $admin->saveAppAuthenticationSecret($provider->generateSecret());
+
+        $login = $this->snapshot($this->get('/admin/login')->assertOk(), 'login');
+        $challenge = $this->callComponent($login, [
+            'data.username' => $admin->username,
+            'data.password' => $password,
+        ], 'authenticate')->assertOk();
+        $this->assertGuest('web');
+
+        $this->callComponent($challenge->json('components.0.snapshot'), [
+            'data.multiFactor' => [
+                'passwordConfirmation' => $password,
+                'app' => ['useRecoveryCode' => false, 'code' => $provider->getCurrentCode($admin)],
+            ],
+        ], 'authenticate')->assertOk()->assertJsonPath('components.0.effects.redirect', url('/admin'));
+        $this->assertAuthenticatedAs($admin, 'web');
+        $this->resetClient($this->app['session.store']->getId());
+        $this->get('/admin')->assertOk();
+    }
+
+    public function test_admin_must_enroll_before_opening_the_dashboard_when_two_factor_is_enabled(): void
+    {
+        if (config('balai.admin_two_factor_enabled') !== true) {
+            $this->markTestSkipped('Run with BALAI_ADMIN_TWO_FACTOR_ENABLED=true.');
+        }
+
+        [$admin] = $this->account('admin');
+        $provider = AppAuthentication::make()->recoverable();
+        $admin->saveAppAuthenticationSecret($provider->generateSecret());
+        $provider->saveRecoveryCodes($admin, $provider->generateRecoveryCodes());
+        $temporary = app(RecoverAdmin::class)->handle($admin->username, 'SYNTHETIC-MFA-ENROLLMENT', true)->consumeTemporaryPassword();
+        $login = $this->snapshot($this->get('/admin/login')->assertOk(), 'login');
+        $this->callComponent($login, [
+            'data.username' => $admin->username,
+            'data.password' => $temporary,
+        ], 'authenticate')->assertOk();
+        $this->assertAuthenticatedAs($admin, 'web');
+        $this->resetClient($this->app['session.store']->getId());
+
+        $setup = route('filament.admin.auth.multi-factor-authentication.set-up-required');
+        $passwordPage = route('filament.admin.pages.ubah-password');
+        $this->get('/admin')->assertRedirect($passwordPage);
+        $this->get($setup)->assertRedirect($passwordPage);
+        $password = Str::random(32);
+        $passwordSnapshot = $this->snapshot($this->get($passwordPage)->assertOk(), strtolower(Livewire::new(ChangePassword::class)->getName()));
+        $this->callComponent($passwordSnapshot, [
+            'data.current_password' => $temporary,
+            'data.password' => $password,
+            'data.password_confirmation' => $password,
+        ], 'save')->assertOk();
+        $this->resetClient($this->app['session.store']->getId());
+        $this->assertFalse($admin->fresh()->wajib_ganti_password);
+        $this->get('/admin')->assertRedirect($setup);
+        $enrollingSession = $this->app['session.store']->getId();
+        $this->resetClient();
+        $passwordOnlySession = $this->storeSession($admin->fresh());
+        $this->get('/admin')->assertRedirect($setup);
+        $this->resetClient($enrollingSession);
+
+        $previousCodes = null;
+        foreach ([false, true] as $replacing) {
+            $snapshot = $this->snapshot(
+                $this->get($setup)->assertOk()->assertSee('Siapkan aplikasi autentikator'),
+                strtolower(Livewire::new(AdminTwoFactorSetup::class)->getName()),
+            );
+            $secret = decrypt(session()->get('admin-two-factor-setup.secret'));
+            $code = $provider->getCurrentCode($admin, $secret);
+            $response = $this->callComponent($snapshot, ['password' => $password, 'code' => $code], 'registerAuthenticator')
+                ->assertOk()->assertDontSee($password, false);
+            $state = json_decode($response->json('components.0.snapshot'), true, flags: JSON_THROW_ON_ERROR)['data'];
+            $this->assertNull($state['password']);
+            $this->assertNull($state['code']);
+            $this->assertArrayNotHasKey('newRecoveryCodes', $state);
+            $admin->refresh();
+            $this->assertSame($secret, $admin->getAppAuthenticationSecret());
+            if ($replacing) {
+                $this->assertNotSame($previousCodes, $admin->getAppAuthenticationRecoveryCodes());
+            }
+            $previousCodes = $admin->getAppAuthenticationRecoveryCodes();
+            $this->assertCount(8, $previousCodes);
+            $this->get('/admin')->assertOk();
+        }
+        $this->resetClient($passwordOnlySession);
+        $this->get('/admin')->assertRedirect('/admin/login');
     }
 
     #[DataProvider('roles')]
@@ -558,6 +717,65 @@ class LoginSecurityCheckpointTest extends TestCase
             }
         }
         $this->fail('Expected root component snapshot was not found.');
+    }
+
+    public function test_browser_admin_can_enroll_an_authenticator(): void
+    {
+        $chrome = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+        if (getenv('SIKAD_ADMIN_MFA_BROWSER_CHECK') !== '1' || ! is_file($chrome)) {
+            $this->markTestSkipped('Run with SIKAD_ADMIN_MFA_BROWSER_CHECK=1 and local Chrome.');
+        }
+
+        [$admin, $password] = $this->account('admin');
+        $connection = config('database.connections.mysql');
+        $testCode = '';
+        if (getenv('SIKAD_ADMIN_MFA_SIGN_IN_CHECK') === '1') {
+            $provider = AdminAppAuthentication::make();
+            $admin->saveAppAuthenticationSecret($provider->generateSecret());
+            $testCode = $provider->getCurrentCode($admin);
+        }
+        $listener = stream_socket_server('tcp://127.0.0.1:0');
+        $this->assertNotFalse($listener);
+        $address = stream_socket_get_name($listener, false);
+        fclose($listener);
+        $this->assertIsString($address);
+        $url = 'http://'.$address;
+        $port = substr(strrchr($address, ':'), 1);
+        $server = new Process([PHP_BINARY, 'artisan', 'serve', '--env=testing', '--host=127.0.0.1', '--port='.$port, '--tries=1', '--no-reload', '--no-interaction'], base_path(), [
+            'APP_ENV' => 'testing', 'APP_DEBUG' => 'false', 'APP_URL' => $url,
+            'DB_CONNECTION' => 'mysql', 'DB_DATABASE' => 'db_sikad_balai_testing', 'DB_HOST' => (string) $connection['host'],
+            'DB_PORT' => (string) $connection['port'], 'DB_USERNAME' => (string) $connection['username'],
+            'DB_PASSWORD' => (string) $connection['password'], 'DB_URL' => '', 'SESSION_DRIVER' => 'database',
+            'CACHE_STORE' => 'database', 'BALAI_ADMIN_TWO_FACTOR_ENABLED' => 'true',
+        ], null, 180);
+        $browser = new Process(['node', base_path('tests/Fixtures/kader_browser.mjs'), $chrome, $url, 'mfa'], base_path(), [
+            'SIKAD_BROWSER_USERNAME' => $admin->username, 'SIKAD_BROWSER_PASSWORD' => $password,
+            'SIKAD_BROWSER_MFA_TEST_CODE' => $testCode,
+        ], null, 120);
+
+        try {
+            $server->start();
+            $deadline = microtime(true) + 30;
+            do {
+                $socket = @stream_socket_client('tcp://'.$address, $error, $message, 0.25);
+                if ($socket !== false) {
+                    fclose($socket);
+                    break;
+                }
+                usleep(100_000);
+            } while ($server->isRunning() && microtime(true) < $deadline);
+            $this->assertNotFalse($socket);
+            $browser->run();
+            $this->assertSame(0, $browser->getExitCode(), $browser->getErrorOutput().' Enrollment persisted: '.(blank($admin->fresh()->getAppAuthenticationSecret()) ? 'no' : 'yes'));
+            if ($testCode === '') {
+                $this->assertCount(8, $admin->fresh()->getAppAuthenticationRecoveryCodes());
+            } else {
+                $this->assertStringContainsString('TOTP sign-in verified.', $browser->getOutput());
+            }
+        } finally {
+            $browser->stop(1);
+            $server->stop(1);
+        }
     }
 
     /** @param array<string, mixed> $updates */

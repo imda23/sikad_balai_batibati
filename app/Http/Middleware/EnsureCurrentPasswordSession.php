@@ -32,8 +32,12 @@ class EnsureCurrentPasswordSession
 
         $stamp = $request->hasSession() ? $request->session()->get('password_hash_'.Filament::getAuthGuard()) : null;
         $version = $request->hasSession() ? $request->session()->get(SessionOnlyGuard::VERSION_KEY) : null;
+        $factorRequired = $panel->getId() === 'admin' && config('balai.admin_two_factor_enabled') === true;
+        $factorRevision = $factorRequired ? $current->adminFactorRevision() : null;
+        $verifiedFactor = $request->hasSession() ? $request->session()->get(User::ADMIN_FACTOR_SESSION_KEY) : null;
         if ($version !== $current->session_version || ! is_string($stamp) || $stamp === '' || $current->getAuthPassword() === ''
-            || ! hash_equals($guard->hashPasswordForCookie($current->getAuthPassword()), $stamp)) {
+            || ! hash_equals($guard->hashPasswordForCookie($current->getAuthPassword()), $stamp)
+            || ($factorRevision !== null && (! is_string($verifiedFactor) || ! hash_equals($factorRevision, $verifiedFactor)))) {
             try {
                 $guard->logoutCurrentDevice();
                 if ($request->hasSession()) {
@@ -50,6 +54,11 @@ class EnsureCurrentPasswordSession
         $passwordRoute = $panel->generateRouteName('pages.ubah-password');
         if ($current->wajib_ganti_password && ! $request->routeIs($passwordRoute, $panel->generateRouteName('auth.logout'))) {
             throw new HttpResponseException(redirect()->route($passwordRoute));
+        }
+
+        if ($factorRequired && $factorRevision === null
+            && ! $request->routeIs($passwordRoute, $panel->generateRouteName('auth.logout'), $panel->getSetUpRequiredMultiFactorAuthenticationRouteName())) {
+            throw new HttpResponseException(redirect()->route($panel->getSetUpRequiredMultiFactorAuthenticationRouteName()));
         }
 
         return $next($request);

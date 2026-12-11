@@ -5,6 +5,10 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Username;
 use Database\Factories\UserFactory;
+use Filament\Auth\MultiFactor\App\Concerns\InteractsWithAppAuthentication;
+use Filament\Auth\MultiFactor\App\Concerns\InteractsWithAppAuthenticationRecovery;
+use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthentication;
+use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthenticationRecovery;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -18,10 +22,12 @@ use Illuminate\Notifications\Notifiable;
 
 #[Fillable(['name', 'email', 'username', 'password'])]
 #[Hidden(['password', 'remember_token', 'session_version'])]
-class User extends Authenticatable implements FilamentUser
+class User extends Authenticatable implements FilamentUser, HasAppAuthentication, HasAppAuthenticationRecovery
 {
+    public const string ADMIN_FACTOR_SESSION_KEY = 'admin_two_factor_revision';
+
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, InteractsWithAppAuthentication, InteractsWithAppAuthenticationRecovery, Notifiable;
 
     /**
      * Get the attributes that should be cast.
@@ -37,6 +43,18 @@ class User extends Authenticatable implements FilamentUser
             'status_aktif' => 'boolean',
             'wajib_ganti_password' => 'boolean',
         ];
+    }
+
+    public function getAppAuthenticationHolderName(): string
+    {
+        return $this->username;
+    }
+
+    public function adminFactorRevision(): ?string
+    {
+        $storedSecret = $this->getRawOriginal('app_authentication_secret');
+
+        return is_string($storedSecret) && $storedSecret !== '' ? hash('sha256', $storedSecret) : null;
     }
 
     public function canAccessPanel(Panel $panel): bool

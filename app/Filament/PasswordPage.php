@@ -10,12 +10,15 @@ use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use SensitiveParameter;
 
 abstract class PasswordPage extends Page
 {
+    protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedKey;
+
     protected static ?string $slug = 'ubah-password';
 
     protected static ?string $title = 'Ubah Password';
@@ -81,7 +84,7 @@ abstract class PasswordPage extends Page
             throw ValidationException::withMessages($errors);
         } catch (PasswordChangeFailure $exception) {
             Notification::make()->danger()->title($exception->mayHaveCommitted
-                ? 'Password mungkin sudah tersimpan. Silakan login kembali.'
+                ? 'Password mungkin sudah tersimpan. Silakan masuk kembali.'
                 : 'Perubahan password gagal. Silakan coba lagi.')->send();
             if ($exception->mayHaveCommitted) {
                 $this->redirect(Filament::getLoginUrl());
