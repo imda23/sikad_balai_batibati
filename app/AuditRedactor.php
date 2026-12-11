@@ -2,6 +2,7 @@
 
 namespace App;
 
+use App\Models\R1Pus;
 use SensitiveParameter;
 
 class AuditRedactor
@@ -16,7 +17,7 @@ class AuditRedactor
         'jenis_kelompok', 'desa_kelurahan_kode', 'rw_id', 'rt_id', 'tanggal_pembentukan', 'nama_ketua',
         'nama_pembina', 'keterangan', 'provinsi_domisili_kode', 'kabupaten_kota_domisili_kode',
         'kecamatan_domisili_kode', 'desa_kelurahan_domisili_kode', 'rw_domisili', 'rt_domisili',
-        'tim_tpk_id', 'peran', 'plkb_id', 'kelompok_kegiatan_id', 'jenis_penugasan', 'tanggal_mulai', 'tanggal_berakhir', 'dibatalkan_at', 'alasan_berakhir', 'alasan_pembatalan'];
+        'periode', 'tim_tpk_id', 'peran', 'plkb_id', 'kelompok_kegiatan_id', 'jenis_penugasan', 'tanggal_mulai', 'tanggal_berakhir', 'dibatalkan_at', 'alasan_berakhir', 'alasan_pembatalan'];
 
     /** @param array<string, mixed>|null $before
      * @param  array<string, mixed>|null  $after
@@ -39,6 +40,13 @@ class AuditRedactor
                 if ($new !== null) {
                     $new[$field] = $this->personal($field, $right, $changed);
                 }
+            } elseif (in_array($field, ['r1_verified', 'r1_returned'], true) || (str_starts_with($field, 'r1_') && array_key_exists(substr($field, 3), R1Pus::FIELDS))) {
+                if ($old !== null) {
+                    $old[$field] = is_int($left) || is_bool($left) ? $left : null;
+                }
+                if ($new !== null) {
+                    $new[$field] = is_int($right) || is_bool($right) ? $right : null;
+                }
             } elseif (in_array($field, self::FIELDS, true)) {
                 if ($old !== null) {
                     $old[$field] = $this->dateValue($field, $left) ? $left : $this->scalar($left, $known);
@@ -58,7 +66,7 @@ class AuditRedactor
             return false;
         }
         $format = match ($field) {
-            'tanggal_lahir', 'tanggal_mulai_tugas', 'tanggal_pembentukan', 'tanggal_mulai', 'tanggal_berakhir' => 'Y-m-d',
+            'tanggal_lahir', 'tanggal_mulai_tugas', 'tanggal_pembentukan', 'tanggal_mulai', 'tanggal_berakhir', 'periode' => 'Y-m-d',
             'dibatalkan_at' => 'Y-m-d\TH:i:s.u\Z',
             default => null,
         };

@@ -11,6 +11,7 @@ use App\Models\PenugasanKaderWilayah;
 use App\Models\PenugasanPlkb;
 use App\Models\Plkb;
 use App\Models\Provinsi;
+use App\Models\R1Pus;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use SensitiveParameter;
@@ -40,8 +41,13 @@ class AuditService
                 if ($current === null || ! $current->status_aktif || ! in_array($current->role, ['admin', 'kader'], true)) {
                     throw new AuditFailure;
                 }
-                if ($current->role === 'kader' && ($action !== 'account.password_changed' || ! $subject instanceof User || $subject->getKey() !== $current->getKey())) {
-                    throw new AuditFailure;
+                if ($current->role === 'kader') {
+                    $ownPassword = $action === 'account.password_changed' && $subject instanceof User && $subject->getKey() === $current->getKey();
+                    $ownReport = $action === 'r1_pus.submitted' && $subject instanceof R1Pus
+                        && R1PusService::assignments($current, $connection->getName())->where('desa_kelurahan_kode', $subject->desa_kelurahan_kode)->exists();
+                    if (! $ownPassword && ! $ownReport) {
+                        throw new AuditFailure;
+                    }
                 }
             } elseif (! app()->runningInConsole() || $principal !== null || ! (
                 ($subject instanceof User && $subject->role === 'admin' && in_array([$systemActor, $action], [['system:bootstrap', 'admin.initial_provisioned'], ['system:recovery', 'account.emergency_recovered']], true))
